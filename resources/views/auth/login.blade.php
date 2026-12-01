@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login -Latjnah Pentahsihan AL-Q'uran</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body style="font-family: 'Poppins', sans-serif" class="min-h-screen w-full relative flex items-center justify-center p-4 overflow-x-hidden">
+    <div class="fixed inset-0 bg-cover bg-center" style="background-image: url({{  asset('asset/images/lpmqbuilding.jpeg') }});"> </div>
+    {{-- Gradient Class --}}
+    <div class="fixed inset-0 opacity-85" style="Background: linear-gradient(135deg, #127218 10%, #A1F2A6 100% );"></div>
+
+
+    {{-- Main Card utama --}}
+    <main class="relative z-10 w-full max-w-[1040px] min-h-[560px] bg-[#FBF9F9] rounded-[30px] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+        <div id="LeftButtom" class="w-full h-full transition-all duration-700 ease-in-out opacity-100 scale-100">
+            <x-auth.formauthen/>
+        </div>
+        
+        <div id="RightButtom" class="w-full h-full transition-all duration-700  ease-in-out opacity-0 pointer-events-none scale-95 flex items-center justify-center p-8">
+            <p class="text-sm text-gray-400">Form2</p>
+        </div>
+
+        <div id="Swipe" class="hidden md:block absolute top-0 left-0 w-1/2 h-full z-20 transition-all duration-700 ease-in-out shadow-xl translate-x-full rounded-l-[30px]">
+            <x-auth.swippe-banner/>
+        </div>
+    </main>
+
+    <script>
+        const formauthen = document.getElementById('formauthen');
+        const LeftButtom = document.getElementById('LeftButtom');
+        const RightButtom = document.getElementById('RightButtom');
+        const Swipe = document.getElementById('Swipe');
+        const bannerTextLogin = document.getElementById('bannerTextLogin');
+        const bannerTextLogin2 = document.getElementById('bannerTextLogin2');
+        
+        formauthen.addEventListener('submit', function(e){
+            e.preventDefault();
+            Swipe.classList.remove('translate-x-full', 'rounded-l-[30px]');
+            Swipe.classList.remove('translate-x-0','rounded-r-[30px]');
+
+            LeftButtom.classList.replace('opacity-100','opacity-0');
+            LeftButtom.classList.replace('scale-100','scale-95');
+            LeftButtom.classList.replace('pointer-events-none');
+
+            RightButtom.classList.replace('opacity-0', 'opacity-100');
+            RightButtom.classList.replace('scale-95','scale-100');
+            RightButtom.classList.replace('pointer-events-none');
+
+            bannerTextLogin.classList.add('hidden','opacity-0');
+            bannerTextLogin2.classList.remove('hidden');
+            setTimeout(()=> bannerTextLogin2.classList.remove('opacity-0'), 50);
+        });
+    </script>
+</body>
+</html>
