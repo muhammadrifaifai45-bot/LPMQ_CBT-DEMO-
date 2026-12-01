@@ -31,7 +31,11 @@
         </div>
     </main>
 
+
+   
     <script>
+
+       
         const formauthen = document.getElementById('formauthen');
         const LeftButtom = document.getElementById('LeftButtom');
         const RightButtom = document.getElementById('RightButtom');

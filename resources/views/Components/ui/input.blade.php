@@ -1,6 +1,15 @@
-@props(['type' => 'text', 'name', 'placeholder' => '', 'required' => false])
+@props(['type' => 'text', 'name', 'label'=>'null', 'placeholder' => '', 'required' => false])
 
+
+<div class="w-full">
+    @if($label)
+    <label for="{{ $name }}" class="block-text text-[11px] font-medium text-gray-800 mb-1">
+        {{ $label }}
+    </label>
+    @endif
+</div>
 <input 
+id="{{ $name }}"
 type = "{{ $type }}"
 name = "{{ $name }}"
 placeholder= "{{ $placeholder }}"
