@@ -49,9 +49,9 @@
             </div>
         </div>
 
-        <div class="py1.5">
+        <!-- <div class="py1.5">
             <hr class="border-gray-30">
-        </div>
+        </div> -->
 
         <div class="pb-1">
             <x-ui.input type="password" name="konfirmasi_token"  placeholder="Masukan Token" required/>
