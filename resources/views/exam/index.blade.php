@@ -20,6 +20,7 @@
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar/>
         <x-exam.kartupertanyaan/>
+        <x-exam.daftarsoal/>
         <x-exam.footer/>
     </div>
 
@@ -48,26 +49,83 @@
             sisaDetik--;
         }, 1000);
 
+        // Bagian untuk yang Daftar Soal 
+        const btnKembaliKeSoal = document.getElementById('btnKembaliKeSoal');
         const btnDaftarSoal = document.getElementById('btnDaftarSoal');
         const btnCloseModal = document.getElementById('btnCloseModal');
         const modalDaftarSoal = document.getElementById('modalDaftarSoal');
+
+       
+        function tutupModalSoal(){
+            modalDaftarSoal?.classList.add('hidden');
+            modalDaftarSoal?.classList.remove('flex');
+        }
 
         btnDaftarSoal.addEventListener('click', ()=>{
             modalDaftarSoal.classList.remove('hidden');
             modalDaftarSoal.classList.add('flex');
         })
 
+        btnKembaliKeSoal.addEventListener('click', () => {
+           tutupModalSoal();
+        });
+
         btnCloseModal.addEventListener('click', () => {
-            modalDaftarSoal.classList.add('hidden');
-            modalDaftarSoal.classList.remove('flex');
+           tutupModalSoal();
         });
 
         modalDaftarSoal.addEventListener('click', (e) => {
             if (e.target === modalDaftarSoal) {
-                modalDaftarSoal.classList.add('hidden');
-                modalDaftarSoal.classList.remove('flex');
+                tutupModalSoal();
             }
         });
+
+        const SoalDummy = {
+            active: 23,
+            terjawab: [10,11,14,19,22,28,30,34,37,39,41,42,43],
+            tidakYakin: [6,7,15]
+        }
+
+      function renderStatusSoal() {
+            document.querySelectorAll('.soal-item').forEach((btn) => {
+                const num = Number(btn.dataset.soal);
+                btn.className = 'soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer select-none';
+
+                if (num === SoalDummy.active) {
+                    btn.style.backgroundColor = '#FFFFFF';
+                    btn.style.color = '#2196F3';
+                    btn.style.border = '2px solid #2196F3';
+                    btn.style.fontWeight = '600';
+                    btn.style.boxShadow = '0 4px 10px rgba(33, 150, 243, 0.25)';
+                } else if (SoalDummy.tidakYakin.includes(num)) {
+                    btn.style.backgroundColor = '#EBCB3E';
+                    btn.style.color = '#111827';
+                    btn.style.border = 'none';
+                    btn.style.fontWeight = '500';
+                    btn.style.boxShadow = 'none';
+                } else if (SoalDummy.terjawab.includes(num)) {
+                    btn.style.backgroundColor = '#058C14';
+                    btn.style.color = '#FFFFFF';
+                    btn.style.border = 'none';
+                    btn.style.fontWeight = '500';
+                    btn.style.boxShadow = 'none';
+                } else {
+                    btn.style.backgroundColor = '#E9E9E9';
+                    btn.style.color = '#1F2937';
+                    btn.style.border = 'none';
+                    btn.style.fontWeight = '500';
+                    btn.style.boxShadow = 'none';
+                }
+            });
+
+            const elTerjawab = document.getElementById('countTerjawab');
+            const elTidakYakin = document.getElementById('countTidakYakin');
+            if (elTerjawab) elTerjawab.textContent = SoalDummy.terjawab.length;
+            if (elTidakYakin) elTidakYakin.textContent = SoalDummy.tidakYakin.length;
+        }
+
+        renderStatusSoal();
+
 
     </script>
     
