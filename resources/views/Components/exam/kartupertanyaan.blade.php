@@ -1,0 +1,38 @@
+<section class="w-full max-w-[1140px] max-auto bg-[#FFFFF] rounded-[20px] shadow-xl p-6 md:p-10 min-h-[420px] flex flex-col justify-between relative">
+    <div class="flex justify-end mb-4">
+        <button type="button" class="inline-flex items-center gap-2.5 bg-[#2196F3] hover:bg-[#1976D2] active:scale-[0.98] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer">
+            <span class="tracking-wide uppercase">DAFTAR SOAL</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <path stroke-linecap="round" d="M8 9h8M8 12h8M8 15h5"></path>
+            </svg>
+        </button>
+    </div>
+    <div class="flex-1 px-2 md:px-6">
+        <h2 class="text-gray-900 font-semibold text-base md:text-lg mb-3">
+            Soal Pengerjaan
+        </h2>
+
+        <p id="teksSoal" class="text-gray-800 text-sm md:text-[15px] leading-relaxed mb-8">
+            loremipsum
+        </p>
+
+        <div id="opsiJwban" class="space-y-3.5">
+            @foreach ( ['A' => 'Ayam', 'B' => 'Ayam', 'C' => 'Ayam', 'D' => 'Ayam'] as $kode => $teks)
+            <label class="flex items-center gap-3 cursor-pointer select-none w-fit group" >
+                <span class="relative flex items-center justofy-center w-4 h-4">
+                    <input type="radio" name="jawaban_soal", value="{{ $kode }}" class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer">
+                             <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </span>
+                
+                    <span class="text-sm text-gray-800 group-hover:text-black">{{ $teks }}</span>
+
+              
+            </label>
+                
+            @endforeach
+        </div>
+    </div>
+</section>

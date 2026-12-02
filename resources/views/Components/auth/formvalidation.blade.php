@@ -54,7 +54,7 @@
         </div> -->
 
         <div class="pb-1">
-            <x-ui.input type="password" name="konfirmasi_token"  placeholder="Masukan Token" required/>
+            <x-ui.input type="text" name="konfirmasi_token"  placeholder="Masukan Token" required/>
         </div>
 
         <x-ui.button type="submit">
