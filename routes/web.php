@@ -8,4 +8,9 @@ Route::get('/', function () {
 
 Route::get('/login', function(){
     return view('auth.login');
-});
+})->name('login');
+
+Route::get('/ujian', function () {
+    return view('exam.index');
+})->name('ujian.index');
+

@@ -2,8 +2,8 @@
     <div class="flex items-center gap-3 self-start md:self-auto">
         <img src="{{ asset('asset/images/kemenag_logo.png') }}" alt="Logo KementrianAgama" class="w-12 h-12 object-contain">
         <div class="text-white leading-tight">
-            <div class="font-bold text-2xl tracking-wide">LPMQ</div>
-            <div class="text-[10px] text-white/90 font-normal">Lajnah Pentashihan Mushaf <br> AL-Q'uran</div>
+            <div class="font-bold text-2xl tracking-wide leading-none">LPMQ</div>
+            <div class="text-[10px] text-white/90 font-normal mt-1">Lajnah Pentashihan Mushaf <br> AL-Q'uran</div>
 
         </div>
     </div>
@@ -24,11 +24,11 @@
                     <div class="text-[8px] font-semibold tracking-wider text-gray-500 uppercase mt-0.5">JAM</div>
                 </div>
                 <div class="text-center">
-                    <div id="timerJam" class="text-sm font-bold leading-none">05</div>
+                    <div id="timerMenit" class="text-sm font-bold leading-none">05</div>
                     <div class="text-[8px] font-semibold tracking-wider text-gray-500 uppercase mt-0.5">MENIT</div>
                 </div>
                 <div class="text-center">
-                    <div id="timerJam" class="text-sm font-bold leading-none">00</div>
+                    <div id="timerDetik" class="text-sm font-bold leading-none">00</div>
                     <div class="text-[8px] font-semibold tracking-wider text-gray-500 uppercase mt-0.5">DETIK</div>
                 </div>
 
