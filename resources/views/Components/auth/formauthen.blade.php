@@ -7,11 +7,11 @@
 
     <form id="formauthen" class="w-full max-w-[340px] space-y-4">
         <div>
-            <x-ui.input name="nomor_peserta" placeholder="Nomor Peserta" required />
+            <x-ui.input name="email_peserta" placeholder="Email Peserta" required />
         </div>
 
         <div>
-            <x-ui.input type="password" name="token_peserta" placeholder="Token Peserta" required />
+            <x-ui.input type="password" name="password" placeholder="Password Peserta" required />
         </div>
 
         <div class="flex items-center pt-0.5 pb-2">
