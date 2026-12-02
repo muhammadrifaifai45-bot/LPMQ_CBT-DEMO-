@@ -17,10 +17,22 @@ class="w-full h-full flex flex-col justify-center px-10 md:px-14 text-white sele
         </h1>
     </div>
 
-<div id="bannerTextLogin2" class="hidden transition-opacity duration-500 opacity-0">
-    <h1 class="font-bold text-2xl md:text-[28px] leading-tight tracking-wide">
-        Validasi Data <br> Peserta
-    </h1>
+<div id="bannerTextLogin2" class="hidden transition-opacity duration-500 opacity-0 w-full h-full flex flex-col justify-start py-12">
+   <div class="text-xs font-medium text-xl md:text-[26px] tracking-normal text-white mb-6">
+    Token: ****
+   </div>
+
+   <div class="my-auto">
+    <h2 class="text-center font-bold text-lg md:text-[32px] tracking-wide uppercase mb-4">
+       INSTRUKSI UMUM
+    </h2>
+
+    <p class="text-xs text-green-100/90 leading-relaxed text-justify">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Ratione, alias dicta possimus quas nisi hic nesciunt illo pariatur expedita dolor quibusdam doloribus saepe in est! Possimus commodi blanditiis in rem?
+    </p>
+   </div>
+   
+   <div class="h-4"></div>
 </div>
 
 </div>

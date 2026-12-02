@@ -23,7 +23,7 @@
         </div>
         
         <div id="RightButtom" class="w-full h-full transition-all duration-700  ease-in-out opacity-0 pointer-events-none scale-95 flex items-center justify-center p-8">
-            <p class="text-sm text-gray-400">Form2</p>
+            <x-auth.formvalidation/>
         </div>
 
         <div id="Swipe" class="hidden md:block absolute top-0 left-0 w-1/2 h-full z-20 transition-all duration-700 ease-in-out shadow-xl translate-x-full rounded-l-[30px]">
@@ -46,15 +46,15 @@
         formauthen.addEventListener('submit', function(e){
             e.preventDefault();
             Swipe.classList.remove('translate-x-full', 'rounded-l-[30px]');
-            Swipe.classList.remove('translate-x-0','rounded-r-[30px]');
+            Swipe.classList.add('translate-x-0','rounded-r-[30px]');
 
             LeftButtom.classList.replace('opacity-100','opacity-0');
             LeftButtom.classList.replace('scale-100','scale-95');
-            LeftButtom.classList.replace('pointer-events-none');
+            LeftButtom.classList.add('pointer-events-none');
 
             RightButtom.classList.replace('opacity-0', 'opacity-100');
             RightButtom.classList.replace('scale-95','scale-100');
-            RightButtom.classList.replace('pointer-events-none');
+            RightButtom.classList.remove('pointer-events-none');
 
             bannerTextLogin.classList.add('hidden','opacity-0');
             bannerTextLogin2.classList.remove('hidden');

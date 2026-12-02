@@ -1,4 +1,4 @@
-@props(['type' => 'text', 'name', 'label'=>'null', 'placeholder' => '', 'required' => false])
+@props(['type' => 'text', 'name', 'label'=>'', 'placeholder' => '', 'required' => false])
 
 
 <div class="w-full">
