@@ -32,11 +32,7 @@
         </div>
     </main>
 
-
-   
     <script>
-
-       
         const formauthen = document.getElementById('formauthen');
         const LeftButtom = document.getElementById('LeftButtom');
         const RightButtom = document.getElementById('RightButtom');
@@ -61,6 +57,20 @@
             bannerTextLogin2.classList.remove('hidden');
             setTimeout(()=> bannerTextLogin2.classList.remove('opacity-0'), 50);
         });
+
+        const formValidasiPeserta = document.getElementById('FormValidasiPeserta');
+        formValidasiPeserta.addEventListener('submit', function(e){
+            e.preventDefault();
+
+            const formData =  new FormData (formValidasiPeserta);
+            sessionStorage.setItem('peserta_validasi',JSON.stringify({
+                tanggal_lahir: formData.get('tanggal_lahir'),
+                jenis_kelamin: formData.get('jenis_kelamin'),
+                konfirmasi_token: formData.get('konfirmasi_token')
+            }));
+
+            window.location.href = "{{ url('/ujian') }}";
+        })
     </script>
 </body>
 </html>

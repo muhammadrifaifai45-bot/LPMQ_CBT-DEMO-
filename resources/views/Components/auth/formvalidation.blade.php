@@ -1,5 +1,5 @@
 <div class="w-full h-full flex flex-col justify-center items-center px-8 md:px-12 py-6 bg-[#FBF9F9]">
-    <form action="#" method="POST" class="w-full max-w-[360px] space-y-2.5">
+    <form id="formValidasiPeserta" action="#" method="POST" class="w-full max-w-[360px] space-y-2.5">
         @csrf
 
         <x-ui.input name="kode_nik" label="Kode Nik" disabled />

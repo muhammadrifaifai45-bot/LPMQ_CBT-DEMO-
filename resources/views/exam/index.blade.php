@@ -49,7 +49,7 @@
             sisaDetik--;
         }, 1000);
 
-        // Bagian untuk yang Daftar Soal 
+        // Bagian untuk yang Daftar Soal der
         const btnKembaliKeSoal = document.getElementById('btnKembaliKeSoal');
         const btnDaftarSoal = document.getElementById('btnDaftarSoal');
         const btnCloseModal = document.getElementById('btnCloseModal');
