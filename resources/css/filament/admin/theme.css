@@ -2,7 +2,93 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/Components/**/*';
 
-.fi-simple-header-heading{
+.fi-simple-header-heading {
     margin-top: 1rem;
+}
+
+.fi-body {
+    background-color: #ffffff !important;
+}
+
+.fi-sidebar {
+    background-color: #ffffff !important;
+    border-right: 1px solid #e5e7eb !important;
+}
+
+.fi-sidebar-item-active a {
+    background-color: #8cc692 !important;
+    border-radius: 0px !important;
+}
+
+.fi-sidebar-item-active a span,
+.fi-sidebar-item-active a svg {
+    color: #14532d !important;
+    font-weight: 700 !important;
+}
+
+.fi-header-heading {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif !important;
+    font-size: 1.85rem !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+}
+
+.fi-header-subheading {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif !important;
+    color: #1f2937 !important;
+    font-size: 0.9rem !important;
+}
+
+.fi-ta-ctn {
+    border-radius: 1rem !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+}
+
+.fi-ta-table thead tr {
+    background-color: #d1d5db !important;
+}
+
+.fi-ta-table thead th span {
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+.fi-simple-page .fi-btn-primary {
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    min-height: 2.5rem !important;
+    height: auto !important;
+    padding: 0.55rem 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+}
+
+.fi-simple-page .fi-btn-primary *,
+.fi-simple-page .fi-btn-primary span {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.fi-simple-page .fi-btn-primary:hover {
+    background-color: #166534 !important;
+}
+
+.fi-simple-header-heading {
+    margin-top: 0.75rem !important;
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif !important;
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+}
+
+.fi-simple-header-subheading {
+    font-size: 0.85rem !important;
+    color: #4b5563 !important;
 }
