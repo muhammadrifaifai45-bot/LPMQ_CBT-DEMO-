@@ -47,13 +47,14 @@ class AdminPanelProvider extends PanelProvider
                 </div>
             '))
             ->colors([
-                'primary' => Color::Emerald,
+                'primary' => Color::hex('#058C14'),
+                'info' => Color::hex('#2196F3'),
+                'warning' => Color::hex('#EBCB3E'),
+                'danger'=> Color::hex('#FF0000'),
+                'gray'=> Color::hex('#E9E9E9')
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
