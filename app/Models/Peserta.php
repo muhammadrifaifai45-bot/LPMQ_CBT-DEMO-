@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Peserta extends Model
+{
+    protected $table = 'pesertas';
+
+    protected $fillable = [
+        'nama',
+        'email',
+        'password',
+        'NIK',
+        'jenis_kelamin',
+        'tanggal_lahir',
+    ];
+}

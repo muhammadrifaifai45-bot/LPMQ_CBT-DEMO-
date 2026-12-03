@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Filament\Resources\HasilUjians;
+
+use App\Filament\Resources\HasilUjians\Pages\CreateHasilUjian;
+use App\Filament\Resources\HasilUjians\Pages\EditHasilUjian;
+use App\Filament\Resources\HasilUjians\Pages\ListHasilUjians;
+use App\Filament\Resources\HasilUjians\Schemas\HasilUjianForm;
+use App\Filament\Resources\HasilUjians\Tables\HasilUjiansTable;
+use App\Models\HasilUjian;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+
+class HasilUjianResource extends Resource
+{
+    protected static ?string $model = HasilUjian::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?string $recordTitleAttribute = 'HasilUjian';
+
+    public static function form(Schema $schema): Schema
+    {
+        return HasilUjianForm::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return HasilUjiansTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListHasilUjians::route('/'),
+            'create' => CreateHasilUjian::route('/create'),
+            'edit' => EditHasilUjian::route('/{record}/edit'),
+        ];
+    }
+}
