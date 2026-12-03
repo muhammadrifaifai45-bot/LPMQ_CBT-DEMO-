@@ -2,10 +2,10 @@
     <form action="#" method="POST" class="w-full max-w-[360px] space-y-2.5">
         @csrf
 
-        <x-ui.input name="kode_nik" label="Kode Nik" required />
-        <x-ui.input name="nama_peserta" label="Nama Peserta" required/>
+        <x-ui.input name="kode_nik" label="Kode Nik" disabled />
+        <x-ui.input name="nama_peserta" label="Nama Peserta" disabled/>
 
-        <x-ui.input name="kriteria_ujian" label="Kriteria Ujian" required/>
+        <x-ui.input name="kriteria_ujian" label="Kriteria Ujian" disabled/>
 
          <x-ui.input type="date" name="tanggal_lahir" label="Tanggal Lahir" required/>
 
@@ -54,7 +54,7 @@
         </div> -->
 
         <div class="pb-1">
-            <x-ui.input type="password" name="konfirmasi_token"  placeholder="Masukan Token" required/>
+            <x-ui.input type="text" name="konfirmasi_token"  placeholder="Masukan Token" required/>
         </div>
 
         <x-ui.button type="submit">
