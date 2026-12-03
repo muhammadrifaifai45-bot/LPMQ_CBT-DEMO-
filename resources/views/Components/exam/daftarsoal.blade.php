@@ -20,7 +20,7 @@ backdrop-blur-[2px] p-4">
             </p>
         </div>
         <div id="gridDaftarSoal" class="grid grid-cols-10 gap-1.5 my-4">
-            @for ($i =1; $i <= 50; $i++)
+            @for ($i = 1; $i <= 50; $i++)
             <button type="button" data-soal="{{ $i }}"
             class="soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center
             transition-all cursor-pointer bg-[#E5E5E5] text-gray800 hover:brightness-95">
@@ -40,8 +40,7 @@ backdrop-blur-[2px] p-4">
         <button
             type="button"
             id="btnKembaliKeSoal"
-            class="w-full py-2.5 rounded-[10px] bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
-        >
+            class="w-full py-2.5 rounded-[10px] bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
             Kembali ke Soal
         </button>
         </div>

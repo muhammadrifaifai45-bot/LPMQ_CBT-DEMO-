@@ -1,5 +1,5 @@
 <div class="w-full h-full flex flex-col justify-center items-center px-8 md:px-12 py-6 bg-[#FBF9F9]">
-    <form action="#" method="POST" class="w-full max-w-[360px] space-y-2.5">
+    <form id="formValidasiPeserta"  class="w-full max-w-[360px] space-y-2.5">
         @csrf
 
         <x-ui.input name="kode_nik" label="Kode Nik" disabled />
@@ -12,7 +12,7 @@
 
 
         <div class="w-full pt-0.5">
-            <span class="block-text-[11px] font-medium text-gray-800 mb-1.5">Jenis Kelamin</span>
+            <span class="block text-[11px] font-medium text-gray-800 mb-1.5">Jenis Kelamin</span>
 
             <div class="flex items-center gap-6">
                 <label class="inline-flex items-center gap-2 cursor-pointer select-none">

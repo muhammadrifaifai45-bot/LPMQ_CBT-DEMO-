@@ -14,3 +14,5 @@ Route::get('/ujian', function () {
     return view('exam.index');
 })->name('ujian.index');
 
+
+
