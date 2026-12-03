@@ -1,4 +1,4 @@
-<footer class="w-full mnax-w-[1140px] mx-auto mt-6 px-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+<footer class="w-full max-w-[1140px] mx-auto mt-6 px-2 flex flex-col sm:flex-row items-center justify-between gap-4">
 <button type="button" id="btnSebelum" class="w-full sm:w-[220px] py-2.5 px-5 bg-[#FF0000] hover:bg-[#D90000] active:scale-[0.98] text-white text-xs md:text-sm font-medium rounded-lg shadow-md inline-flex items-center justify-center gap-3 transition-all cursor-pointer">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
