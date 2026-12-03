@@ -16,8 +16,8 @@ class PesertasTable
     {
         return $table
             ->columns([
-                TextColumn::make('NIS')
-                    ->label('NIS')
+                TextColumn::make('NIK')
+                    ->label('NIK')
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('nama')

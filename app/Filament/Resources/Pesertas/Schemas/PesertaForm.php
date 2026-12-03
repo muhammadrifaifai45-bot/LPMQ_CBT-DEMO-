@@ -15,10 +15,10 @@ class PesertaForm
     {
         return $schema
             ->components([
-                TextInput::make('NIS')
-                    ->label('NIS')
+                TextInput::make('NIK')
+                    ->label('NIK')
                     ->required()
-                    ->maxLength(10),
+                    ->maxLength(16),
                 TextInput::make('nama')
                     ->label('Nama')
                     ->required()
