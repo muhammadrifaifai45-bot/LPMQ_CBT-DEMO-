@@ -9,7 +9,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-6 md:gap-10">
-        <div style="background: linear-gradient(Gradient #058C14 -> #A1F2A6)" class="flex items-center justify-between gap-4 pl-5 pr-1.5 py-1.5 rounded-full shadow-md">
+        <div style="background: linear-gradient(32deg, #058C14, #A1F2A6)" class="flex items-center justify-between gap-4 pl-5 pr-1.5 py-1.5 rounded-full shadow-md">
             <div class="flex items-center gap-2 text-white">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="9"></circle>
