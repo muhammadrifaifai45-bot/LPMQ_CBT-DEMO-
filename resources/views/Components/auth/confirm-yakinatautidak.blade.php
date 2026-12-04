@@ -9,11 +9,11 @@
             Pastikan data Anda sudah benar. sistem ujian akan mengunci sesi <br> dan memulai perhitungan waktu ujian anda
         </p>
         
-        <button class="w-full max-w-[420px] py-3.5 px-6 bg-[#058C14] hover:bg-[#047310] active:scale-[0.99] text-[#ffffff] font-semibold text-base  md:text-[17px] rounded-xl shadow-sm transition-all cursor-pointer mb-6">
+        <button id="BtnMulaiConfirm," class="w-full max-w-[420px] py-3.5 px-6 bg-[#058C14] hover:bg-[#047310] active:scale-[0.99] text-[#ffffff] font-semibold text-base  md:text-[17px] rounded-xl shadow-sm transition-all cursor-pointer mb-6">
             Mulai Mengerjakan
         </button>
 
-        <button class="inline-flex items-center justify-center gap-2.5 text-[#127218] hover:opacity-80 font-medium text-base md:text-[17px] transition-opacity cursor-pointer">
+        <button id="BtnKembaliConfirm" class="inline-flex items-center justify-center gap-2.5 text-[#127218] hover:opacity-80 font-medium text-base md:text-[17px] transition-opacity cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 191l-7-7m0 0l17-7m-7 7h18"></path>
             </svg>

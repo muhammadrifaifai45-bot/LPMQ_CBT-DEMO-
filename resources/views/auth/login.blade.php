@@ -36,6 +36,9 @@
     <script>
         const formauthen = document.getElementById('formauthen');
         const formValidasiPeserta = document.getElementById('formValidasiPeserta');
+        const confirmvalidation = document.getElementById('PopUpSetujuAtauTidak');
+        const buttonsetuju = document.getElementById('btnMulaiConfirm');
+        const buttonkembali = document.getElementById('btnKembaliConfirm');
         const LeftButtom = document.getElementById('LeftButtom');
         const RightButtom = document.getElementById('RightButtom');
         const Swipe = document.getElementById('Swipe');
@@ -63,7 +66,8 @@
 
         formValidasiPeserta?.addEventListener('submit', function(e) {
             e.preventDefault();
-
+            confirmvalidation.classList.remove('hidden');
+            confirmvalidation.classList.add('flex');
 
             const formData = new FormData(formValidasiPeserta);
             sessionStorage.setItem('peserta_validasi', JSON.stringify({
@@ -73,6 +77,16 @@
             }));
 
             window.location.href = "{{ route('ujian.index') }}";
+        });
+
+        //function method untuk pop up kembali ketika action atau cta di click
+        buttonkembali?.addEventListener('click', function(){
+            confirmvalidation.classList.add('hidden');
+            confirmvalidation.classList.remove('flex');
+        });
+
+        buttonsetuju?.addEventListener('click', function(){
+            formValidasiPeserta.submit();
         });
     </script>
 </body>
