@@ -30,6 +30,9 @@ class PesertasTable
                     ->searchable(),
                 TextColumn::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
+                    ->searchable(),
+                TextColumn::make('kriteria_ujian')
+                    ->label('Kriteria Ujian')
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('tanggal_lahir')

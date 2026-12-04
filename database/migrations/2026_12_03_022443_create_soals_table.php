@@ -13,6 +13,16 @@ return new class extends Migration
     {
         Schema::create('soals', function (Blueprint $table) {
             $table->id();
+            $table->enum('kategori', ['TWK', 'TKP', 'TIU']);
+            $table->text('pertanyaan');
+            $table->text('opsi_a');
+            $table->integer('skor_a')->default(0);
+            $table->text('opsi_b');
+            $table->integer('skor_b')->default(0);
+            $table->text('opsi_c');
+            $table->integer('skor_c')->default(0);
+            $table->text('opsi_d');
+            $table->integer('skor_d')->default(0);
             $table->timestamps();
         });
     }

@@ -21,6 +21,7 @@ class JadwalUjianResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
     protected static ?string $recordTitleAttribute = 'JadwalUjian';
+    protected static ?string $navigationLabel = 'Jadwal Ujian';
 
     public static function form(Schema $schema): Schema
     {

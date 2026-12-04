@@ -1,36 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-        <title>
-            Pengerjaan Ujian Cbt -Latjnah Pentashihan Mushaf Al-Q'uran
-        </title>
-        <link rel="stylesheet" href="">
-        <link rel="preconnect" href="https://googleapis.com" />
-        <link rel="preconnect" href="https://gstatic.com" crossorigin />
-        <link
-            href="https://googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-            rel="stylesheet"
-        />
-
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Pengerjaan Ujian CBT - Lajnah Pentashihan Mushaf Al-Qur'an</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body
-    style="font-family: 'Poppins', sans-serif"
-    class="min-h-screen w-full relative flex flex-col justify-between py-6 px-4 overflow-x-hidden"
->
-    <div
-        id="bggedung"
-        data-bg="{{ asset('asset/images/lpmqbuilding.jpeg') }}"
-        class="fixed inset-0 bg-cover bg-center z-0"
-    ></div>
+<body style="font-family: 'Poppins', sans-serif"
+    class="min-h-screen w-full relative flex flex-col justify-between py-6 px-4 overflow-x-hidden">
+    <div id="bggedung" data-bg="{{ asset('asset/images/lpmqbuilding.jpeg') }}"
+        class="fixed inset-0 bg-cover bg-center z-0"></div>
 
-    <div
-        class="fixed inset-0 z-0 opacity-85"
-        style="background: linear-gradient(135deg, #127218 10%, #a1f2a6 100%);"
-    ></div>
+    <div class="fixed inset-0 z-0 opacity-85"
+        style="background: linear-gradient(135deg, #127218 10%, #a1f2a6 100%);"></div>
 
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
@@ -93,129 +79,47 @@
             }
         });
 
-            renderStatusSoal();
-            
-
-            const BankSoalDumyy = [
-                {
-                    nomor: 1,
-                    pertanyaan: "Berapakah Jumlah Keseluruhan zuz Yang terdapat pada kitab suci Al-Qur'an",
-                    option: {A: "20 Juzz", B: "45 juz", C: "35juz", D: "30juz"}
-                },
-
-                {
-                    nomor: 2,
-                    pertanyaan: "Lembaga Aapa yang bertanggung Jawab dalam hal Memeriksa dan Mentahsih Mushaf Qur'an",
-                    option: {A: "LPMQ", B: "Baznas", C: "BPJH", D: "Lembaga Halal"}
-                }
-            ];
-
-            //logic soal berubah rubah (dummy)
-            let posisition_soal = 0;
-            const JawabanSementara = {};
-
-         const nosoal = document.getElementById('Soalnumber');
-         const textSoal = document.getElementById('teksSoal');
-         const optionjawaban = document.getElementById('opsiJwban');
-
-         const buttonsebelum = document.getElementById('btnSebelum');
-         const buttonselanjutnya = document.getElementById('btnSelanjutnya');
-
-         const Areasoal = textSoal?.parentElement;
-                if(Areasoal){
-                    Areasoal.style.transition = "transform 0.25s ease, opacity 0.25s ease";
-                }
-
-        function menampilkansoal(index, arah = "kanan"){
-            const soal = BankSoalDumyy[index];
-             
-            if(Areasoal){
-                Areasoal.style.opacity = "0";
-                Areasoal.style.transform = arah == "kanan" ?  "translateX(-20px)" : "translateX(-20px)";
+        // Bank soal dummy & status nomor
+        const BankSoalDumyy = [
+            {
+                nomor: 1,
+                pertanyaan: "Berapakah jumlah keseluruhan juz yang terdapat pada kitab suci Al-Qur'an?",
+                option: { A: "20 Juz", B: "45 Juz", C: "35 Juz", D: "30 Juz" }
+            },
+            {
+                nomor: 2,
+                pertanyaan: "Lembaga apa yang bertanggung jawab dalam hal memeriksa dan mentashih mushaf Al-Qur'an?",
+                option: { A: "LPMQ", B: "Baznas", C: "BPJH", D: "Lembaga Halal" }
             }
+        ];
 
-            setTimeout(() => {
-                if(nosoal) nosoal.textContent = soal.nomor ; 
-                if(textSoal) textSoal.textContent = soal.pertanyaan;
-                if(optionjawaban) {
-                    optionjawaban.innerHTML = "";
-                    for(const [kode, teks] of Object.entries(soal.option)){
-                        const jawabanterpilih =  JawabanSementara[soal.nomor] === kode?  "checked" : "";
-                        optionjawaban.innerHTML += `
-                        <label class="flex items-center gap-3 cursor-pointer select-none w-fit group">
-                        <span class="relative flex items-center justify-center w-4 h-4">
-                            <input type="radio" name="jawaban_soal" value="${kode}" ${jawabanterpilih}
-                                onchange="JawabanSementara[${soal.nomor}] = '${kode}'"
-                                class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer">
-                            <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                            </svg>
-                        </span>
-                        <span class="text-sm text-gray-800 group-hover:text-black">${teks}</span>
-                    </label>
-                    `;
-                        
-                    }
-                }  
+        const SoalDummy = {
+            active: 1,
+            terjawab: [10, 11, 14],
+            tidakYakin: [6, 7]
+        };
 
-                if(buttonsebelum){
-                   buttonsebelum.disabled = (index === 0);
-                   buttonsebelum.style.opacity = (index === 0) ? "0.5" : "1";
-                }
+        let posisition_soal = 0;
+        const JawabanSementara = {};
 
-                if(buttonselanjutnya){
-                    if(index === BankSoalDumyy.length-1){
-                        buttonselanjutnya.style.backgroundColor = "#058C14";
-                        buttonselanjutnya.innerHTML = `<span> Selesai Ujian <span/>`;
-                    }else{
-                        buttonselanjutnya.style.backgroundColor = "#2196F3";
-                        buttonselanjutnya.innerHTML = `<span>Soal Berikutnya</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                    </svg>
-                `;
-                    }
-                }
+        const nosoal = document.getElementById("Soalnumber");
+        const textSoal = document.getElementById("teksSoal");
+        const optionjawaban = document.getElementById("opsiJwban");
+        const buttonsebelum = document.getElementById("btnSebelum");
+        const buttonselanjutnya = document.getElementById("btnSelanjutnya");
+        const Areasoal = textSoal?.parentElement;
 
-                if(Areasoal){
-                    Areasoal.style.transform = arah === "kanan" ? "translateX(20px)" : "translateX(-20px)"
-                    requestAnimationFrame(()=>{
-                        Areasoal.style.opacity = "1";
-                        Areasoal.style.transform = "translateX(0)";
-                    });
-                }
-
-
-            }, 150);
+        if (Areasoal) {
+            Areasoal.style.transition = "transform 0.25s ease, opacity 0.25s ease";
         }
 
-        buttonsebelum.addEventListener("click", function(){
-            if(posisition_soal > 0){
-                posisition_soal--;
-                menampilkansoal(posisition_soal, "kiri");
+        function simpanJawaban(nomorSoal, kodeOpsi) {
+            JawabanSementara[nomorSoal] = kodeOpsi;
+            if (!SoalDummy.terjawab.includes(nomorSoal)) {
+                SoalDummy.terjawab.push(nomorSoal);
             }
-        });
-
-
-        buttonselanjutnya.addEventListener("click", function(){
-            if(posisition_soal < BankSoalDumyy.length-1){
-                posisition_soal++;
-                menampilkansoal(posisition_soal, "kanan");
-            }else{ 
-                window.location.href = "{{ route('login') }}";
-            };
-        });
-
-        menampilkansoal(0,"kanan");
-
-
-
-
-        
-
-
-            
-
+            renderStatusSoal();
+        }
 
         function renderStatusSoal() {
             document.querySelectorAll(".soal-item").forEach((btn) => {
@@ -256,7 +160,91 @@
             if (elTidakYakin) elTidakYakin.textContent = SoalDummy.tidakYakin.length;
         }
 
-        renderStatusSoal();
+        function menampilkansoal(index, arah = "kanan") {
+            const soal = BankSoalDumyy[index];
+            if (!soal) return;
+
+            SoalDummy.active = soal.nomor;
+
+            if (Areasoal) {
+                Areasoal.style.opacity = "0";
+                Areasoal.style.transform = arah === "kanan" ? "translateX(-20px)" : "translateX(20px)";
+            }
+
+            setTimeout(() => {
+                if (nosoal) nosoal.textContent = soal.nomor;
+                if (textSoal) textSoal.textContent = soal.pertanyaan;
+
+                if (optionjawaban) {
+                    optionjawaban.innerHTML = "";
+                    for (const [kode, teks] of Object.entries(soal.option)) {
+                        const jawabanterpilih = JawabanSementara[soal.nomor] === kode ? "checked" : "";
+                        optionjawaban.innerHTML += `
+                            <label class="flex items-center gap-3 cursor-pointer select-none w-fit group">
+                                <span class="relative flex items-center justify-center w-4 h-4">
+                                    <input type="radio" name="jawaban_soal" value="${kode}" ${jawabanterpilih}
+                                        onchange="simpanJawaban(${soal.nomor}, '${kode}')"
+                                        class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer">
+                                    <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                    </svg>
+                                </span>
+                                <span class="text-sm text-gray-800 group-hover:text-black">${teks}</span>
+                            </label>
+                        `;
+                    }
+                }
+
+                if (buttonsebelum) {
+                    buttonsebelum.disabled = index === 0;
+                    buttonsebelum.style.opacity = index === 0 ? "0.5" : "1";
+                }
+
+                if (buttonselanjutnya) {
+                    if (index === BankSoalDumyy.length - 1) {
+                        buttonselanjutnya.style.backgroundColor = "#058C14";
+                        buttonselanjutnya.innerHTML = `<span>Selesai Ujian</span>`;
+                    } else {
+                        buttonselanjutnya.style.backgroundColor = "#2196F3";
+                        buttonselanjutnya.innerHTML = `
+                            <span>Soal Berikutnya</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        `;
+                    }
+                }
+
+                renderStatusSoal();
+
+                if (Areasoal) {
+                    Areasoal.style.transform = arah === "kanan" ? "translateX(20px)" : "translateX(-20px)";
+                    requestAnimationFrame(() => {
+                        Areasoal.style.opacity = "1";
+                        Areasoal.style.transform = "translateX(0)";
+                    });
+                }
+            }, 150);
+        }
+
+        buttonsebelum?.addEventListener("click", function () {
+            if (posisition_soal > 0) {
+                posisition_soal--;
+                menampilkansoal(posisition_soal, "kiri");
+            }
+        });
+
+        buttonselanjutnya?.addEventListener("click", function () {
+            if (posisition_soal < BankSoalDumyy.length - 1) {
+                posisition_soal++;
+                menampilkansoal(posisition_soal, "kanan");
+            } else {
+                ConfirmExit?.classList.remove("hidden");
+                ConfirmExit?.classList.add("flex");
+            }
+        });
+
+        menampilkansoal(0, "kanan");
 
         // Popup & suara confirm exit
         const ConfirmExit = document.getElementById("ConfirmExit");
