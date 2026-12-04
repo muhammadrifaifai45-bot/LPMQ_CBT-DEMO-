@@ -31,6 +31,8 @@
         </div>
     </main>
 
+    <x-auth.confirm-yakinatautidak/>
+
     <script>
         const formauthen = document.getElementById('formauthen');
         const formValidasiPeserta = document.getElementById('formValidasiPeserta');
@@ -61,6 +63,7 @@
 
         formValidasiPeserta?.addEventListener('submit', function(e) {
             e.preventDefault();
+
 
             const formData = new FormData(formValidasiPeserta);
             sessionStorage.setItem('peserta_validasi', JSON.stringify({
