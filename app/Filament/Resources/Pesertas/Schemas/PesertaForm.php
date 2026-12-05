@@ -24,6 +24,10 @@ class PesertaForm
                     ->label('Nama')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('posisi')
+                    ->label('Posisi Pekerjaan')
+                    ->maxLength(50)
+                    ->required(),
                 TextInput::make('email')
                     ->label('Email')
                     ->required()

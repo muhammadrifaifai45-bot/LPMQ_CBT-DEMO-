@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class JadwalUjian extends Model
 {
-    //
+    //Nabila bagian ini
 }
