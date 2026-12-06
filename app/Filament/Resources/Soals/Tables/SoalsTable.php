@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class SoalsTable
@@ -22,24 +23,23 @@ class SoalsTable
                 TextColumn::make('pertanyaan')
                     ->label('Pertanyaan')
                     ->searchable()
-                    ->limit(60)
                     ->wrap(),
 
                 TextColumn::make('opsi_a')
                     ->label('Opsi A')
-                    ->limit(30),
+                    ->wrap(),
 
                 TextColumn::make('opsi_b')
                     ->label('Opsi B')
-                    ->limit(30),
+                    ->wrap(),
 
                 TextColumn::make('opsi_c')
                     ->label('Opsi C')
-                    ->limit(30),
+                    ->wrap(),
 
                 TextColumn::make('opsi_d')
                     ->label('Opsi D')
-                    ->limit(30),
+                    ->wrap(),
 
                 TextColumn::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
@@ -47,7 +47,13 @@ class SoalsTable
                     ->sortable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('kategori')
+                    ->label('Kategori')
+                    ->options(fn () => \App\Models\Soal::query()
+                        ->whereNotNull('kategori')
+                        ->distinct()
+                        ->pluck('kategori', 'kategori')
+                        ->toArray()),
             ])
             ->recordActions([
                 EditAction::make(),
