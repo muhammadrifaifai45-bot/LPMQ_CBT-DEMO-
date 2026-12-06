@@ -6,5 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Soal extends Model
 {
-    //
+    protected $table = 'soals';
+
+    protected $fillable = [
+        'kategori',
+        'pertanyaan',
+        'opsi_a',
+        'opsi_b',
+        'opsi_c',
+        'opsi_d',
+        'kunci_jawaban',
+    ];
 }

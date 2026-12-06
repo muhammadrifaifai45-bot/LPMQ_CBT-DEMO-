@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('soals', function (Blueprint $table) {
             $table->id();
+            $table->string('kategori')->index();
+            $table->text('pertanyaan');
+            $table->string('opsi_a');
+            $table->string('opsi_b');
+            $table->string('opsi_c');
+            $table->string('opsi_d');
+            $table->char('kunci_jawaban', 1);
             $table->timestamps();
         });
     }
