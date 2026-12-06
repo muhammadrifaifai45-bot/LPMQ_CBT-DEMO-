@@ -14,7 +14,7 @@
         </h2>
 
         <p id="teksSoal" class="text-gray-800 text-sm md:text-[15px] leading-relaxed mb-8">
-            loremipsum
+            memuat Pertanyaan...
         </p>
 
         <div id="opsiJwban" class="space-y-3.5">
@@ -26,10 +26,8 @@
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
                 </span>
-
+                    
                     <span class="text-sm text-gray-800 group-hover:text-black">{{ $teks }}</span>
-
-              
             </label>
                 
             @endforeach

@@ -35,11 +35,10 @@
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
         <x-exam.kartupertanyaan />
-        <x-exam.daftarsoal />
-        <x-exam.confirm-exit />
         <x-exam.footer />
     </div>
-
+    <x-exam.daftarsoal />
+    <x-exam.confirm-exit />
     <script>
         const bggedung = document.getElementById("bggedung");
         if (bggedung?.dataset.bg) {
@@ -93,9 +92,9 @@
             }
         });
 
-            renderStatusSoal();
+          
             
-
+        //soal berubah-ubah dumy
             const BankSoalDumyy = [
                 {
                     nomor: 1,
@@ -207,15 +206,14 @@
         });
 
         menampilkansoal(0,"kanan");
-
-
-
-
-        
-
-
             
 
+        const SoalDummy = {
+            active: 23,
+            terjawab: Array.of(1, 10, 11, 14, 15, 18),
+            tidakYakin: Array.of(5, 18, 20),
+
+    };
 
         function renderStatusSoal() {
             document.querySelectorAll(".soal-item").forEach((btn) => {
@@ -254,10 +252,12 @@
             const elTidakYakin = document.getElementById("countTidakYakin");
             if (elTerjawab) elTerjawab.textContent = SoalDummy.terjawab.length;
             if (elTidakYakin) elTidakYakin.textContent = SoalDummy.tidakYakin.length;
+            
+           
+
         }
 
-        renderStatusSoal();
-
+        
         // Popup & suara confirm exit
         const ConfirmExit = document.getElementById("ConfirmExit");
         const btnBatal = document.getElementById("btnBatal");
@@ -320,6 +320,9 @@
                 window.location.href = "{{ route('login') }}";
             }, 2200);
         });
+
+
+        renderStatusSoal();
     </script>
 </body>
 </html>

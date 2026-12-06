@@ -31,9 +31,14 @@
         </div>
     </main>
 
+    <x-auth.confirm-yakinatautidak/>
+
     <script>
         const formauthen = document.getElementById('formauthen');
         const formValidasiPeserta = document.getElementById('formValidasiPeserta');
+        const confirmvalidation = document.getElementById('PopUpSetujuAtauTidak');
+        const buttonsetuju = document.getElementById('BtnMulaiConfirm');
+        const buttonkembali = document.getElementById('BtnKembaliConfirm');
         const LeftButtom = document.getElementById('LeftButtom');
         const RightButtom = document.getElementById('RightButtom');
         const Swipe = document.getElementById('Swipe');
@@ -61,6 +66,8 @@
 
         formValidasiPeserta?.addEventListener('submit', function(e) {
             e.preventDefault();
+            confirmvalidation.classList.remove('hidden');
+            confirmvalidation.classList.add('flex');
 
             const formData = new FormData(formValidasiPeserta);
             sessionStorage.setItem('peserta_validasi', JSON.stringify({
@@ -69,6 +76,18 @@
                 konfirmasi_token: formData.get('konfirmasi_token')
             }));
 
+            confirmvalidation?.classList.remove('hidden');
+            confirmvalidation?.classList.add('flex');
+         
+        });
+
+        //function method untuk pop up kembali ketika action atau cta di click
+        buttonkembali?.addEventListener('click', function(){
+            confirmvalidation.classList.add('hidden');
+            confirmvalidation.classList.remove('flex');
+        });
+
+        buttonsetuju?.addEventListener('click', function(){
             window.location.href = "{{ route('ujian.index') }}";
         });
     </script>

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pesertas\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -23,6 +24,10 @@ class PesertaForm
                     ->label('Nama')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('posisi')
+                    ->label('Posisi Pekerjaan')
+                    ->maxLength(50)
+                    ->required(),
                 TextInput::make('email')
                     ->label('Email')
                     ->required()
@@ -31,6 +36,14 @@ class PesertaForm
                     ->label('Password')
                     ->required()
                     ->maxLength(100),
+                    Select::make('kriteria_ujian')
+                        ->label('Kriteria Ujian')
+                        ->options([
+                            'U' => 'Pengetahuan Umum',
+                            'T' => 'Pengetahuan Teknis',
+                            'L' => 'Literasi',
+                        ])
+                        ->required(),
                 Radio::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
                     ->options([
@@ -38,10 +51,10 @@ class PesertaForm
                         'P' => 'Perempuan',
                     ])
                     ->required(),
-               DatePicker::make('tanggal_lahir')
+                    DatePicker::make('tanggal_lahir')
                     ->label('Tanggal Lahir')
                     ->required(),
-            ]);
-
+                    ]);
+                    
     }
 }

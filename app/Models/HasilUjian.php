@@ -6,5 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class HasilUjian extends Model
 {
-    //
+    // Rayshard Bagian ini
+
+    protected $table = 'hasil_ujians';
+    protected $fillable = [
+        'jadwal_ujian_id',
+        'peserta_id',
+        'waktu_mulai',
+        'waktu_selesai',
+        'jumlah_benar',
+        'jumlah_salah',
+        'nilai',
+        'status_seleksi',
+    ];
 }

@@ -14,10 +14,12 @@ return new class extends Migration
         Schema::create('pesertas', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('email')->unique();
-            $table->string('password');
+            $table->string('no_peserta')->unique();
+            $table->string('pin_peserta');
+            $table->string('posisi');
             $table->string('NIK')->unique();
-            $table->string('jenis_kelamin')->nullable();
+            $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
+            $table->enum('status_login', ['aktif','nonaktif','done'])->default('nonaktif');
             $table->string('tanggal_lahir')->nullable();
             $table->timestamps();
         });

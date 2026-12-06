@@ -13,6 +13,14 @@ return new class extends Migration
     {
         Schema::create('hasil_ujians', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('jadwal_ujian_id');
+            $table->unsignedBigInteger('peserta_id');
+            $table->dateTime('waktu_mulai')->nullable();
+            $table->dateTime('waktu_selesai')->nullable();
+            $table->integer('jumlah_benar')->default(0);
+            $table->integer('jumlah_salah')->default(0);
+            $table->integer('nilai')->default(0);
+            $table->enum('status_selesksi', ['Proses','Lulus', 'Tidak Lulus'])->default('proses');
             $table->timestamps();
         });
     }

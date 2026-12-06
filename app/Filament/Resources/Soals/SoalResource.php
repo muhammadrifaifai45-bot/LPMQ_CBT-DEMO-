@@ -21,6 +21,7 @@ class SoalResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
     protected static ?string $recordTitleAttribute = 'Soal';
+    protected static ?string $navigationLabel = 'Bank Soal';
 
     public static function form(Schema $schema): Schema
     {
