@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('jadwal_ujians', function (Blueprint $table) {
             $table->id();
+            $table->string('judul_ujian');
+            $table->date('tanggal_ujian');
+            $table->time('waktu_mulai');
+            $table->integer('durasi');
             $table->timestamps();
         });
     }

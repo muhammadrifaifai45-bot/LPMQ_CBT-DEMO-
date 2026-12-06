@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\JadwalUjians\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class JadwalUjiansTable
@@ -13,13 +15,32 @@ class JadwalUjiansTable
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('id')
+                    ->label('No.')
+                    ->rowIndex(),
+
+                TextColumn::make('judul_ujian')
+                    ->label('Judul Ujian')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('tanggal_ujian')
+                    ->label('Tanggal')
+                    ->date('d F Y')
+                    ->sortable(),
+
+                TextColumn::make('waktu_mulai')
+                    ->label('Waktu')
+                    ->time('H:i'),
+
+                TextColumn::make('durasi')
+                    ->label('Durasi')
+                    ->suffix(' Menit'),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

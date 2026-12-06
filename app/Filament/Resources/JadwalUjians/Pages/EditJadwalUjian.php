@@ -16,4 +16,9 @@ class EditJadwalUjian extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    protected function getRedirectUrl(): ?string
+    {
+        return JadwalUjianResource::getUrl('index');
+    }
 }

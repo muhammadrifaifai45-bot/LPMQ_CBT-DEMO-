@@ -6,5 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class JadwalUjian extends Model
 {
-    //Nabila bagian ini
+    protected $fillable = [
+        'judul_ujian',
+        'tanggal_ujian',
+        'waktu_mulai',
+        'durasi',
+    ];
+
+    protected $casts = [
+        'tanggal_ujian' => 'date',
+    ];
 }
