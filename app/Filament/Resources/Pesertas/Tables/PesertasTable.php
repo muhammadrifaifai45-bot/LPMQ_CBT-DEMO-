@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Pesertas\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 
 use Filament\Tables\Table;
@@ -34,6 +36,12 @@ class PesertasTable
                         ->searchable(),
                 TextColumn::make('status_login')
                 ->label('Status Login')
+                ->color(fn (?string $state):string => match ($state){
+                    'nonaktif' => 'danger',
+                    'aktif' => 'warning',
+                    'done' => 'success'
+                })
+                ->badge()
                 ->sortable(),
                 TextColumn::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
@@ -48,6 +56,8 @@ class PesertasTable
             ])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make(),
+                ViewAction::make()
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

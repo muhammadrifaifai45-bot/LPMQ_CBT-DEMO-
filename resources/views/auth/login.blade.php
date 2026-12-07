@@ -64,6 +64,20 @@
             setTimeout(() => bannerTextLogin2?.classList.remove('opacity-0'), 50);
         });
 
+        const Peringatan_cbt = sessionStorage.getItem("Peringatan_cbt")
+
+        if(Peringatan_cbt){
+            sessionStorage.removeItem("Peringatan_cbt");
+
+            if("speechSynthesis" in window){
+                window.speechSynthesis.cancel();
+                const SuaraKeluar = new SpeechSynthesisUtterance('Peringatan_cbt');
+                SuaraKeluar.volume = 1;
+                SuaraKeluar.rate = 1;
+                window.speechSynthesis.speak(SuaraKeluar);
+            }
+        }
+
         formValidasiPeserta?.addEventListener('submit', function(e) {
             e.preventDefault();
             confirmvalidation.classList.remove('hidden');

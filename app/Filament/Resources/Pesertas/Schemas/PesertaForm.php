@@ -60,19 +60,20 @@ class PesertaForm
                 TextInput::make('password')
                     ->label('Password')
                     ->required()
-                    ->disabled()
+                    ->disabled(fn(?string $operation): bool => in_array($operation, ['edit','view']))
+                    ->dehydrated(fn(?string $state, ?string $operation):bool => $operation === 'create' && filled($state))
+                    ->required(fn(string $operation):bool => $operation === 'create')
                     ->suffixAction(
                         Action::make('generatePassword')
                         ->icon('heroicon-o-arrow-path')
+                        ->visible(fn (?string $operation): bool => $operation === 'create')
                         ->tooltip('Generate Password')
                         ->action(function(Set $set): void {
                             $nextId = (Peserta::max('id') ?? 0) + 1;
                             $suffix = str_pad((string) random_int(0, 99999999),7, '0', STR_PAD_LEFT);
                             $set('password',$nextId . $suffix);
-                        })
-                    )
-                    ->dehydrated(fn(?string $state):bool => filled($state))
-                    ->required(fn(string $operation):bool => $operation === 'create'),
+                            })
+                            ),
                     Radio::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
                     ->options([

@@ -114,7 +114,7 @@
             const JawabanSementara = {};
 
          const nosoal = document.getElementById('Soalnumber');
-         const textSoal = document.getElementById('teksSoal');
+         const textSoal = document.getElementById('teksSoal');  
          const optionjawaban = document.getElementById('opsiJwban');
 
          const buttonsebelum = document.getElementById('btnSebelum');
@@ -315,10 +315,8 @@
         });
 
         Btnsetuju?.addEventListener("click", function () {
-            bunyikansuaraExit("Peserta telah keluar dari sistem ujian!");
-            setTimeout(() => {
-                window.location.href = "{{ route('login') }}";
-            }, 2200);
+            sessionStorage.setItem(  "Peringatan_cbt" ,"Peserta Telah Keluar Dari Sistem Ujian Ini")
+            window.location.href = "{{ route('login') }}";
         });
 
 
