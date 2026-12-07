@@ -7,7 +7,7 @@
         <title>
             Pengerjaan Ujian Cbt -Latjnah Pentashihan Mushaf Al-Q'uran
         </title>
-        <link rel="stylesheet" href="">
+        <link rel="icon" type="png" href="{{ asset('asset/images/kemenag_logo.png')}}"/>
         <link rel="preconnect" href="https://googleapis.com" />
         <link rel="preconnect" href="https://gstatic.com" crossorigin />
         <link
