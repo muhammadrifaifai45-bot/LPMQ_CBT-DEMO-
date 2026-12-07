@@ -21,13 +21,9 @@ class JadwalUjiansTable
                     ->rowIndex(),
 
                 TextColumn::make('judul_ujian')
-                    ->label('Judul Ujian')
+                    ->label('Nama Ujian')
                     ->searchable()
                     ->sortable(),
-
-                TextColumn::make('kategori_soal')
-                    ->label('Kategori Soal')
-                    ->searchable(),
 
                 TextColumn::make('tanggal_ujian')
                     ->label('Tanggal')

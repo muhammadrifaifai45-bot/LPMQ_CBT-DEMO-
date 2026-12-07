@@ -328,7 +328,7 @@
         });
 
         Btnsetuju?.addEventListener("click", function () {
-            sessionStorage.setItem(  "Peringatan_cbt" ,"Peserta Telah Keluar Dari Sistem Ujian Ini")
+            sessionStorage.setItem("Peringatan_cbt" ,"Peserta Telah Keluar Dari Sistem Ujian Ini")
             window.location.href = "{{ route('login') }}";
         });
 

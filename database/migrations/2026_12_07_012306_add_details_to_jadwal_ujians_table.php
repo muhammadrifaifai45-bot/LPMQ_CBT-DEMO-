@@ -23,7 +23,6 @@ return new class extends Migration
             $table->dropUnique(['kode_akses']);
 
             $table->dropColumn([
-                'kategori_soal',
                 'kode_akses',
                 'jumlah_soal',
                 'passing_grade',
