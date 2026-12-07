@@ -19,4 +19,11 @@ class HasilUjian extends Model
         'nilai',
         'status_seleksi',
     ];
+
+    public function peserta(){
+        return $this->belongsTo(Peserta::class);
+    }
+    public function JadwalUjian(){
+        return $this->belongsTo(JadwalUjian::class);
+    }
 }

@@ -19,4 +19,7 @@ class Peserta extends Model
         'status_login'
     ];
 
+    public function hasilUjians(){
+        return $this->hasMany(HasilUjian::class);
+    }
 }

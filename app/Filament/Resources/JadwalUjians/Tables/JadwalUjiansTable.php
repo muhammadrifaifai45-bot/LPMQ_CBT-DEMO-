@@ -9,6 +9,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class JadwalUjiansTable
 {
@@ -58,10 +59,9 @@ class JadwalUjiansTable
             ->filters([])
             ->recordActions([
                 EditAction::make(),
-
                 DeleteAction::make()
                     ->requiresConfirmation()
-                    ->modalHeading('Hapus Jadwal Ujian')
+                    ->modalHeading(fn (Model $record): string => "Hapus Jadwal Ujian: {$record->judul_ujian}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus jadwal ujian ini?')
                     ->modalSubmitActionLabel('Ya, Hapus')
                     ->modalCancelActionLabel('Batal'),

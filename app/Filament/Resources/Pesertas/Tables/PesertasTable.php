@@ -10,6 +10,8 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+
 use function Laravel\Prompts\table;
 
 class PesertasTable
@@ -56,7 +58,9 @@ class PesertasTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                ->modalHeading(fn (Model $record): string => "Hapus Peserta Ujian: {$record->nama}")
+                    ->modalDescription('Apakah kamu yakin ingin menghapus Peserta ujian ini?'),
                 ViewAction::make()
             ])
             ->toolbarActions([

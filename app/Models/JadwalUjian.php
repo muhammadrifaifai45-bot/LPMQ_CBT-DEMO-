@@ -22,4 +22,8 @@ class JadwalUjian extends Model
         'tanggal_ujian' => 'date',
         'is_active' => 'boolean',
    ];
+
+     public function hasilUjians(){
+        return $this->hasMany(HasilUjian::class);
+    }
 }

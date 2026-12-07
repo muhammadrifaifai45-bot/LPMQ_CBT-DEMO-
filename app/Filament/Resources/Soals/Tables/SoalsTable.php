@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Soals\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SoalsTable
 {
@@ -57,6 +60,10 @@ class SoalsTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ViewAction::make(),
+                DeleteAction::make()
+                ->modalHeading(fn (Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
+                    ->modalDescription('Apakah kamu yakin ingin menghapus Soal ujian ini?')
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
