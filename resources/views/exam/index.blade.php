@@ -38,6 +38,7 @@
         <x-exam.footer />
     </div>
     <x-exam.daftarsoal />
+    <x-exam.popupexit/>
     <x-exam.confirm-exit />
     <script>
         const bggedung = document.getElementById("bggedung");
@@ -109,7 +110,14 @@
                 }
             ];
 
-            //logic soal berubah rubah (dummy)
+           //element pop up exit
+            const PopUpExit = document.getElementById('PopUpExit');
+           
+            
+            //agar pop exit tampil hanya kondisi true hanya user memencet selesai dia tampil
+            let ujianSelesai = true;
+
+             //logic soal berubah rubah (dummy)
             let posisition_soal = 0;
             const JawabanSementara = {};
 
@@ -201,7 +209,10 @@
                 posisition_soal++;
                 menampilkansoal(posisition_soal, "kanan");
             }else{ 
-                window.location.href = "{{ route('login') }}";
+                ujianSelesai = true;
+                PopUpExit?.classList.remove("hidden");
+                PopUpExit?.classList.add('flex')
+                // window.location.href = "{{ route('login') }}";
             };
         });
 
@@ -259,6 +270,8 @@
 
         
         // Popup & suara confirm exit
+        const btnTidak = document.getElementById('btnTidak');
+        const BtnYes = document.getElementById('BtnYes');
         const ConfirmExit = document.getElementById("ConfirmExit");
         const btnBatal = document.getElementById("btnBatal");
         const Btnsetuju = document.getElementById("Btnsetuju");
@@ -278,7 +291,7 @@
         function menunjukanpopupkeluar(PesanSuara) {
             ConfirmExit?.classList.remove("hidden");
             ConfirmExit?.classList.add("flex");
-            bunyikansuaraExit(PesanSuara);
+            if(PesanSuara) bunyikansuaraExit(PesanSuara);
         }
 
         let soundUnlocked = false;
@@ -318,6 +331,24 @@
             sessionStorage.setItem(  "Peringatan_cbt" ,"Peserta Telah Keluar Dari Sistem Ujian Ini")
             window.location.href = "{{ route('login') }}";
         });
+
+        btnTidak?.addEventListener("click", function(){
+            ujianSelesai = false;
+            PopUpExit.classList.add("hidden");
+            PopUpExit.classList.remove('flex');
+        });
+
+
+        //button jika soal selesai banyak yang belum (validasi pengecekan soal belum biar kalo ada yang belum di  kerjakan redirect ke id soal yang belum) sama ke popup succes
+        BtnYes?.addEventListener("click", function(){
+        //    sessionStorage.setItem("Peringatan_cbt", "Terimakasih Ujian telah selesai seluruh jawaban anda telah tersimpan");
+            menunjukanpopupkeluar("Ujian Telah selesai seluruh jawaban anda sudah tersimpan")
+           window.location.href = "{{ route('login') }}";
+        });
+
+        
+
+
 
 
         renderStatusSoal();
