@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Soals\Schemas;
 
+use App\Models\Kategori;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -13,10 +14,29 @@ class SoalForm
     {
         return $schema
             ->components([
-                TextInput::make('kategori')
+                Select::make('kategori')
                     ->label('Kategori')
-                    ->required()
-                    ->maxLength(255),
+                    ->options(fn () => Kategori::query()
+                        ->orderBy('nama')
+                        ->pluck('nama', 'nama')
+                        ->toArray())
+                    ->searchable()
+                    ->preload()
+                    ->createOptionForm([
+                        TextInput::make('nama')
+                            ->label('Nama Kategori')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique('kategoris', 'nama'),
+                    ])
+                    ->createOptionUsing(function (array $data): string {
+                        $kategori = Kategori::firstOrCreate([
+                            'nama' => trim($data['nama']),
+                        ]);
+
+                        return $kategori->nama;
+                    })
+                    ->required(),
 
                 Textarea::make('pertanyaan')
                     ->label('Pertanyaan')
@@ -26,23 +46,19 @@ class SoalForm
 
                 TextInput::make('opsi_a')
                     ->label('Opsi A')
-                    ->required()
-                    ->maxLength(255),
+                    ->required(),
 
                 TextInput::make('opsi_b')
                     ->label('Opsi B')
-                    ->required()
-                    ->maxLength(255),
+                    ->required(),
 
                 TextInput::make('opsi_c')
                     ->label('Opsi C')
-                    ->required()
-                    ->maxLength(255),
+                    ->required(),
 
                 TextInput::make('opsi_d')
                     ->label('Opsi D')
-                    ->required()
-                    ->maxLength(255),
+                    ->required(),
 
                 Select::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
