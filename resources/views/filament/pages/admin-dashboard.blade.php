@@ -7,7 +7,6 @@
         border-radius: 0.75rem;
         border: 1px solid #E9E9E9;
         "></div>
-
         {{-- Render Widget --}}
        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         @livewire(\App\Filament\Widgets\ShortcutMenuWidget::class)

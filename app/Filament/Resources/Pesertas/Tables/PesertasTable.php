@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Pesertas\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 
 use Filament\Tables\Table;
@@ -18,7 +20,6 @@ class PesertasTable
             ->columns([
                 TextColumn::make('NIK')
                     ->label('NIK')
-                    ->sortable()
                     ->searchable(),
                 TextColumn::make('nama')
                     ->label('Nama')
@@ -28,12 +29,22 @@ class PesertasTable
                     ->label('Email')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('password')
+                    ->label('Password'),
+                    TextColumn::make('posisi')
+                        ->label('posisi')
+                        ->searchable(),
+                TextColumn::make('status_login')
+                ->label('Status Login')
+                ->color(fn (?string $state):string => match ($state){
+                    'nonaktif' => 'danger',
+                    'aktif' => 'warning',
+                    'done' => 'success'
+                })
+                ->badge()
+                ->sortable(),
                 TextColumn::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
-                    ->searchable(),
-                TextColumn::make('kriteria_ujian')
-                    ->label('Kriteria Ujian')
-                    ->sortable()
                     ->searchable(),
                 TextColumn::make('tanggal_lahir')
                     ->label('Tanggal Lahir')
@@ -45,6 +56,8 @@ class PesertasTable
             ])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make(),
+                ViewAction::make()
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -2,11 +2,15 @@
 
 namespace App\Filament\Resources\JadwalUjians\Schemas;
 
+use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TimePicker;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class JadwalUjianForm
 {
@@ -15,11 +19,7 @@ class JadwalUjianForm
         return $schema
             ->components([
                 TextInput::make('judul_ujian')
-                    ->label('Judul Ujian')
-                    ->required(),
-
-                TextInput::make('kategori_soal')
-                    ->label('Kategori Soal')
+                    ->label('Nama Ujian')
                     ->required(),
 
                 DatePicker::make('tanggal_ujian')
@@ -40,7 +40,27 @@ class JadwalUjianForm
                 TextInput::make('kode_akses')
                     ->label('Kode Akses')
                     ->unique(ignoreRecord: true)
-                    ->required(),
+                    ->default(fn (?string $operation): ?string => $operation === 'create'
+                    ? strtoupper (Str::random(6))
+                    : null)
+                    ->suffixAction(
+                        Action::make('generateKodeAkses')
+                        ->icon('heroicon-o-arrow-path')
+                        ->tooltip('Generate Kode (expired 10 Menit)')
+                        ->action(function(Set $set): void {
+                            $set('kode_akses', strtoupper(Str::random(6)));
+                            $set('kode_akses_expired_at', now()->addMinute(10)->toDateTimeString());
+                        })
+                    ),
+                
+                DateTimePicker::make('kode_akses_expired_at')
+                ->label('expired kode akses')
+                ->default(fn(?string $operation): ?string => $operation === 'create'
+                ? now()->addMinute(10)->toDateTimeString()
+                : null
+                )
+                ->disabled()
+                ->dehydrated(),
 
                 TextInput::make('jumlah_soal')
                     ->label('Jumlah Soal')
@@ -55,9 +75,6 @@ class JadwalUjianForm
                     ->maxValue(100)
                     ->required(),
 
-                Toggle::make('is_active')
-                    ->label('Aktifkan Jadwal Ujian')
-                    ->default(false),
             ]);
     }
 }

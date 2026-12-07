@@ -21,6 +21,8 @@ class HasilUjianResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
     protected static ?string $recordTitleAttribute = 'HasilUjian';
+    protected static ?string $pluralLabel = 'Hasil Ujian';
+    protected static ?string $modelLabel = 'Hasil Ujian';
     protected static ?string $navigationLabel = 'Hasil Ujian';
 
     public static function form(Schema $schema): Schema

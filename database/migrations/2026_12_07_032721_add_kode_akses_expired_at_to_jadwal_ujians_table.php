@@ -11,13 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jadwal_ujians', function (Blueprint $table) {
-            $table->id();
-            $table->string('judul_ujian');
-            $table->date('tanggal_ujian');
-            $table->time('waktu_mulai');
-            $table->integer('durasi');
-            $table->timestamps();
+        Schema::table('jadwal_ujians', function (Blueprint $table) {
+            $table->timestamp('kode_akses_expired_at')->nullable()->after('kode_akses');
         });
     }
 
@@ -26,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('jadwal_ujians');
+        Schema::table('jadwal_ujians', function (Blueprint $table) {
+            $table->dropColumn('kode_akses_expired_at');
+        });
     }
 };

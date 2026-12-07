@@ -62,6 +62,7 @@ class SoalForm
 
                 Select::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
+                    ->placeholder('Select Kunci Jawaban')
                     ->options([
                         'A' => 'A',
                         'B' => 'B',

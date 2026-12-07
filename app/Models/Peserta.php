@@ -11,9 +11,12 @@ class Peserta extends Model
     protected $fillable = [
         'nama',
         'email',
+        'posisi',
         'password',
         'NIK',
         'jenis_kelamin',
         'tanggal_lahir',
+        'status_login'
     ];
+
 }
