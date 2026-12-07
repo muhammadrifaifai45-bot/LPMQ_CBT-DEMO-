@@ -71,7 +71,7 @@
 
             if("speechSynthesis" in window){
                 window.speechSynthesis.cancel();
-                const SuaraKeluar = new SpeechSynthesisUtterance('Peringatan_cbt');
+                const SuaraKeluar = new SpeechSynthesisUtterance(Peringatan_cbt);
                 SuaraKeluar.volume = 1;
                 SuaraKeluar.rate = 1;
                 window.speechSynthesis.speak(SuaraKeluar);
