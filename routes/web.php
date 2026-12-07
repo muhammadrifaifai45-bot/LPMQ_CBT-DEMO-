@@ -1,14 +1,18 @@
 <?php
 
+use App\Http\Controllers\PesertaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/login', function(){
-    return view('auth.login');
-})->name('login');
+
+//validation pw dan email
+
+Route::post('/cek-login', [PesertaController::class, 'ceklogin'])->name('peserta.cek-login');
+
+Route::get('/login', [PesertaController::class, 'showFormlogin'])->name('login');
 
 Route::get('/succes', function(){
     return view('exam.popupsucces');

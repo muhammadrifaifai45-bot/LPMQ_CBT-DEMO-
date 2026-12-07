@@ -22,7 +22,7 @@
         </h1>
         <div class="w-28 h-[3px] bg-[#E2BE52] rounded-full mt-4 mb-3"></div>
         <p class="text-sm md:text-base text-white/95 leading-relaxed drop-shadow">
-            Sistem Informasi Lajnah Pentahsihan <br> Mushaf Al-Qur'an
+            Sistem Informasi Ujian berbasis Cbt Lajnah <br> Pentahsihan  Mushaf Al-Qur'an
         </p>
     </div>
 

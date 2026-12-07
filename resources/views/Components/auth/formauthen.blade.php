@@ -5,9 +5,13 @@
         Masuk Dan Verifikasi Dengan<br>akun yang telah terdaftar
     </h2>
 
+    <div id="AlertError" class="hidden w-full max-w-[340px] mb-4 px-4 py-2.5 rounded-lg bg-red-200 border border-red-400 text-red-700 text-xs font-medium text-center">
+    </div>
+
     <form id="formauthen" class="w-full max-w-[340px] space-y-4">
+        @csrf
         <div>
-            <x-ui.input name="email_peserta" placeholder="Email Peserta" required />
+            <x-ui.input type="email" name="email_peserta" placeholder="Email Peserta" required />
         </div>
 
         <div>

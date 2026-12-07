@@ -21,14 +21,14 @@ class PesertaController extends Controller
         //peserta berdasarkan email
         $peserta = Peserta::where('email', $request->email_peserta)->first();
 
-        //mengecek password cocok
+        //mengecek password cocok revision (7 desember semalem)
         $passwordcocok = $peserta && (
-            Hash::check($request ->password, $peserta->password) || $request->password === $peserta->password
+           $request->password === $peserta->password || (str_starts_with($peserta->password, '$2y$') && Hash::check($request->password, $peserta->password))
         );
 
         if(!$passwordcocok){
             return response()->json([
-                'succes' => false,
+                'success' => false,
                 'message' => 'Email atau password yang anda masukan tidak sesuai'
             ], 401);
         }
@@ -47,7 +47,7 @@ class PesertaController extends Controller
         session(['peserta_authen_id' => $peserta->id]);
 
         return response()->json([
-            'succes' => true,
+            'success' => true,
             'peserta' => [
                 'nik' => $peserta->NIK,
                 'nama' => $peserta->nama,
@@ -57,5 +57,13 @@ class PesertaController extends Controller
             ]
             ]);
 
+
     }
+
+
+    // public function cekValidation(Request $request){
+    //     $request->validate([
+    //         'tanggal_lahir'
+    //     ])
+    // }
 }
