@@ -2,9 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Peserta;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class PesertaController extends Controller
 {
-    //
+    public function showFormlogin(){
+        return view('auth.login');
+    }
+
+    public function cekLogin(Request $request){
+        $request->validate([
+            'email_peserta' => 'required|email',
+            'password'=> 'required',
+        ]);
+
+        //peserta berdasarkan email
+        $peserta = Peserta::where('email', $request->email_peserta)->first();
+
+        //mengecek password cocok
+        $passwordcocok = $peserta && (
+            Hash::check($request ->password, $peserta->password) || $request->password === $peserta->password
+        );
+
+        if(!$passwordcocok){
+            return response()->json([
+                'succes' => false,
+                'message' => 'Email atau password yang anda masukan tidak sesuai'
+            ], 401);
+        }
+
+        if($peserta->status_login === 'aktif'){
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun Sedang Aktif, harap lapor proktor untuk melakukan request riset token '
+            ], 403);
+        } 
+
+        $peserta->status_login = 'aktif';
+        $peserta->save();
+
+        //agar di slide 2 form login terpanggil
+        session(['peserta_authen_id' => $peserta->id]);
+
+        return response()->json([
+            'succes' => true,
+            'peserta' => [
+                'nik' => $peserta->NIK,
+                'nama' => $peserta->nama,
+                'posisi' => $peserta->posisi,
+                'tanggal_lahir' => $peserta->tanggal_lahir,
+                'jenis_kelamin' => $peserta->jenis_kelamin,
+            ]
+            ]);
+
+    }
 }
