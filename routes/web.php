@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PesertaController;
+use Faker\Guesser\Name;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -9,6 +10,7 @@ Route::get('/', function () {
 
 
 //validation pw dan email
+Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])->name('peserta.simpanvalidasi');
 
 Route::post('/cek-login', [PesertaController::class, 'ceklogin'])->name('peserta.cek-login');
 

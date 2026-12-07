@@ -61,9 +61,34 @@ class PesertaController extends Controller
     }
 
 
-    // public function cekValidation(Request $request){
-    //     $request->validate([
-    //         'tanggal_lahir'
-    //     ])
-    // }
+    public function cekValidation(Request $request){
+        $request->validate([
+            'tanggal_lahir' => 'required|date',
+            'jenis_kelamin' => 'required|in:L,P',
+            
+        ]);
+
+        $peserta = Peserta::find(session('peserta_authen_id'));
+        
+
+        if(!$peserta){
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi login tidak berhasil di temukan, silahkan coba untuk login ulang'
+            ], 401);
+        }
+
+        $peserta->tanggal_lahir = $request->tanggal_lahir;
+        $peserta->jenis_kelamin = $request->jenis_kelamin;
+        $peserta->save();
+
+        session(['peserta_siap_ujian' => true]);
+
+        return response()->json([
+            'success' => true,
+            'redirect' => route('ujian.index')
+        ]);
+
+
+    }
 }

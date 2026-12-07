@@ -54,7 +54,7 @@
 
             const formData = new FormData(formauthen);
             try{
-                const response = await fetch("{{ route('peserta.cek-login') }}",{
+                const response = await fetch("{{ (route('peserta.cek-login')) }}",{
                     method: "POST",
                     headers: {
                         "Accept": "application/json"
@@ -76,10 +76,10 @@
                 if(hasil.peserta){
                     const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
                     const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
-                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name=kriteria_ujian"]');
+                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name="kriteria_ujian"]');
                    
                     if(inputNik) inputNik.value = hasil.peserta.nik || '';
-                    if(inputname) inputname.value = hasil.peseta.nama || '';
+                    if(inputname) inputname.value = hasil.peserta.nama || '';
                     if(inputkriteria) inputkriteria.value = hasil.peserta.posisi || '';
                 }
            
@@ -171,7 +171,7 @@
         });
 
         buttonsetuju?.addEventListener('click', function(){
-            window.location.href = "{{ route('ujian.index') }}";
+            window.location.href = "{{ route('peserta.simpanvalidasi') }}";
         });
     </script>
 </body>
