@@ -13,10 +13,15 @@ class SoalForm
     {
         return $schema
             ->components([
-                TextInput::make('kategori')
+                Select::make('kategori')
                     ->label('Kategori')
-                    ->required()
-                    ->maxLength(255),
+                    ->placeholder('Select Kategori')
+                    ->options([
+                        'TWK' => 'Tes Wawasan Kebangsaan',
+                        'TIU' => 'Tes Intelegensi Umum', 
+                        'TKP' => 'Tes Karakteristik Pribadi',
+                    ])
+                    ->required(),
 
                 Textarea::make('pertanyaan')
                     ->label('Pertanyaan')
@@ -46,6 +51,7 @@ class SoalForm
 
                 Select::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
+                    ->placeholder('Select Kunci Jawaban')
                     ->options([
                         'A' => 'A',
                         'B' => 'B',

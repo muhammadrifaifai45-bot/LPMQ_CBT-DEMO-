@@ -21,6 +21,7 @@ class PesertaResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
     protected static ?string $recordTitleAttribute = 'peserta';
+    protected static ?string $pluralLabel = 'Peserta';
     protected static ?string $navigationLabel = 'Peserta';
 
     public static function form(Schema $schema): Schema

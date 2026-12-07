@@ -18,7 +18,6 @@ class PesertasTable
             ->columns([
                 TextColumn::make('NIK')
                     ->label('NIK')
-                    ->sortable()
                     ->searchable(),
                 TextColumn::make('nama')
                     ->label('Nama')
@@ -28,12 +27,16 @@ class PesertasTable
                     ->label('Email')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('password')
+                    ->label('Password'),
+                    TextColumn::make('posisi')
+                        ->label('posisi')
+                        ->searchable(),
+                TextColumn::make('status_login')
+                ->label('Status Login')
+                ->sortable(),
                 TextColumn::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
-                    ->searchable(),
-                TextColumn::make('kriteria_ujian')
-                    ->label('Kriteria Ujian')
-                    ->sortable()
                     ->searchable(),
                 TextColumn::make('tanggal_lahir')
                     ->label('Tanggal Lahir')

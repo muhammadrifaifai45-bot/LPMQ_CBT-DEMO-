@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('pesertas', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('no_peserta')->unique();
-            $table->string('pin_peserta');
             $table->string('posisi');
+            $table->string('email')->unique();
+            $table->string('password');
             $table->string('NIK')->unique();
             $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
             $table->enum('status_login', ['aktif','nonaktif','done'])->default('nonaktif');

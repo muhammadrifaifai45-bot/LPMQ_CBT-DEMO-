@@ -19,7 +19,7 @@ class HasilUjianForm
                     ->disabled(),
                 Select::make('peserta_id')
                     ->label('Peserta')
-                    // ->relationship('pesertas','nama') harusa ada data di db pesertas
+                    // ->relationship('pesertas','nama') harus ada data di db pesertas
                     ->disabled(),
                 DateTimePicker::make('waktu_mulai')
                     ->label('Waktu Mulai Ujian')

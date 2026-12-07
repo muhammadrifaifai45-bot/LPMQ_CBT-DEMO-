@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -39,8 +40,7 @@ class AdminPanelProvider extends PanelProvider
                     <img 
                         src="' . asset('asset/images/kemenag.png') . '" 
                         alt="Logo" 
-                        style="height: 2.5rem; width: auto; flex-shrink: 0;"
-                    >
+                        style="height: 2.5rem; width: auto; flex-shrink: 0;">
                     <span style="font-size: 1.5rem; font-weight: 700; line-height: 1.35; max-width: 24rem;">
                         LPMQ
                     </span>
@@ -53,6 +53,7 @@ class AdminPanelProvider extends PanelProvider
                 'danger'=> Color::hex('#FF0000'),
                 'gray'=> Color::hex('#E9E9E9')
             ])
+        
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
