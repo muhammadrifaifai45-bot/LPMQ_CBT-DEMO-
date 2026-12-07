@@ -70,12 +70,36 @@
             sessionStorage.removeItem("Peringatan_cbt");
 
             if("speechSynthesis" in window){
-                window.speechSynthesis.cancel();
-                const SuaraKeluar = new SpeechSynthesisUtterance(Peringatan_cbt);
-                SuaraKeluar.volume = 1;
-                SuaraKeluar.rate = 1;
-                window.speechSynthesis.speak(SuaraKeluar);
+                let percobaan = 0;
+
+              const ceksound = setInterval(()=>{
+                const daftarsound = window.speechSynthesis.getVoices();
+
+                const soundindo = daftarsound.find(
+                    (v) => v.lang === "id-ID" || v.lang === "id_ID" || v.name.toLowerCase().includes("indonesia")
+                );
+
+                if(soundindo || percobaan >=10){
+                    clearInterval(ceksound);
+
+                    window.speechSynthesis.cancel();
+                    const soundkeluar = new SpeechSynthesisUtterance(Peringatan_cbt);
+                    soundkeluar.lang = "id-ID";
+                    soundkeluar.volume = 1;
+                    soundkeluar.rate = 1;
+
+                    if(soundindo){
+                        soundkeluar.voice =soundindo
+                    }
+
+                    window.speechSynthesis.speak(soundkeluar);
+                }
+
+                percobaan ++;
+              }, 100);
             }
+
+            
         }
 
         formValidasiPeserta?.addEventListener('submit', function(e) {

@@ -2,7 +2,7 @@
 
     <div style="box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);" class="bg-[#EFEFEF] w-full max-w-[550px] min-h-[400px] rounded-[30px] px-8 py-12 md:px-14 md:py-14  flex flex-col items-center text-center relative">
         <h2 class="font-semibold text-2xl md:text-[28px] text-[#127218] leading-snug mb-5">
-                Apakah Anda sudah yakin untuk  <br class="hidden sm:block">  mengerjakan soal ini
+                Apakah Anda sudah yakin   <br class="hidden sm:block"> untuk  mengerjakan soal ini
         </h2>
         
         <p class="font-normal text-sm md:text-[16px] text-[#127218] leading-relaxed max-w-[460px] mb-9">
