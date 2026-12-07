@@ -31,6 +31,6 @@ class KategorisTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ]);   
     }
 }

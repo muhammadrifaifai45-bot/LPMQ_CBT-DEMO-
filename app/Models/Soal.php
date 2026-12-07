@@ -17,4 +17,11 @@ class Soal extends Model
         'opsi_d',
         'kunci_jawaban',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'kunci_jawaban' => 'array',
+        ];
+    }
 }

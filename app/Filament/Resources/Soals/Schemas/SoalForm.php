@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Soals\Schemas;
 
 use App\Models\Kategori;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -60,7 +61,7 @@ class SoalForm
                     ->label('Opsi D')
                     ->required(),
 
-                Select::make('kunci_jawaban')
+                CheckboxList::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
                     ->placeholder('Select Kunci Jawaban')
                     ->options([
@@ -69,6 +70,7 @@ class SoalForm
                         'C' => 'C',
                         'D' => 'D',
                     ])
+                    ->columns(4)
                     ->required(),
             ]);
     }
