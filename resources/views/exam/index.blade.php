@@ -341,9 +341,11 @@
 
         //button jika soal selesai banyak yang belum (validasi pengecekan soal belum biar kalo ada yang belum di  kerjakan redirect ke id soal yang belum) sama ke popup succes
         BtnYes?.addEventListener("click", function(){
+            PopUpExit?.classList.add("hidden");
+            PopUpExit?.classList.remove('flex');
         //    sessionStorage.setItem("Peringatan_cbt", "Terimakasih Ujian telah selesai seluruh jawaban anda telah tersimpan");
-            menunjukanpopupkeluar("Ujian Telah selesai seluruh jawaban anda sudah tersimpan")
-           window.location.href = "{{ route('login') }}";
+         
+           window.location.href = "{{ route('ujian.succes') }}";
         });
 
         

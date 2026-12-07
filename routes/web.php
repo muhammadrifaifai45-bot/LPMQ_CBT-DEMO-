@@ -10,6 +10,10 @@ Route::get('/login', function(){
     return view('auth.login');
 })->name('login');
 
+Route::get('/succes', function(){
+    return view('exam.popupsucces');
+})->name('ujian.succes');
+
 Route::get('/ujian', function () {
     return view('exam.index');
 })->name('ujian.index');
