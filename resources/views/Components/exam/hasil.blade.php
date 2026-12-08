@@ -8,7 +8,7 @@
     <link rel="icon" type="pnf" href="{{asset('asset/images/kemenag_logo.png')}}">
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://gstatic.com" rel="stylesheet">
+    <link rel="preconnect" href="https://googleapis.com" rel="stylesheet">
 
     @vite(['resources/css/app.css','resources/js/app.js'])
 
@@ -17,7 +17,7 @@
     <div class="fixed inset-0 bg-cover bg-center z-0" style="background-image: url({{ asset('asset/images/lpmqbuilding.jpeg') }});"></div>
     <div class="fixed inset-0 z-0 opacity-85" style="background:linear-gradient(135deg, #127218 10%, #A1F2A6 100%)"></div>
 
-    <main style="box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.22)" class="relative z-10 w-full max-w-[540px] bg-[#fffff] rounded-[24px] px-6 py-8 md:px-10 md:py-9 flex flex-col items-center text-center">
+    <main style="box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.22)" class="relative z-10 w-full max-w-[540px] bg-[#ffffff] rounded-[24px] px-6 py-8 md:px-10 md:py-9 flex flex-col items-center text-center">
         <div class="w-16 h-16 rounded-full bg-[#058C14] flex items-center justify-center shadow-md mb-4">
             <svg class="w-9 h-9 text-white stroke-[3]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
@@ -49,7 +49,7 @@
         </div>
 
         <div class="w-full bg-[#F9FAFB] border border-gray-200/80 rounded-2xl p-4 mb-7 text-left">
-            <div class="grid grid-cols-[135px_12px1fr] md:grid-cols-[155px_16px_1fr] gap-y-2 text-xs md:text-[13px]">
+            <div class="grid grid-cols-[135px_12px_1fr] md:grid-cols-[155px_16px_1fr] gap-y-2 text-xs md:text-[13px]">
                 <span class="font-medium text-gray-500">Nama Peserta</span>
                 <span class="text-gray-400">:</span>
                 <span class="font-semibold text-gray-800 truncate">{{ $hasil->peserta->nama ?? 'peserta Ujian lpmq' }}</span>
@@ -73,10 +73,10 @@
             </div>
         </div>
         <a href="{{ route('login') }}" class="w-full py-3.5 px-6 bg-[#058C14] hover:bg-[#047310] active:scale-[0.98] text-[#fffff] font-bold text-sm md:text-base rounded-xl shadow-md transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5" fil="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
             </svg>
-            <span>kembali</span>
+            <span class="text-white">kembali</span>
         </a>
     </main> 
     
