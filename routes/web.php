@@ -10,6 +10,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
+    Route::get('/hasil-ujian', function(){
+        $hasil = session('hasil_ujian');
+        return view('exam.hasil',compact('hasil'));
+    })->name('ujian.hasil');
+    
 // Login dan validasi peserta
 Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])
     ->name('peserta.simpanvalidasi');
