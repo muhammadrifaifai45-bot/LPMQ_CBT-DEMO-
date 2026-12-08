@@ -27,7 +27,7 @@
         </div>
 
         <div id="Swipe" class="hidden md:block absolute top-0 left-0 w-1/2 h-full z-20 transition-all duration-700 ease-in-out shadow-xl translate-x-full rounded-l-[30px]">
-            <x-auth.swippe-banner />
+            <x-auth.swippe-banner :jadwalAktif="$jadwalAktif" />
         </div>
     </main>
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HasilUjian;
+use App\Models\Soal;
 use Illuminate\Http\Request;
 
 class HasilUjianController extends Controller
@@ -33,7 +35,7 @@ class HasilUjianController extends Controller
         }
 
         $totalSoal = max($soals->count(), 1);
-        $nilai = (int) round((jumlahBenar / $totalSoal) * 100);
+        $nilai = (int) round(($jumlahBenar / $totalSoal) * 100);
         $kkm = 75;
         $statusSeleksi = $nilai >= $kkm ? 'Lulus' : 'Tidak Lulus';
 
@@ -50,7 +52,7 @@ class HasilUjianController extends Controller
 
         return redirect()
         ->route('ujian.succes')
-        ->with('hasil_ujian', $hasil);
+        ->with('hasil_ujian', $Hasil);
 
     }
 }

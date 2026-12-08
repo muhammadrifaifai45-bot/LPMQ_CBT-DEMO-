@@ -10,7 +10,12 @@ use Illuminate\Support\Facades\Hash;
 class PesertaController extends Controller
 {
     public function showFormlogin(){
-        return view('auth.login');
+        $jadwalAktif = JadwalUjian::query()
+        ->where('is_active',true)
+        ->whereNotNull('kode_akses')
+        ->latest('id')
+        ->first();
+        return view('auth.login', compact('jadwalAktif'));
     }
 
     public function cekLogin(Request $request){
