@@ -1,28 +1,42 @@
+
 <?php
 
 use App\Http\Controllers\PesertaController;
-use Faker\Guesser\Name;
+use App\Http\Controllers\UjianController;
+use App\Http\Controllers\HasilUjianController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Login dan validasi peserta
+Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])
+    ->name('peserta.simpanvalidasi');
 
-//validation pw dan email
-Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])->name('peserta.simpanvalidasi');
+Route::post('/cek-login', [PesertaController::class, 'cekLogin'])
+    ->name('peserta.cek-login');
 
-Route::post('/cek-login', [PesertaController::class, 'ceklogin'])->name('peserta.cek-login');
+Route::get('/login', [PesertaController::class, 'showFormlogin'])
+    ->name('login');
 
-Route::get('/login', [PesertaController::class, 'showFormlogin'])->name('login');
-
-Route::get('/succes', function(){
+// Halaman sukses ujian
+Route::get('/succes', function () {
     return view('exam.popupsucces');
 })->name('ujian.succes');
 
+// Halaman ujian
 Route::get('/ujian', function () {
     return view('exam.index');
 })->name('ujian.index');
 
-Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])->name('ujian.simpan-hasil');
+// Proses ujian
+Route::post('/ujian/mulai', [UjianController::class, 'mulaiUjian'])
+    ->name('ujian.mulai');
 
+Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
+    ->name('ujian.submit');
+
+// Penyimpanan hasil ujian
+Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
+    ->name('ujian.simpan-hasil');
