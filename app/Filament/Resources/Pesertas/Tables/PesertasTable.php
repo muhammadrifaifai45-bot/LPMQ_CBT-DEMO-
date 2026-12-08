@@ -80,7 +80,7 @@ class PesertasTable
                 ->modalDescription('Status Login Peserta akan dikembalikan menjadi nonaktif agar bisa masuk ujian kembali.')
                 ->action(function(Model $record): void{
                     $record->update([
-                        'status_login' => 'aktif',
+                        'status_login' => 'nonaktif',
                         'minta_reset_login' => false,
                         'reset_diminta_at' => null,
                     ]);
