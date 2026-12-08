@@ -33,6 +33,7 @@
 
     
     <x-auth.confirm-yakinatautidak/>
+    <x-auth.popupriset/>
 
     <script>
         const formauthen = document.getElementById('formauthen');
@@ -45,7 +46,25 @@
         const Swipe = document.getElementById('Swipe');
         const bannerTextLogin = document.getElementById('bannerTextLogin');
         const bannerTextLogin2 = document.getElementById('bannerTextLogin2');
+        const popupriset = document.getElementById('Popupriset');
+        const buttonriset = document.getElementById('btnReqlog');
+        const btnbtlriset = document.getElementById('btnReqbatal');
+           
         const alerterror = document.getElementById('AlertError');
+
+
+        
+        btnbtlriset?.addEventListener('click', function(){
+                    popupriset?.classList.add('hidden');
+                    popupriset?.classList.remove('flex');
+                });
+
+                buttonriset?.addEventListener('click', function(){
+                    alert("Permintaan Token telah terkirim harap tunggu 1-5 menit. atau lapor proktor");
+                    popupriset?.classList.add('hidden');
+                    popupriset?.classList.remove('flex');
+                })
+
 
         formauthen?.addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -67,13 +86,19 @@
                 
                 //function cek status login atau pw salah
                 if(!response.ok || !hasil.success){
-                    if(alerterror){
-                            alerterror.textContent = hasil.message
-                            alerterror.classList.remove('hidden');
+                    if(response.status === 403){
+                           popupriset?.classList.remove('hidden');
+                           popupriset?.classList.add('flex');
+                           return;
                     }
-                    return;
+                    if(alerterror){
+                        alerterror.textContent = hasil.message || "Email atau password tidak sesuai!";
+                        alerterror.classList.remove('hidden');
+                    }
+                    return
                 }
 
+              
                 if(hasil.peserta){
                     const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
                     const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
@@ -92,7 +117,10 @@
                          if(jenkel) jenkel.checked = true;
                     }
                 }
-           
+
+
+
+               
 
 
             Swipe?.classList.remove('translate-x-full', 'rounded-l-[30px]');
