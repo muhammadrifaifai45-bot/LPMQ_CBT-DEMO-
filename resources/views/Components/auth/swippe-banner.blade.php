@@ -36,13 +36,9 @@
                 INSTRUKSI UMUM
             </h2>
 
-          <ol class="list-decimal list-outside pl-5 space-y-2.5 text-xs md:text-sm text-green-50/95 leading-relaxed">
-            <li>Ujian <strong>{{ $jadwalAktif?->judul_ujian ?? 'CBT' }}</strong> berlangsung selama <strong>{{ $jadwalAktif?->durasi ?? '-' }} menit</strong> dengan total <strong>{{ $jadwalAktif?->jumlah_soal ?? '-' }} soal</strong>.</li>
-            <li>Masukkan token yang aktif sebelum masa berlaku token habis, lalu konfirmasi untuk memulai sesi.</li>
-            <li><strong>Dilarang keluar halaman, menutup browser, atau membuka tab lain</strong> selama ujian berjalan.</li>
-            <li>Jangan melakukan kecurangan dalam bentuk apa pun; pelanggaran dapat dicatat sistem atau dilaporkan ke pengawas.</li>
-            <li>Klik <strong>Submit / Selesai</strong> hanya jika seluruh soal sudah diperiksa.</li>
-        </ol>
+            <p class="text-xs md:text-sm text-green-50/95 leading-relaxed text-justify">
+                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ratione, alias dicta possimus quas nisi hic nesciunt illo pariatur expedita dolor quibusdam doloribus saepe in est! Possimus commodi blanditiis in rem?
+            </p>
         </div>
 
         <div class="h-4"></div>

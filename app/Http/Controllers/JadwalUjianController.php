@@ -12,7 +12,7 @@ class JadwalUjianController extends Controller
     // Rayshard
     public function verifikasiKodeAkses(Request $request){
         $request->validate([
-            'kode_akses' => ['required','string','max:7']
+            'kode_akses' => ['required','string','max:6']
         ]);
 
         $pesertaId = session('peserta_authen_id');
@@ -78,12 +78,12 @@ class JadwalUjianController extends Controller
 
         $jadwalUjian->update([
             'kode_akses' => $kodeBaru,
-            'kode_akses_expired_at' => now()->addMinute(10),
+            'kode_akses_expired_at' => now()->addMinutes(10),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Kode Akses Berhasi dibuat dan aktif dalam 10 menit',
+            'message' => 'Kode Akses Berhasil dibuat dan aktif dalam 10 menit',
             'kode_akses' => $jadwalUjian->kode_akses,
             'kode_akses_expired_at' => $jadwalUjian->kode_akses_expired_at,
         ]);
