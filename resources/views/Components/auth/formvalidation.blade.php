@@ -5,7 +5,7 @@
         <x-ui.input name="kode_nik" label="Kode Nik" disabled />
         <x-ui.input name="nama_peserta" label="Nama Peserta" disabled/>
 
-        <x-ui.input name="kriteria_ujian" label="Kriteria Ujian" disabled/>
+        <!-- <x-ui.input name="kriteria_ujian" label="Kriteria Ujian" disabled/> -->
 
          <x-ui.input type="date" name="tanggal_lahir" label="Tanggal Lahir" required/>
 
@@ -21,7 +21,7 @@
                             type="radio" 
                             name="jenis_kelamin" 
                             value="L" 
-                            required 
+                            disabled
                             class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer"
                         >
                         <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">
@@ -37,7 +37,7 @@
                             type="radio" 
                             name="jenis_kelamin" 
                             value="P" 
-                            required 
+                            disabled
                             class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer"
                         >
                         <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">

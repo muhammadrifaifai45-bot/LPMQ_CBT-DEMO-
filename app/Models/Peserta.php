@@ -22,4 +22,9 @@ class Peserta extends Model
     public function hasilUjians(){
         return $this->hasMany(HasilUjian::class);
     }
+
+    
+
+
+
 }

@@ -76,11 +76,20 @@
                 if(hasil.peserta){
                     const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
                     const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
-                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name="kriteria_ujian"]');
+                    const ttl = document.querySelector('#formValidasiPeserta input[name="tanggal_lahir"]');
                    
                     if(inputNik) inputNik.value = hasil.peserta.nik || '';
                     if(inputname) inputname.value = hasil.peserta.nama || '';
-                    if(inputkriteria) inputkriteria.value = hasil.peserta.posisi || '';
+                    
+
+                    if(ttl && hasil.peserta.tanggal_lahir){
+                        ttl.value = hasil.peserta.tanggal_lahir.substring(0, 10);
+                    }
+
+                    if(hasil.peserta.jenis_kelamin){
+                         const jenkel =  document.querySelector(`#formValidasiPeserta input[name="jenis_kelamin"][value="${hasil.peserta.jenis_kelamin}"]`);
+                         if(jenkel) jenkel.checked = true;
+                    }
                 }
            
 
@@ -170,8 +179,27 @@
             confirmvalidation.classList.remove('flex');
         });
 
-        buttonsetuju?.addEventListener('click', function(){
-            window.location.href = "{{ route('peserta.simpanvalidasi') }}";
+        buttonsetuju?.addEventListener('click', async function(){
+            const formData= new FormData(formValidasiPeserta);
+
+            try{
+                const response = await fetch("{{ route('peserta.simpanvalidasi') }}",{
+                    method: "POST",
+                    headers: {
+                        "Accept":"application/json"
+                    },
+                    body: formData
+                });
+                const hasil = await response.json();
+                
+                if(response.ok && hasil.success){
+                    window.location.href = hasil.redirect;
+                }else{
+                    alert(hasil.message || "validasi gagal, silahkan periksa kembali data anda");
+                }
+            }catch(error){
+                alert("Gagal terhubung ke server");
+            }
         });
     </script>
 </body>

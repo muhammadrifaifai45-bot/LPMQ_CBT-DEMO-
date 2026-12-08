@@ -63,12 +63,10 @@ class PesertaController extends Controller
 
 
     public function cekValidation(Request $request){
-        $request->validate([
-            'tanggal_lahir' => 'required|date',
-            'jenis_kelamin' => 'required|in:L,P',
-            'konfirmasi_token' => 'required|string|max:10'
+        // $request->validate([
+        //     'konfirmasi_token' => 'required|string|max:10'
             
-        ]);
+        // ]);
 
         $peserta = Peserta::find(session('peserta_authen_id'));
         
@@ -97,9 +95,9 @@ class PesertaController extends Controller
             ],410);
         }
 
-        $peserta->tanggal_lahir = $request->tanggal_lahir;
-        $peserta->jenis_kelamin = $request->jenis_kelamin;
-        $peserta->save();
+        // $peserta->tanggal_lahir = $request->tanggal_lahir;
+        // $peserta->jenis_kelamin = $request->jenis_kelamin;
+        // $peserta->save();
 
         session([
             'peserta_siap_ujian' => true,
