@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -117,7 +118,6 @@
                     return;
                 }
 
-                // Ambil soal dari database.
                 BankSoal = data.soals.map((soal, index) => ({
                     id: soal.id,
                     nomor: index + 1,
@@ -136,7 +136,6 @@
                     return;
                 }
 
-                // Timer mengikuti durasi jadwal dalam menit.
                 sisaDetik = Number(data.jadwal.durasi) * 60;
 
                 if (!Number.isFinite(sisaDetik) || sisaDetik <= 0) {
@@ -309,7 +308,6 @@
         buttonsebelum?.addEventListener("click", function () {
             if (posisition_soal > 0) {
                 posisition_soal--;
-
                 menampilkansoal(posisition_soal, "kiri");
             }
         });
@@ -317,7 +315,6 @@
         buttonselanjutnya?.addEventListener("click", function () {
             if (posisition_soal < BankSoal.length - 1) {
                 posisition_soal++;
-
                 menampilkansoal(posisition_soal, "kanan");
             } else {
                 PopUpExit?.classList.remove("hidden");
@@ -349,9 +346,7 @@
 
                 button.addEventListener("click", () => {
                     posisition_soal = index;
-
                     menampilkansoal(index, "kanan");
-
                     tutupModalSoal();
                 });
 
@@ -472,7 +467,6 @@
 
             intervalTimer = setInterval(() => {
                 sisaDetik--;
-
                 tampilkanWaktu();
 
                 if (sisaDetik <= 0) {
@@ -545,10 +539,8 @@
                     return;
                 }
 
-                alert("Ujian berhasil diselesaikan. Jawaban telah disimpan.");
-
-                window.location.href =
-                    "{{ route('ujian.succes') }}";
+                // Arahkan peserta ke halaman hasil ujian.
+                window.location.href = "{{ route('ujian.hasil') }}";
 
             } catch (error) {
                 console.error("Kesalahan mengirim jawaban:", error);

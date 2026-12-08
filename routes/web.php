@@ -46,3 +46,7 @@ Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
 // Penyimpanan hasil ujian
 Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
     ->name('ujian.simpan-hasil');
+
+//hasil ujian
+Route::get('/hasil-ujian', [UjianController::class, 'hasilUjian'])
+    ->name('ujian.hasil');
