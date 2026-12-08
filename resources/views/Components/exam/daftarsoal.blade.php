@@ -1,3 +1,4 @@
+
 <div id="modalDaftarSoal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
     <div class="relative w-full max-w-[460px] bg-white rounded-[24px] shadow-2xl px-6 py-5">
         <button type="button" id="btnCloseModal" aria-label="Tutup Daftar Soal"
@@ -10,19 +11,17 @@
         <div class="text-center mb-4">
             <h2 class="text-lg font-semibold text-gray-900">Daftar Soal</h2>
             <p class="text-xs text-gray-600 mt-1">
-                Terjawab: <span id="countTerjawab" class="font-semibold text-gray-900">0</span> / <span id="countTotal">50</span>
+                Terjawab:
+                <span id="countTerjawab" class="font-semibold text-gray-900">0</span>
+                /
+                <span id="countTotal">0</span>
                 <span class="mx-1 text-gray-400">|</span>
-                Tidak Yakin: <span id="countTidakYakin" class="font-semibold text-gray-900">0</span>
+                Tidak Yakin:
+                <span id="countTidakYakin" class="font-semibold text-gray-900">0</span>
             </p>
         </div>
 
         <div id="gridDaftarSoal" class="grid grid-cols-10 gap-1.5 my-4">
-            @for ($i = 1; $i <= 50; $i++)
-                <button type="button" data-soal="{{ $i }}"
-                    class="soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer bg-[#E9E9E9] text-gray-800 hover:brightness-95">
-                    {{ $i }}
-                </button>
-            @endfor
         </div>
 
         <div class="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-[11px] font-medium mt-3 mb-4">
