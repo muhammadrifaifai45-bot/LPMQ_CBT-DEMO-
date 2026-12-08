@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Pesertas\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 
 use Filament\Tables\Table;
@@ -52,6 +54,12 @@ class PesertasTable
                     ->label('Tanggal Lahir')
                     ->sortable()
                     ->searchable(),
+                    TextColumn::make('minta_reset_login')
+                    ->label('Permintaan Reset')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'minta Reset' : '-')
+                    ->color(fn(bool $state): string => $state ? 'warning' : 'gray')
+                    ->sortable()
             ])
             ->filters([
                 //
@@ -61,7 +69,27 @@ class PesertasTable
                 DeleteAction::make()
                 ->modalHeading(fn (Model $record): string => "Hapus Peserta Ujian: {$record->nama}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus Peserta ujian ini?'),
-                ViewAction::make()
+                ViewAction::make(),
+                Action::make('resetLogin')
+                ->label('Reset Login')
+                ->icon('heroicon-o-arrow-path')
+                ->color('success')
+                ->visible(fn(Model $record): bool => $record->status_login === 'aktif' || (bool) $record->minta_reset_login)
+                ->requiresConfirmation()
+                ->modalHeading(fn(Model $record): string => "reset status login: {$record->name}")
+                ->modalDescription('Status Login Peserta akan dikembalikan menjadi nonaktif agar bisa masuk ujian kembali.')
+                ->action(function(Model $record): void{
+                    $record->update([
+                        'status_login' => 'aktif',
+                        'minta_reset_login' => false,
+                        'reset_diminta_at' => null,
+                    ]);
+                    
+                    Notification::make()
+                    ->title('Status Login Berhasil diReset')
+                    ->success()
+                    ->send();
+                })
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

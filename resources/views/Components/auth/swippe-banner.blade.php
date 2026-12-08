@@ -28,7 +28,7 @@
 
     <div id="bannerTextLogin2" class="relative z-10 hidden transition-opacity duration-500 opacity-0 w-full h-full flex flex-col justify-start py-12 font-['Poppins']">
         <div class="font-medium text-xl md:text-[26px] tracking-normal text-white mb-6">
-            Token: ****
+            Token: <span id="tokenAktifDisplay">{{ $jadwalAktif?->kode_akses ?? 'Belum ada token yang aktif' }} </span>
         </div>
 
         <div class="my-auto">
@@ -36,9 +36,13 @@
                 INSTRUKSI UMUM
             </h2>
 
-            <p class="text-xs md:text-sm text-green-50/95 leading-relaxed text-justify">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ratione, alias dicta possimus quas nisi hic nesciunt illo pariatur expedita dolor quibusdam doloribus saepe in est! Possimus commodi blanditiis in rem?
-            </p>
+          <ol class="list-decimal list-outside pl-5 space-y-2.5 text-xs md:text-sm text-green-50/95 leading-relaxed">
+            <li>Ujian <strong>{{ $jadwalAktif?->judul_ujian ?? 'CBT' }}</strong> berlangsung selama <strong>{{ $jadwalAktif?->durasi ?? '-' }} menit</strong> dengan total <strong>{{ $jadwalAktif?->jumlah_soal ?? '-' }} soal</strong>.</li>
+            <li>Masukkan token yang aktif sebelum masa berlaku token habis, lalu konfirmasi untuk memulai sesi.</li>
+            <li><strong>Dilarang keluar halaman, menutup browser, atau membuka tab lain</strong> selama ujian berjalan.</li>
+            <li>Jangan melakukan kecurangan dalam bentuk apa pun; pelanggaran dapat dicatat sistem atau dilaporkan ke pengawas.</li>
+            <li>Klik <strong>Submit / Selesai</strong> hanya jika seluruh soal sudah diperiksa.</li>
+        </ol>
         </div>
 
         <div class="h-4"></div>

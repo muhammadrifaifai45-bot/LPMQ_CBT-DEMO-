@@ -5,14 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\JadwalUjian;
 use App\Models\Peserta;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class JadwalUjianController extends Controller
 {
     // Rayshard
     public function verifikasiKodeAkses(Request $request){
         $request->validate([
-            'kode_akses' => ['required','string','max:6']
+            'kode_akses' => ['required','string','max:7']
         ]);
 
         $pesertaId = session('peserta_authen_id');
@@ -62,7 +62,7 @@ class JadwalUjianController extends Controller
             'message' => 'kode Akses Valid',
             'jadwal' => [
                 'id' => $jadwal->id,
-                'judul_ujian' => $jadwal->judul_ujiian,
+                'judul_ujian' => $jadwal->judul_ujian,
                 'durasi' => $jadwal->durasi,
                 'jumlah_soal' => $jadwal->jumlah_soal,
             ],
@@ -73,7 +73,7 @@ class JadwalUjianController extends Controller
 
     public function generateKodeBaru(JadwalUjian $jadwalUjian){
         do {
-            $kodeBaru = strtoupper(\Illuminate\Support\Str::random(6));
+            $kodeBaru = strtoupper(Str::random(6));
         }while (JadwalUjian::where('kode_akses',$kodeBaru)->exists());
 
         $jadwalUjian->update([

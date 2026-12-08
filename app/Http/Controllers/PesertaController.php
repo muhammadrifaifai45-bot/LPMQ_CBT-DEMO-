@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JadwalUjian;
 use App\Models\Peserta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -65,6 +66,7 @@ class PesertaController extends Controller
         $request->validate([
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|in:L,P',
+            'konfirmasi_token' => 'required|string|max:10'
             
         ]);
 
@@ -78,11 +80,31 @@ class PesertaController extends Controller
             ], 401);
         }
 
+        $kodeInput = strtoupper(trim($request->konfirmasi_token));
+        $jadwal = JadwalUjian::where('kode_akses', $kodeInput)->first();
+
+        if(! $jadwal || ! $jadwal->is_active){
+            return response()->json([
+                'success' => false,
+                'message' => 'Token Ujian tidak valid atau jadwal belum aktif.',
+            ], 422);
+        }
+
+        if(! $jadwal->kode_akses_expired_at || now()->greaterThanOrEqualTo($jadwal->kode_akses_expired_at)){
+            return response()->json([
+                'success' => false,
+                'message' => 'Token Ujian sudah expired (bataa 10 menit). Minta token terbaru ke proktor.',
+            ],410);
+        }
+
         $peserta->tanggal_lahir = $request->tanggal_lahir;
         $peserta->jenis_kelamin = $request->jenis_kelamin;
         $peserta->save();
 
-        session(['peserta_siap_ujian' => true]);
+        session([
+            'peserta_siap_ujian' => true,
+            'jadwal_ujian_id' => $jadwal->id,
+        ]);
 
         return response()->json([
             'success' => true,
