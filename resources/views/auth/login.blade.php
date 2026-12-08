@@ -31,6 +31,7 @@
         </div>
     </main>
 
+    
     <x-auth.confirm-yakinatautidak/>
 
     <script>
