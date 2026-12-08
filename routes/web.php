@@ -24,5 +24,5 @@ Route::get('/ujian', function () {
     return view('exam.index');
 })->name('ujian.index');
 
-
+Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])->name('ujian.simpan-hasil');
 
