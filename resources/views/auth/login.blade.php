@@ -44,9 +44,46 @@
         const Swipe = document.getElementById('Swipe');
         const bannerTextLogin = document.getElementById('bannerTextLogin');
         const bannerTextLogin2 = document.getElementById('bannerTextLogin2');
+        const alerterror = document.getElementById('AlertError');
 
-        formauthen?.addEventListener('submit', function(e) {
+        formauthen?.addEventListener('submit', async function(e) {
             e.preventDefault();
+
+            //LOGIC Auth
+            alerterror?.classList.add('hidden');
+
+            const formData = new FormData(formauthen);
+            try{
+                const response = await fetch("{{ (route('peserta.cek-login')) }}",{
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    body: formData
+                });
+
+                const hasil = await response.json();
+                
+                //function cek status login atau pw salah
+                if(!response.ok || !hasil.success){
+                    if(alerterror){
+                            alerterror.textContent = hasil.message
+                            alerterror.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if(hasil.peserta){
+                    const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
+                    const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
+                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name="kriteria_ujian"]');
+                   
+                    if(inputNik) inputNik.value = hasil.peserta.nik || '';
+                    if(inputname) inputname.value = hasil.peserta.nama || '';
+                    if(inputkriteria) inputkriteria.value = hasil.peserta.posisi || '';
+                }
+           
+
 
             Swipe?.classList.remove('translate-x-full', 'rounded-l-[30px]');
             Swipe?.classList.add('translate-x-0', 'rounded-r-[30px]');
@@ -62,6 +99,14 @@
             bannerTextLogin?.classList.add('hidden', 'opacity-0');
             bannerTextLogin2?.classList.remove('hidden');
             setTimeout(() => bannerTextLogin2?.classList.remove('opacity-0'), 50);
+
+            }catch(error){
+                if(alerterror){
+                    alerterror.textContent = "gagal terhubung";
+                    alerterror.classList.remove('hidden');
+                }
+            }
+        
         });
 
         const Peringatan_cbt = sessionStorage.getItem("Peringatan_cbt")
@@ -126,7 +171,7 @@
         });
 
         buttonsetuju?.addEventListener('click', function(){
-            window.location.href = "{{ route('ujian.index') }}";
+            window.location.href = "{{ route('peserta.simpanvalidasi') }}";
         });
     </script>
 </body>
