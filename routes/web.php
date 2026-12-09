@@ -11,11 +11,6 @@ Route::get('/', function () {
 });
 
 
-    Route::get('/hasil-ujian', function(){
-        $hasil = session('hasil_ujian');
-        return view('exam.hasil',compact('hasil'));
-    })->name('ujian.hasil');
-    
 // Login dan validasi peserta
 Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])
     ->name('peserta.simpanvalidasi');
@@ -26,27 +21,34 @@ Route::post('/cek-login', [PesertaController::class, 'cekLogin'])
 Route::get('/login', [PesertaController::class, 'showFormlogin'])
     ->name('login');
 
-// Halaman sukses ujian
-Route::get('/succes', function () {
-    return view('exam.popupsucces');
-})->name('ujian.succes');
 
-// Halaman ujian
-Route::get('/ujian', function () {
-    return view('exam.index');
-})->name('ujian.index');
+Route::middleware(['peserta.auth'])->group(function () {
 
-// Proses ujian
-Route::post('/ujian/mulai', [UjianController::class, 'mulaiUjian'])
-    ->name('ujian.mulai');
+    Route::get('/hasil-ujian', function () {
+        $hasil = session('hasil_ujian');
+        return view('exam.hasil', compact('hasil'));
+    })->name('ujian.hasil');
+    // Halaman ujian
+    Route::get('/ujian', function () {
+        return view('exam.index');
+    })->name('ujian.index');
 
-Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
-    ->name('ujian.submit');
+    // Proses ujian
+    Route::post('/ujian/mulai', [UjianController::class, 'mulaiUjian'])
+        ->name('ujian.mulai');
 
-// Penyimpanan hasil ujian
-Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
-    ->name('ujian.simpan-hasil');
+    Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
+        ->name('ujian.submit');
 
-//hasil ujian
-Route::get('/hasil-ujian', [UjianController::class, 'hasilUjian'])
-    ->name('ujian.hasil');
+    // Penyimpanan hasil ujian
+    Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
+        ->name('ujian.simpan-hasil');
+
+    //hasil ujian
+    Route::get('/hasil-ujian', [UjianController::class, 'hasilUjian'])
+        ->name('ujian.hasil');
+    // Halaman sukses ujian
+    Route::get('/succes', function () {
+        return view('exam.popupsucces');
+    })->name('ujian.succes');
+});
