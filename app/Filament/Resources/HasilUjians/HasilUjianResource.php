@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Override;
 
 class HasilUjianResource extends Resource
 {
@@ -40,6 +41,12 @@ class HasilUjianResource extends Resource
         return [
             //
         ];
+    }
+
+    #[Override]
+    public static function canCreate(): bool
+    {
+        return false;
     }
 
     public static function getPages(): array

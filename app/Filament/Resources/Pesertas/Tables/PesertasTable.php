@@ -21,6 +21,7 @@ class PesertasTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('minta_reset_login','desc')
             ->columns([
                 TextColumn::make('NIK')
                     ->label('NIK')
@@ -65,11 +66,6 @@ class PesertasTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()
-                ->modalHeading(fn (Model $record): string => "Hapus Peserta Ujian: {$record->nama}")
-                    ->modalDescription('Apakah kamu yakin ingin menghapus Peserta ujian ini?'),
-                ViewAction::make(),
                 Action::make('resetLogin')
                 ->label('Reset Login')
                 ->icon('heroicon-o-arrow-path')
@@ -89,7 +85,12 @@ class PesertasTable
                     ->title('Status Login Berhasil diReset')
                     ->success()
                     ->send();
-                })
+                }),
+                EditAction::make(),
+                DeleteAction::make()
+                ->modalHeading(fn (Model $record): string => "Hapus Peserta Ujian: {$record->nama}")
+                    ->modalDescription('Apakah kamu yakin ingin menghapus Peserta ujian ini?'),
+                ViewAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

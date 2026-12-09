@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer('jumlah_benar')->default(0);
             $table->integer('jumlah_salah')->default(0);
             $table->integer('nilai')->default(0);
-            $table->enum('status_selesksi', ['Proses','Lulus', 'Tidak Lulus'])->default('proses');
+            $table->enum('status_seleksi', ['Proses','Lulus', 'Tidak Lulus'])->default('proses');
             $table->timestamps();
         });
     }

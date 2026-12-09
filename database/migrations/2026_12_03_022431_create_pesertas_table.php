@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('pesertas', function (Blueprint $table) {
             $table->id();
             $table->string('nama')->nullable();
-            $table->string('posisi')->nullable();
             $table->string('email')->unique();
             $table->string('password');
             $table->string('NIK')->unique()->nullable();

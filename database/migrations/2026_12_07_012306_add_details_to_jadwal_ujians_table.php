@@ -10,7 +10,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jadwal_ujians', function (Blueprint $table) {
-            $table->string('kategori_soal')->nullable();
             $table->string('kode_akses')->nullable()->unique();
             $table->integer('jumlah_soal')->nullable();
             $table->integer('passing_grade')->nullable();

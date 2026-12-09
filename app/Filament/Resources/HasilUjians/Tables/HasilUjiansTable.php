@@ -53,7 +53,7 @@ class HasilUjiansTable
             ])
             ->defaultSort('nilai','desc')
             ->filters([
-                //
+                
             ])
             ->recordActions([
                 EditAction::make(),

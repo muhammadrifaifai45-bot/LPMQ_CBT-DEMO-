@@ -26,4 +26,8 @@ class JadwalUjian extends Model
      public function hasilUjians(){
         return $this->hasMany(HasilUjian::class);
     }
+
+    public function soals(){
+        return $this->belongsToMany(Soal::class, 'jadwal_ujian_soal');
+    }
 }
