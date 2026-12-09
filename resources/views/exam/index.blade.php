@@ -83,6 +83,8 @@
         const elmenit = document.getElementById("timerMenit");
         const eldetik = document.getElementById("timerDetik");
 
+        
+
         const Areasoal = textSoal?.parentElement;
 
         if (Areasoal) {
@@ -322,6 +324,7 @@
             }
         });
 
+       
 
         // ==========================================
         // DAFTAR NOMOR SOAL
