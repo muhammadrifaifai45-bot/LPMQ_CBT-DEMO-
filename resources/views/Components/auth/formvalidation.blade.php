@@ -2,8 +2,8 @@
     <form id="formValidasiPeserta"  class="w-full max-w-[360px] space-y-2.5">
         @csrf
 
-        <x-ui.input name="kode_nik" label="Kode Nik" disabled />
-        <x-ui.input name="nama_peserta" label="Nama Peserta" disabled/>
+       <x-ui.input name="kode_nik" label="Kode Nik" required />
+       <x-ui.input name="nama_peserta" label="Nama Peserta" required />
 
         <!-- <x-ui.input name="kriteria_ujian" label="Kriteria Ujian" disabled/> -->
 
