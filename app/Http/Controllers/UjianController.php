@@ -53,7 +53,7 @@ class UjianController extends Controller
             ], 410);
         }
 
-        // Periksa apakah peserta sudah pernah menyelesaikan ujian ini.
+
         $hasil = HasilUjian::where('peserta_id', $peserta->id)
             ->where('jadwal_ujian_id', $jadwal->id)
             ->first();
@@ -72,6 +72,7 @@ class UjianController extends Controller
                 'waktu_mulai' => now(),
             ]);
         } 
+        
         $kategoris = Kategori::orderBy('id')->get();
         $sections = [];
         $semuaSoalTerurut = collect();
@@ -85,7 +86,7 @@ class UjianController extends Controller
             foreach ($kategoris as $kat){
                 $items = collect($soalTersimpan)
                 ->map(fn ($id) => $soalsById->get($id))
-                ->filter(fn($soal) => $soal && $soal->kategori === $kat->nama)
+                ->filter(fn($soal) => $soal && trim((string) $soal->kategori) === trim((string) $kat->nama))
                 ->values();
 
             if($items->isNotEmpty()){
@@ -114,6 +115,13 @@ class UjianController extends Controller
             }
          }
             $soals = $semuaSoalTerurut->values();
+
+        if($soals->isEmpty()){
+            return response()->json([
+                'success' => false,
+                'message' => 'Soal Ujian Belum Tersedia'
+            ],404);
+        }
 
         $peserta->update([
             'status_login' => 'aktif',

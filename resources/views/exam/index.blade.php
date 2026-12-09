@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,33 +9,23 @@
 
     <title>Pengerjaan Ujian CBT - LPMQ</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('asset/images/kemenag_logo.png') }}"/>
+    <link rel="icon" type="image/png" href="{{ asset('asset/images/kemenag_logo.png') }}" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body
-    style="font-family: 'Poppins', sans-serif"
-    class="min-h-screen w-full relative flex flex-col justify-between py-6 px-4 overflow-x-hidden"
->
-    <div
-        id="bggedung"
-        data-bg="{{ asset('asset/images/lpmqbuilding.jpeg') }}"
-        class="fixed inset-0 bg-cover bg-center z-0"
-    ></div>
+<body style="font-family: 'Poppins', sans-serif"
+    class="min-h-screen w-full relative flex flex-col justify-between py-6 px-4 overflow-x-hidden">
+    <div id="bggedung" data-bg="{{ asset('asset/images/lpmqbuilding.jpeg') }}"
+        class="fixed inset-0 bg-cover bg-center z-0"></div>
 
-    <div
-        class="fixed inset-0 z-0 opacity-85"
-        style="background: linear-gradient(135deg, #127218 10%, #a1f2a6 100%);"
-    ></div>
+    <div class="fixed inset-0 z-0 opacity-85" style="background: linear-gradient(135deg, #127218 10%, #a1f2a6 100%);">
+    </div>
 
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
@@ -64,6 +54,39 @@
         }
 
         let BankSoal = [];
+        let sectionsData = [];
+        let currentSectionIndex = 0;
+
+        function setAktifSection(sectionIndex, arah = "kanan") {
+            const section = sectionsData[sectionIndex];
+            if (!section || !Array.isArray(section.soals)) return;
+
+            currentSectionIndex = sectionIndex;
+            posisition_soal = 0;
+
+            BankSoal = section.soals.map((soal, index) => ({
+                id: soal.id,
+                kategori: section.nama_kategori || soal.kategori || "",
+                nomor: index + 1,
+                pertanyaan: soal.pertanyaan,
+                option: {
+                    A: soal.opsi_a,
+                    B: soal.opsi_b,
+                    C: soal.opsi_c,
+                    D: soal.opsi_d
+                }
+            }));
+
+            const elTotal = document.getElementById("countTotal");
+            if (elTotal) {
+                elTotal.textContent = BankSoal.length;
+            }
+
+            buatDaftarSoal();
+            menampilkansoal(0, arah);
+        }
+
+
         let JawabanSementara = {};
         let posisition_soal = 0;
         let sisaDetik = 0;
@@ -90,7 +113,6 @@
                 "transform 0.25s ease, opacity 0.25s ease";
         }
 
-
         // ==========================================
         // MEMULAI UJIAN DARI DATABASE
         // ==========================================
@@ -98,8 +120,7 @@
         async function mulaiUjian() {
             try {
                 const response = await fetch(
-                    "{{ route('ujian.mulai') }}",
-                    {
+                    "{{ route('ujian.mulai') }}", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
@@ -118,20 +139,20 @@
                     return;
                 }
 
-                BankSoal = data.soals.map((soal, index) => ({
-                    id: soal.id,
-                    nomor: index + 1,
-                    pertanyaan: soal.pertanyaan,
-                    option: {
-                        A: soal.opsi_a,
-                        B: soal.opsi_b,
-                        C: soal.opsi_c,
-                        D: soal.opsi_d
-                    }
-                }));
+                sectionsData = Array.isArray(data.sections) && data.sections.length > 0
+                    ? data.sections 
+                    : [{
+                        nama_kategori: "UTAMA",
+                        soals: data.soals || []
+                    }]
 
-                if (BankSoal.length === 0) {
-                    alert("Soal ujian belum tersedia.");
+                const totalSemuaSoal = sectionsData.reduce(
+                    (sum, sec) => sum + (sec.soals?.length || 0),
+                     0
+                );
+
+                if (totalSemuaSoal === 0) {
+                    alert("Soal Ujian belum Tersedia");
                     window.location.href = "{{ route('login') }}";
                     return;
                 }
@@ -142,15 +163,8 @@
                     sisaDetik = 5 * 60;
                 }
 
-                const elTotal = document.getElementById("countTotal");
-
-                if (elTotal) {
-                    elTotal.textContent = BankSoal.length;
-                }
-
-                buatDaftarSoal();
                 mulaiTimer();
-                menampilkansoal(0, "kanan");
+                setAktifSection(0, "kanan");
 
             } catch (error) {
                 console.error("Kesalahan memulai ujian:", error);
@@ -171,9 +185,9 @@
             if (Areasoal) {
                 Areasoal.style.opacity = "0";
                 Areasoal.style.transform =
-                    arah === "kanan"
-                        ? "translateX(-20px)"
-                        : "translateX(20px)";
+                    arah === "kanan" ?
+                    "translateX(-20px)" :
+                    "translateX(20px)";
             }
 
             setTimeout(() => {
@@ -267,24 +281,25 @@
                 }
 
                 if (buttonselanjutnya) {
-                    if (index === BankSoal.length - 1) {
+                    const isLastSoal = index === BankSoal.length - 1;
+                    const isLastSection = currentSectionIndex === sectionsData.length - 1;
+
+                    if (isLastSoal && isLastSection) {
                         buttonselanjutnya.style.backgroundColor = "#058C14";
-                        buttonselanjutnya.innerHTML =
-                            `<span>Selesai Ujian</span>`;
+                        buttonselanjutnya.innerHTML = `<span>Selesai Ujian</span>`;
                     } else {
                         buttonselanjutnya.style.backgroundColor = "#2196F3";
-
                         buttonselanjutnya.innerHTML = `
-                            <span>Soal Berikutnya</span>
-                            <svg class="w-4 h-4" fill="none"
-                                stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M14 5l7 7m0 0l-7 7m7-7H3">
-                                </path>
-                            </svg>
-                        `;
+                        <span>Soal Berikutnya</span>
+                        <svg class="w-4 h-4" fill="none"
+                            stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3">
+                            </path>
+                        </svg>
+                    `;
                     }
                 }
 
@@ -305,17 +320,19 @@
         // NAVIGASI SOAL
         // ==========================================
 
-        buttonsebelum?.addEventListener("click", function () {
+        buttonsebelum?.addEventListener("click", function() {
             if (posisition_soal > 0) {
                 posisition_soal--;
                 menampilkansoal(posisition_soal, "kiri");
             }
         });
 
-        buttonselanjutnya?.addEventListener("click", function () {
+        buttonselanjutnya?.addEventListener("click", function() {
             if (posisition_soal < BankSoal.length - 1) {
                 posisition_soal++;
                 menampilkansoal(posisition_soal, "kanan");
+            } else if (currentSectionIndex < sectionsData.length - 1) {
+                setAktifSection(currentSectionIndex + 1, "kanan")
             } else {
                 PopUpExit?.classList.remove("hidden");
                 PopUpExit?.classList.add("flex");
@@ -340,7 +357,8 @@
 
                 button.type = "button";
                 button.dataset.index = index;
-                button.className = "soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer";
+                button.className =
+                    "soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer";
 
                 button.textContent = soal.nomor;
 
@@ -367,31 +385,31 @@
                     JawabanSementara[soal.id] !== undefined;
 
                 btn.style.backgroundColor =
-                    index === posisition_soal
-                        ? "#FFFFFF"
-                        : sudahDijawab
-                            ? "#058C14"
-                            : "#E9E9E9";
+                    index === posisition_soal ?
+                    "#FFFFFF" :
+                    sudahDijawab ?
+                    "#058C14" :
+                    "#E9E9E9";
 
                 btn.style.color =
-                    index === posisition_soal
-                        ? "#2196F3"
-                        : sudahDijawab
-                            ? "#FFFFFF"
-                            : "#1F2937";
+                    index === posisition_soal ?
+                    "#2196F3" :
+                    sudahDijawab ?
+                    "#FFFFFF" :
+                    "#1F2937";
 
                 btn.style.border =
-                    index === posisition_soal
-                        ? "2px solid #2196F3"
-                        : "none";
+                    index === posisition_soal ?
+                    "2px solid #2196F3" :
+                    "none";
 
                 btn.style.fontWeight =
                     index === posisition_soal ? "600" : "500";
 
                 btn.style.boxShadow =
-                    index === posisition_soal
-                        ? "0 4px 10px rgba(33, 150, 243, 0.25)"
-                        : "none";
+                    index === posisition_soal ?
+                    "0 4px 10px rgba(33, 150, 243, 0.25)" :
+                    "none";
             });
 
             const elTerjawab =
@@ -454,9 +472,7 @@
         });
 
 
-        // ==========================================
-        // TIMER UJIAN
-        // ==========================================
+        // timer ujian
 
         function mulaiTimer() {
             if (intervalTimer) {
@@ -512,8 +528,7 @@
 
             try {
                 const response = await fetch(
-                    "{{ route('ujian.submit') }}",
-                    {
+                    "{{ route('ujian.submit') }}", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
@@ -562,14 +577,14 @@
         const BtnYes =
             document.getElementById('BtnYes');
 
-        BtnYes?.addEventListener("click", function () {
+        BtnYes?.addEventListener("click", function() {
             PopUpExit?.classList.add("hidden");
             PopUpExit?.classList.remove("flex");
 
             kumpulkanJawaban();
         });
 
-        btnTidak?.addEventListener("click", function () {
+        btnTidak?.addEventListener("click", function() {
             PopUpExit?.classList.add("hidden");
             PopUpExit?.classList.remove("flex");
         });
@@ -613,7 +628,7 @@
 
         let soundUnlocked = false;
 
-        document.addEventListener("click", function () {
+        document.addEventListener("click", function() {
             if (!soundUnlocked && "speechSynthesis" in window) {
                 const sound = new SpeechSynthesisUtterance("");
 
@@ -623,9 +638,11 @@
 
                 soundUnlocked = true;
             }
-        }, { once: true });
+        }, {
+            once: true
+        });
 
-        document.addEventListener("keydown", function (e) {
+        document.addEventListener("keydown", function(e) {
             if (
                 e.key === "Escape" ||
                 (e.altKey && e.key.toLowerCase() === "q") ||
@@ -642,7 +659,7 @@
 
         history.pushState(null, null, location.href);
 
-        window.addEventListener("popstate", function () {
+        window.addEventListener("popstate", function() {
             history.pushState(null, null, location.href);
 
             menunjukanpopupkeluar(
@@ -650,12 +667,12 @@
             );
         });
 
-        btnBatal?.addEventListener("click", function () {
+        btnBatal?.addEventListener("click", function() {
             ConfirmExit?.classList.add("hidden");
             ConfirmExit?.classList.remove("flex");
         });
 
-        Btnsetuju?.addEventListener("click", function () {
+        Btnsetuju?.addEventListener("click", function() {
             sessionStorage.setItem(
                 "Peringatan_cbt",
                 "Peserta Telah Keluar Dari Sistem Ujian Ini"
@@ -672,4 +689,5 @@
         mulaiUjian();
     </script>
 </body>
+
 </html>

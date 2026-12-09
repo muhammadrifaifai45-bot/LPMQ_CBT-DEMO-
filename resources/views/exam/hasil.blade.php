@@ -30,6 +30,10 @@
 
 <body class="min-h-screen flex items-center justify-center p-3 md:p-4"
       style="background: linear-gradient(135deg, #a7b0aa, #7d8980);">
+      <div class="fixed inset-0 bg-cover bg-center z-0" style="background-image: url({{ asset('asset/images/lpmqbuilding.jpeg') }});"></div>
+      <div class="fixed inset-0 z-0 opacity-85" style="background:linear-gradient(135deg, #127218 10%, #A1F2A6 100%)"></div>
+
+
 
     @php
         $waktuMulai = $hasil->waktu_mulai
@@ -173,7 +177,7 @@
 
             <!-- Tombol Dashboard -->
             <div class="flex justify-center">
-                <a href="{{ url('/') }}"
+                <a href="{{ route('login') }}"
                    class="w-full sm:w-auto min-w-[250px] flex items-center justify-center gap-2 px-6 py-3 rounded-xl border-2 border-green-700 text-green-800 text-sm font-bold hover:bg-green-700 hover:text-white transition duration-300">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
