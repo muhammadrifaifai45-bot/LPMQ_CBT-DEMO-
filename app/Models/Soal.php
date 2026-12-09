@@ -24,4 +24,8 @@ class Soal extends Model
             'kunci_jawaban' => 'array',
         ];
     }
+
+    public function jadwalUjians(){
+        return $this->belongsToMany(JadwalUjian::class, 'jadwal_ujian_class');
+    }
 }

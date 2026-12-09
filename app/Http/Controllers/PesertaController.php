@@ -96,7 +96,7 @@ class PesertaController extends Controller
         if(! $jadwal->kode_akses_expired_at || now()->greaterThanOrEqualTo($jadwal->kode_akses_expired_at)){
             return response()->json([
                 'success' => false,
-                'message' => 'Token Ujian sudah expired (bataa 10 menit). Minta token terbaru ke proktor.',
+                'message' => 'Token Ujian sudah expired (batas 10 menit). Minta token terbaru ke proktor.',
             ],410);
         }
 

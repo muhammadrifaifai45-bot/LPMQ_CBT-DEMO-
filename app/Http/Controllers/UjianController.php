@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HasilUjian;
 use App\Models\JadwalUjian;
+use App\Models\Kategori;
 use App\Models\Peserta;
 use App\Models\Soal;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class UjianController extends Controller
 {
+    //Nabila
     /**
      * Memulai ujian berdasarkan jadwal yang sudah divalidasi.
      */
@@ -51,27 +53,6 @@ class UjianController extends Controller
             ], 410);
         }
 
-        // Ambil soal sesuai kategori dan jumlah soal pada jadwal.
-        $soals = Soal::where('kategori', $jadwal->kategori_soal)
-            ->inRandomOrder()
-            ->take($jadwal->jumlah_soal)
-            ->get([
-                'id',
-                'kategori',
-                'pertanyaan',
-                'opsi_a',
-                'opsi_b',
-                'opsi_c',
-                'opsi_d',
-            ]);
-
-        if ($soals->isEmpty()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Soal ujian belum tersedia.',
-            ], 404);
-        }
-
         // Periksa apakah peserta sudah pernah menyelesaikan ujian ini.
         $hasil = HasilUjian::where('peserta_id', $peserta->id)
             ->where('jadwal_ujian_id', $jadwal->id)
@@ -91,24 +72,49 @@ class UjianController extends Controller
                 'jadwal_ujian_id' => $jadwal->id,
                 'waktu_mulai' => now(),
             ]);
-        } else {
-            // Jika ujian dilanjutkan, gunakan waktu mulai sebelumnya.
-            // Soal akan tetap menggunakan ID yang tersimpan di session.
-            $soalTersimpan = session('ujian_soal_ids');
+        } 
+        $kategoris = Kategori::orderBy('id')->get();
+        $sections = [];
+        $semuaSoalTerurut = collect();
+        $soalTersimpan = session('ujian_soal_ids', []);
 
-            if (! empty($soalTersimpan)) {
-                $soals = Soal::whereIn('id', $soalTersimpan)
-                    ->get([
-                        'id',
-                        'kategori',
-                        'pertanyaan',
-                        'opsi_a',
-                        'opsi_b',
-                        'opsi_c',
-                        'opsi_d',
-                    ]);
+        if(! empty ($soalTersimpan)){
+            $soalsById = Soal::whereIn('id', $soalTersimpan)
+            ->get(['id','kategori', 'pertanyaan', 'opsi_a','opsi_b','opsi_c','opsi_d'])
+            ->keyBy('id');
+
+            foreach ($kategoris as $kat){
+                $items = collect($soalTersimpan)
+                ->map(fn ($id) => $soalsById->get($id))
+                ->filter(fn($soal) => $soal && $soal->kategori === $kat->nama)
+                ->values();
+
+            if($items->isNotEmpty()){
+                $sections[] = [
+                    'kategori_id' => $kat->id,
+                    'nama_kategori' => $kat->nama,
+                    'soals' => $items,
+                ];
+                $semuaSoalTerurut = $semuaSoalTerurut->concat($items);
             }
-        }
+            }
+        }else{
+            foreach ($kategoris as $kat){
+                $items = Soal::where('kategori',$kat->nama)
+                ->inRandomOrder()
+                ->get(['id','kategori', 'pertanyaan', 'opsi_a','opsi_b','opsi_c','opsi_d']);
+
+                 if ($items->isNotEmpty()) {
+                    $sections[] = [
+                        'kategori_id' => $kat->id,
+                        'nama_kategori' => $kat->nama,
+                        'soals' => $items,
+                    ];
+                    $semuaSoalTerurut = $semuaSoalTerurut->concat($items);
+                }
+            }
+         }
+            $soals = $semuaSoalTerurut->values();
 
         $peserta->update([
             'status_login' => 'aktif',
@@ -130,6 +136,7 @@ class UjianController extends Controller
                 'durasi' => $jadwal->durasi,
                 'jumlah_soal' => $soals->count(),
             ],
+            'sections' => $sections,
             'soals' => $soals,
         ]);
     }
@@ -213,7 +220,7 @@ class UjianController extends Controller
                 'jumlah_benar' => $benar,
                 'jumlah_salah' => $salah,
                 'nilai' => $nilai,
-                'status_selesksi' => $lulus ? 'Lulus' : 'Tidak Lulus',
+                'status_seleksi' => $lulus ? 'Lulus' : 'Tidak Lulus',
                 'waktu_selesai' => now(),
             ])->save();
 

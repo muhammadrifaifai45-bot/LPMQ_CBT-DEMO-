@@ -38,8 +38,8 @@ return new class extends Migration
                 $table->integer('nilai')->default(0);
             }
 
-            if (!Schema::hasColumn('hasil_ujians', 'status_selesksi')) {
-                $table->enum('status_selesksi', [
+            if (!Schema::hasColumn('hasil_ujians', 'status_seleksi')) {
+                $table->enum('status_seleksi', [
                     'Proses',
                     'Lulus',
                     'Tidak Lulus'
