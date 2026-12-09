@@ -51,9 +51,14 @@ class UjianController extends Controller
             ], 410);
         }
 
-        $soals = Soal::where('kategori', $jadwal->kategori_soal)
-            ->inRandomOrder()
-            ->take($jadwal->jumlah_soal)
+
+        $querysoal = Soal::query();
+        if(!empty($jadwal->kategori_soal)){
+            $querysoal->where('kategori', $jadwal->kategori_soal);
+        }
+
+        $soals = $querysoal->inRandomOrder()
+            ->take($jadwal->jumlah_soal ?? 20)
             ->get([
                 'id',
                 'kategori',
