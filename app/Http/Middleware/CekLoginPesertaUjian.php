@@ -15,9 +15,8 @@ class CekLoginPesertaUjian
      */
     public function handle(Request $request, Closure $next): Response
     {
-        return $next($request);
 
-        if(!session()->hash('peserta_authen_id') || !session()->hash('peserta_siap_ujian ')){
+        if(!session()->has('peserta_authen_id') || !session()->has('peserta_siap_ujian')){
             if($request->expectsJson()){
                 return response()->json([
                     'success' => false,
