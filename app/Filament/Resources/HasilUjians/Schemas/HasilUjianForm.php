@@ -15,11 +15,11 @@ class HasilUjianForm
             ->components([
                 Select::make('hasil_ujian_id')
                     ->label('Hasil Ujian')
-                    // ->relationship('jadwal_ujian', 'nama_ujian') harus ada isi database jadwal
+                    ->relationship('jadwal_ujian', 'nama_ujian') 
                     ->disabled(),
                 Select::make('peserta_id')
                     ->label('Peserta')
-                    // ->relationship('pesertas','nama') harus ada data di db pesertas
+                    ->relationship('pesertas','nama')
                     ->disabled(),
                 DateTimePicker::make('waktu_mulai')
                     ->label('Waktu Mulai Ujian')

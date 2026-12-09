@@ -42,8 +42,8 @@ class HasilUjiansTable
                 ->label('status')
                 ->badge()
                 ->color(fn (string $state): string => match ($state){
-                    'Lolos' => 'Success',
-                    'Tidak Lolos' => 'Danger',
+                    'Lulus' => 'Success',
+                    'Tidak Lulus' => 'Danger',
                     'Proses' => 'Warning'
                 }),
                 TextColumn::make('waktu_selesai')
