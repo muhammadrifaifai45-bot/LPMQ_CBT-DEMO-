@@ -36,6 +36,7 @@
 
     <x-auth.confirm-yakinatautidak/>
     <x-auth.popupriset/>
+    <x-auth.popuprequestriset/>
 
     <script>
         const formauthen = document.getElementById('formauthen');
@@ -56,20 +57,35 @@
         const buttonriset = document.getElementById('btnReqlog');
         const btnbtlriset = document.getElementById('btnReqbatal');
 
+
+
         const alerterror = document.getElementById('AlertError');
+
+        const popupreq = document.getElementById('popReqRiset');
+        const btnterkirim = document.getElementById('btnterkirim');
+
+
+        
 
 
         // POPUP RESET TOKEN
+
         btnbtlriset?.addEventListener('click', function() {
             popupriset?.classList.add('hidden');
             popupriset?.classList.remove('flex');
         });
 
         buttonriset?.addEventListener('click', function() {
-            alert("Permintaan Token telah terkirim harap tunggu 1-5 menit. atau lapor proktor");
-
             popupriset?.classList.add('hidden');
             popupriset?.classList.remove('flex');
+
+            popupreq?.classList.remove('hidden');
+            popupreq?.classList.add('flex');
+        });
+
+        btnterkirim?.addEventListener('click', function(){
+            popupreq?.classList.add('hidden');
+            popupreq?.classList.remove('flex');
         });
 
 
@@ -239,43 +255,43 @@
         });
 
 
-        // TOMBOL SETUJU / MULAI MENGERJAKAN
-        buttonsetuju?.addEventListener('click', async function() {
+            // TOMBOL SETUJU / MULAI MENGERJAKAN
+            buttonsetuju?.addEventListener('click', async function() {
 
-            const formData = new FormData(formValidasiPeserta);
+                const formData = new FormData(formValidasiPeserta);
 
-            buttonsetuju.disabled = true;
+                buttonsetuju.disabled = true;
 
-            try {
-                const response = await fetch("{{ route('peserta.simpanvalidasi') }}", {
-                    method: "POST",
-                    headers: {
-                        "Accept": "application/json",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: formData
-                });
+                try {
+                    const response = await fetch("{{ route('peserta.simpanvalidasi') }}", {
+                        method: "POST",
+                        headers: {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        body: formData
+                    });
 
-                const hasil = await response.json();
+                    const hasil = await response.json();
 
-                if (!response.ok || !hasil.success) {
-                    alert(hasil.message || "Validasi peserta gagal.");
-                    return;
+                    if (!response.ok || !hasil.success) {
+                        alert(hasil.message || "Validasi peserta gagal.");
+                        return;
+                    }
+
+                    sessionStorage.removeItem('peserta_validasi');
+
+                    window.location.href = hasil.redirect;
+
+                } catch (error) {
+                    alert("Gagal terhubung ke server. Silakan coba lagi.");
+
+                } finally {
+                    buttonsetuju.disabled = false;
                 }
+            });
 
-                sessionStorage.removeItem('peserta_validasi');
+        </script>
 
-                window.location.href = hasil.redirect;
-
-            } catch (error) {
-                alert("Gagal terhubung ke server. Silakan coba lagi.");
-
-            } finally {
-                buttonsetuju.disabled = false;
-            }
-        });
-
-    </script>
-
-</body>
-</html>
+    </body>
+    </html>

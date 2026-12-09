@@ -65,7 +65,6 @@ class UjianController extends Controller
             ], 403);
         }
 
-        // Buat hasil ujian jika belum tersedia.
         if (! $hasil) {
             $hasil = HasilUjian::create([
                 'peserta_id' => $peserta->id,
@@ -170,7 +169,6 @@ class UjianController extends Controller
         }
 
         $jawabanPeserta = $request->input('jawaban', []);
-
         $soals = Soal::whereIn('id', $soalIds)->get();
 
         $benar = 0;
@@ -197,7 +195,6 @@ class UjianController extends Controller
         }
 
         $nilai = (int) round(($benar / $totalSoal) * 100);
-
         $lulus = $nilai >= (float) $jadwal->passing_grade;
 
         $hasil = DB::transaction(function () use (
@@ -231,6 +228,9 @@ class UjianController extends Controller
             return $recordHasil->fresh();
         });
 
+        // Simpan ID hasil agar bisa ditampilkan di halaman hasil.
+        session(['hasil_ujian_id' => $hasil->id]);
+
         session()->forget([
             'ujian_jadwal_id',
             'ujian_peserta_id',
@@ -246,6 +246,28 @@ class UjianController extends Controller
     }
 
     /**
+     * Menampilkan hasil ujian peserta.
+     */
+    public function hasilUjian()
+    {
+        $hasilId = session('hasil_ujian_id');
+
+        if (! $hasilId) {
+            return redirect()->route('login')
+                ->with('error', 'Hasil ujian tidak ditemukan.');
+        }
+
+        $hasil = HasilUjian::find($hasilId);
+
+        if (! $hasil) {
+            return redirect()->route('login')
+                ->with('error', 'Data hasil ujian tidak ditemukan.');
+        }
+
+        return view('exam.hasil', compact('hasil'));
+    }
+
+    /**
      * Memeriksa jawaban pilihan ganda.
      */
     private function cekJawaban(mixed $jawab, mixed $kunci): bool
@@ -254,7 +276,6 @@ class UjianController extends Controller
             return false;
         }
 
-        // Kunci jawaban dari form bisa tersimpan sebagai JSON ["C"].
         if (is_string($kunci)) {
             $decoded = json_decode($kunci, true);
 

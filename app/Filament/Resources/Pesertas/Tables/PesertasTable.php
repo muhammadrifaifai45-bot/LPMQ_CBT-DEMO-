@@ -21,6 +21,7 @@ class PesertasTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('minta_reset_login','desc')
             ->columns([
                 TextColumn::make('NIK')
                     ->label('NIK')

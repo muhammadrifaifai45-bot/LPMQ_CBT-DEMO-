@@ -100,9 +100,23 @@ class PesertaController extends Controller
             ],410);
         }
 
-        // $peserta->tanggal_lahir = $request->tanggal_lahir;
-        // $peserta->jenis_kelamin = $request->jenis_kelamin;
-        // $peserta->save();
+        
+      if ($request->filled('nama')) {
+            $peserta->nama = $request->nama;
+        }
+        if ($request->filled('NIK')) {
+            $peserta->NIK = $request->NIK;
+        }
+        if ($request->filled('posisi')) {
+            $peserta->posisi = $request->posisi;
+        }
+        if ($request->filled('tanggal_lahir')) {
+            $peserta->tanggal_lahir = $request->tanggal_lahir;
+        }
+        if ($request->filled('jenis_kelamin')) {
+            $peserta->jenis_kelamin = $request->jenis_kelamin;
+        }
+        $peserta->save();
 
         session([
             'peserta_siap_ujian' => true,

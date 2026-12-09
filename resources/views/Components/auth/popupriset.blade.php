@@ -12,7 +12,7 @@
 
         <button type="button" id="btnReqbatal" class="w-full max-w-[230px] py-3.5 px-5 bg-[#E9E9E9] hover:bg-[#DCDCDC] active:scale-[0.98] border-2 border-[#000000]/20 text-[#8E8E93] font-bold text-base md:text-[20px] rounded-[14px]  transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer ">
             <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentCollor" viewbox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6L18 18"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6L12  12"></path>
             </svg>
             <span>Batal/kembali</span>
         </button>

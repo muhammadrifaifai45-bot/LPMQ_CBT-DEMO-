@@ -10,6 +10,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
+    Route::get('/hasil-ujian', function(){
+        $hasil = session('hasil_ujian');
+        return view('exam.hasil',compact('hasil'));
+    })->name('ujian.hasil');
+    
 // Login dan validasi peserta
 Route::post('/simpanvalidasi', [PesertaController::class, 'cekValidation'])
     ->name('peserta.simpanvalidasi');
@@ -40,3 +46,7 @@ Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
 // Penyimpanan hasil ujian
 Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
     ->name('ujian.simpan-hasil');
+
+//hasil ujian
+Route::get('/hasil-ujian', [UjianController::class, 'hasilUjian'])
+    ->name('ujian.hasil');

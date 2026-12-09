@@ -16,15 +16,20 @@ class Peserta extends Model
         'NIK',
         'jenis_kelamin',
         'tanggal_lahir',
-        'status_login'
+        'status_login',
+        'kode_akses',
     ];
 
-    public function hasilUjians(){
-        return $this->hasMany(HasilUjian::class);
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'tanggal_lahir' => 'date',
+        ];
     }
 
-    
-
-
-
+    public function hasilUjians()
+    {
+        return $this->hasMany(HasilUjian::class);
+    }
 }

@@ -20,7 +20,7 @@
 
     <div id="bannerTextLogin" class="relative z-10 transition-opacity duration-500 opacity-100 font-['Poppins'] antialiased">
         <h1 class="font-bold text-3xl md:text-[32px] leading-tight tracking-normal drop-shadow">
-            Lajnah Pentahsihan <br> Mushaf Al-Qur'an
+            Lajnah Pentashihan <br> Mushaf Al-Qur'an
         </h1>
         <div class="w-28 h-[3px] bg-[#E2BE52] rounded-full mt-4 mb-3"></div>
         <p class="text-sm md:text-base text-white/95 leading-relaxed drop-shadow">
