@@ -36,6 +36,7 @@
     <x-exam.daftarsoal />
     <x-exam.popupexit />
     <x-exam.confirm-exit />
+    <x-exam.popup-kategori/>
 
     <script>
         // ==========================================
@@ -181,12 +182,11 @@
 
         function menampilkansoal(index, arah = "kanan") {
             if (!BankSoal[index]) return;
+            const soal = BankSoal[index];
 
             if(cbgayakin){
                 cbgayakin.checked = Boolean(TidakYakinSementara[soal.id]);
             }
-
-            const soal = BankSoal[index];
 
             if (Areasoal) {
                 Areasoal.style.opacity = "0";
@@ -344,6 +344,32 @@
         // NAVIGASI SOAL
         // ==========================================
 
+        // popup untuk yakin ke kategori soal berikutnya
+
+        const PopupNextSection = document.getElementById("PopupNextSection");
+        const teksPopupNextSection = document.getElementById("teksPopupNextSection");
+        const btnBatalNextSection = document.getElementById("btnBatalNextSection");
+        const btnYakinNextSection = document.getElementById("btnYakinNextSection");
+
+        let pendingSectionIndex = null;
+
+        function tutupPopupNextSection() {
+            pendingSectionIndex = null;
+            PopupNextSection?.classList.add("hidden")
+            PopupNextSection?.classList.remove("flex")
+        }
+
+        btnBatalNextSection?.addEventListener("click", tutupPopupNextSection);
+        btnYakinNextSection?.addEventListener("click", function(){
+            if (pendingSectionIndex !== null){
+                const targetIndex = pendingSectionIndex;
+                tutupPopupNextSection();
+                setAktifSection(targetIndex, "kanan");
+            }
+        })
+        // batas code ke kategori soal
+
+
         buttonsebelum?.addEventListener("click", function() {
             if (posisition_soal > 0) {
                 posisition_soal--;
@@ -356,7 +382,15 @@
                 posisition_soal++;
                 menampilkansoal(posisition_soal, "kanan");
             } else if (currentSectionIndex < sectionsData.length - 1) {
-                setAktifSection(currentSectionIndex + 1, "kanan")
+                const nextIndex = currentSectionIndex + 1;
+                const namaKategoriBerikutnya = sectionsData[nextIndex]?.nama_kategori || "berikutnya";
+
+                pendingSectionIndex = nextIndex;
+                    if(teksPopupNextSection) {
+                        teksPopupNextSection.textContent = `Yakin ingin melanjutkan ke kategori soal ${namaKategoriBerikutnya}?`
+                    }
+                    PopupNextSection?.classList.remove("hidden");
+                    PopupNextSection?.classList.add("flex");
             } else {
                 PopUpExit?.classList.remove("hidden");
                 PopUpExit?.classList.add("flex");
