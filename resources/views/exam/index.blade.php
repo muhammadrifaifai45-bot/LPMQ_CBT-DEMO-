@@ -106,6 +106,8 @@
         const elmenit = document.getElementById("timerMenit");
         const eldetik = document.getElementById("timerDetik");
 
+        
+
         const Areasoal = textSoal?.parentElement;
 
         if (Areasoal) {
@@ -179,6 +181,10 @@
 
         function menampilkansoal(index, arah = "kanan") {
             if (!BankSoal[index]) return;
+
+            if(cbgayakin){
+                cbgayakin.checked = Boolean(TidakYakinSementara[soal.id]);
+            }
 
             const soal = BankSoal[index];
 
@@ -315,6 +321,24 @@
             }, 150);
         }
 
+        //function atau mengambil element dari checkbox footer tidak yakin ya ges
+        const TidakYakinSementara = {};
+        const cbgayakin = document.getElementById('checkTidakYakin');
+
+        cbgayakin?.addEventListener('change', function(){
+            const SoalAktif = BankSoal[posisition_soal];
+
+            if(!SoalAktif) return;
+
+            if(this.checked){
+                TidakYakinSementara[SoalAktif.id] = true;
+            }else{
+                delete TidakYakinSementara[SoalAktif.id];
+            }
+
+            renderStatusSoal();
+        });
+
 
         // ==========================================
         // NAVIGASI SOAL
@@ -339,6 +363,7 @@
             }
         });
 
+       
 
         // ==========================================
         // DAFTAR NOMOR SOAL
@@ -381,42 +406,42 @@
 
                 if (!soal) return;
 
-                const sudahDijawab =
-                    JawabanSementara[soal.id] !== undefined;
+                const sudahDijawab = JawabanSementara[soal.id] !== undefined;
+                const isaktif = index === posisition_soal;
+                const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
+                
+                //warna background
+                if(isaktif){
+                    btn.style.backgroundColor = istidakyakin ? "FEF08A" : '#FFFFF';
+                }else if(istidakyakin){
+                    btn.style.backgroundColor = "#FACC15";
+                }else if(sudahDijawab) {
+                    btn.style.backgroundColor = "#058C14";
+                }else{
+                    btn.style.backgroundColor = "E9E9E9";
+                }
 
-                btn.style.backgroundColor =
-                    index === posisition_soal ?
-                    "#FFFFFF" :
-                    sudahDijawab ?
-                    "#058C14" :
-                    "#E9E9E9";
+                //Warna teks Soal
 
-                btn.style.color =
-                    index === posisition_soal ?
-                    "#2196F3" :
-                    sudahDijawab ?
-                    "#FFFFFF" :
-                    "#1F2937";
+                if(isaktif){
+                    btn.style.color = istidakyakin? "#854D0E" : "#2196F3";
+                }else if(istidakyakin){
+                    btn.style.color = "#1F2937";
+                }else if(sudahDijawab){
+                    btn.style.color = "#FFFFFF";
+                }else{
+                    btn.style.color = "#1F2937";
+                }
 
-                btn.style.border =
-                    index === posisition_soal ?
-                    "2px solid #2196F3" :
-                    "none";
+                btn.style.border = isaktif? "2px solid #2196F3" : "none";
+                btn.style.fontWeight = isaktif ? "600" : "500";
+                btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
 
-                btn.style.fontWeight =
-                    index === posisition_soal ? "600" : "500";
-
-                btn.style.boxShadow =
-                    index === posisition_soal ?
-                    "0 4px 10px rgba(33, 150, 243, 0.25)" :
-                    "none";
             });
 
-            const elTerjawab =
-                document.getElementById("countTerjawab");
+            const elTerjawab =    document.getElementById("countTerjawab");
 
-            const elTidakYakin =
-                document.getElementById("countTidakYakin");
+            const elTidakYakin = document.getElementById("countTidakYakin");
 
             if (elTerjawab) {
                 elTerjawab.textContent =
