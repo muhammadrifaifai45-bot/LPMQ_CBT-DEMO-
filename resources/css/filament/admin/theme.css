@@ -1,8 +1,58 @@
+
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 
-.fi-simple-header-heading{
+
+body {
+    background-image: url('/asset/images/dashboard-background.png') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.fi-layout,
+.fi-main-ctn,
+.fi-main,
+.fi-page,
+.fi-page-content {
+    background-color: transparent !important;
+}
+
+.fi-sidebar {
+    background: rgba(240, 249, 241, 0.90) !important;
+    backdrop-filter: blur(5px);
+}
+
+.fi-topbar {
+    background: rgba(255, 255, 255, 0.94) !important;
+}
+
+.fi-ta-ctn {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(4px);
+    border-radius: 14px;
+}
+
+
+.fi-ta-header {
+    background: rgba(255, 255, 255, 0.90) !important;
+}
+
+
+.fi-ta-table tbody tr {
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.fi-section,
+.fi-wi-stats-overview-stat {
+    background: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(4px);
+}
+
+
+.fi-simple-header-heading {
     margin-top: 1rem;
 }

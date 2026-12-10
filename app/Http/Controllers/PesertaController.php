@@ -102,7 +102,7 @@ class PesertaController extends Controller
             ], 410);
         }
 
-        // Simpan data yang diisi peserta
+       // Simpan data yang diisi peserta
         if ($request->filled('nama_peserta')) {
             $peserta->nama = $request->nama_peserta;
         }
@@ -113,6 +113,10 @@ class PesertaController extends Controller
 
         if ($request->filled('tanggal_lahir')) {
             $peserta->tanggal_lahir = $request->tanggal_lahir;
+        }
+
+        if ($request->filled('jenis_kelamin')) {
+            $peserta->jenis_kelamin = $request->jenis_kelamin;
         }
 
         $peserta->save();

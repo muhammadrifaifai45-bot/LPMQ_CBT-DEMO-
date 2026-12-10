@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HasilUjian;
+use App\Models\JadwalUjian;
 use App\Models\Soal;
 use Illuminate\Http\Request;
 
@@ -12,22 +13,29 @@ class HasilUjianController extends Controller
     public function store(Request $request)
     {
         $validated=$request->validate([
-            'jadwal_ujian_id' => ['required','integer'],
-            'peserta_id' => ['required', 'integer'],
-            'waktu_dimulai' => ['nullable','date'],
-            'jawaban' => ['required', 'array'],
+            'jadwal_ujian_id' => ['nullable','integer'],
+            'peserta_id' => ['nullable', 'integer'],
+            'waktu_mulai' => ['nullable','date'],
+            'jawaban' => ['nullable', 'array'],
         ]);
 
-        $soalIds = array_keys($validated['jawaban']);
-        $soals = Soal::whereIn('id', $soalIds)->get();
+        
+    //mengambil data dari setiap column yang sedang berjalan (session)
+       $pesertaid = $validated['peserta_id'] ?? session('ujian_peserta_id') ?? session ('peserta_authen_id');
+       $jadwalid = $validated['jadwal_ujian_id'] ?? session('ujian_jadwal_id') ?? session ('jadwal_ujian_id');
+       $jawabaninput = $validated['jawaban'] ?? [];
+
+       $soalIds = session('ujian_soal_ids', array_keys($jawabaninput));
+       $soals = Soal::whereIn('id', $soalIds)->get();
+       
 
         $jumlahBenar = 0;
         $jumlahSalah = 0;
 
         foreach ($soals as $soal) {
-            $jawabanPeserta = $validated['jawaban'][$soal->id] ?? null;
+            $jawabanPeserta = $jawabaninput[$soal->id] ?? null;
 
-            if ($jawabanPeserta !== null && (string) $jawabanPeserta === (string) $soal->kunci_jawaban) {
+            if ($jawabanPeserta !== null && strtoupper(trim((string) $jawabanPeserta))  === strtoupper(trim((string) $soal->kunci_jawaban))) {
                 $jumlahBenar++;
             }else{
                 $jumlahSalah++;
@@ -36,19 +44,22 @@ class HasilUjianController extends Controller
 
         $totalSoal = max($soals->count(), 1);
         $nilai = (int) round(($jumlahBenar / $totalSoal) * 100);
-        $kkm = 75;
+        $jadwal = JadwalUjian::find($jadwalid);
+        $kkm = $jadwal->passing_grade ?? '75';
         $statusSeleksi = $nilai >= $kkm ? 'Lulus' : 'Tidak Lulus';
 
         $Hasil = HasilUjian::create([
-            'jadwal_ujian_id' => $validated['jadwal_ujian_id'],
-            'peserta_id' => $validated['peserta-id'],
-            'waktu_mulai' => $validated['waktu_mulai'] ?? now(),
+            'jadwal_ujian_id' => $jadwalid,
+            'peserta_id' => $pesertaid,
+            'waktu_mulai' => $validated['waktu_mulai'] ?? session('ujian_mulai_at') ?? now(),
             'waktu_selesai' => now(),
             'jumlah_benar' => $jumlahBenar,
             'jumlah_salah' => $jumlahSalah,
             'nilai' => $nilai,
             'status_seleksi' => $statusSeleksi,
         ]);
+
+        session(['hasil_ujian_id' => $Hasil->id]);
 
         return redirect()
         ->route('ujian.succes')
