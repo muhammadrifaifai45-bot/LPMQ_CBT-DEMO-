@@ -148,6 +148,8 @@
                         </span>
                     </div>
 
+                    
+
                     <div class="grid grid-cols-[1fr_auto_1.5fr] gap-2 px-3 py-2 bg-green-50 border-b border-gray-100">
                         <span class="text-gray-600">Waktu Mulai</span>
                         <span class="text-gray-500">:</span>
