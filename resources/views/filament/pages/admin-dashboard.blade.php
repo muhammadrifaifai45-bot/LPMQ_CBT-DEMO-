@@ -10,6 +10,7 @@
         {{-- Render Widget --}}
        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         @livewire(\App\Filament\Widgets\ShortcutMenuWidget::class)
+        @livewire(\App\Filament\Widgets\PesertaTerbaruWidget::class)
     </div>
 </x-filament-panels::page>
 
