@@ -15,11 +15,11 @@ class HasilUjianForm
             ->components([
                 Select::make('hasil_ujian_id')
                     ->label('Hasil Ujian')
-                    ->relationship('jadwal_ujian', 'nama_ujian') 
+                    ->relationship('jadwal_ujian', 'judul_ujian') 
                     ->disabled(),
                 Select::make('peserta_id')
                     ->label('Peserta')
-                    ->relationship('pesertas','nama')
+                    ->relationship('peserta','nama')
                     ->disabled(),
                 DateTimePicker::make('waktu_mulai')
                     ->label('Waktu Mulai Ujian')
@@ -43,8 +43,8 @@ class HasilUjianForm
                     ->label('Status Seleksi Ujian')
                     ->options([
                         'Proses' => 'proses',
-                        'Lolos' => 'lolos', 
-                        'Tidak Lolos' => 'tidak lolos',
+                        'Lulus' => 'lulus', 
+                        'Tidak Lulus' => 'tidak lulus',
                     ])
                     ->required(),
             ]);

@@ -16,6 +16,8 @@ class Peserta extends Model
         'NIK',
         'jenis_kelamin',
         'tanggal_lahir',
+        'minta_reset_login',
+        'reset_diminta_at',
         'status_login',
         'kode_akses',
     ];
@@ -25,6 +27,8 @@ class Peserta extends Model
         return [
             'password' => 'hashed',
             'tanggal_lahir' => 'date',
+            'minta_reset_login' => 'boolean',
+            'reset_diminta_at' => 'datetime'
         ];
     }
 

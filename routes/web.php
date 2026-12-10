@@ -21,6 +21,11 @@ Route::post('/cek-login', [PesertaController::class, 'cekLogin'])
 Route::get('/login', [PesertaController::class, 'showFormlogin'])
     ->name('login');
 
+Route::post('/peserta/request-reset', [PesertaController::class, 'requestReset'])
+    ->name('peserta.request-reset');
+
+Route::post('/peserta/token-terbaru', [PesertaController::class, 'cekTokenTerbaru'])
+    ->name('peserta.token-terbaru');
 
 Route::middleware(['peserta.auth'])->group(function () {
 
@@ -51,4 +56,5 @@ Route::middleware(['peserta.auth'])->group(function () {
     Route::get('/succes', function () {
         return view('exam.popupsucces');
     })->name('ujian.succes');
+
 });

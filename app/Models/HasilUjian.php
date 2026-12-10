@@ -21,9 +21,9 @@ class HasilUjian extends Model
     ];
 
     public function peserta(){
-        return $this->belongsTo(Peserta::class);
+        return $this->belongsTo(Peserta::class, 'peserta_id');
     }
     public function JadwalUjian(){
-        return $this->belongsTo(JadwalUjian::class);
+        return $this->belongsTo(JadwalUjian::class, 'jadwal_ujian_id');
     }
 }

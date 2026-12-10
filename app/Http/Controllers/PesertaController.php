@@ -127,5 +127,61 @@ class PesertaController extends Controller
             'redirect' => route('ujian.index'),
         ]);
     }
+
+    // Bagian request reset token dari user to admin
+
+    public function requestReset(Request $req)
+    {
+        $req->validate([
+            'email_peserta' => 'required|email'
+        ]);
+
+        $peserta = Peserta::where('email', $req->email_peserta)->first();
+
+        if(! $peserta){
+            return response()->json([
+                'success' => false,
+                'message' => 'Data Peserta tidak ditemukan'
+            ],404);
+        }
+
+        if($peserta->status_login !== 'aktif'){
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun sedang dalam tidak Aktif'
+            ],422);
+        }
+        $peserta->minta_reset_login = true;
+        $peserta->reset_diminta_at = now();
+        $peserta->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'permintaan token berhasil dikirim ke proktor'
+        ]);
+    }
+
+    // Cek token buat ambil kode_akses aktif dari bataas waktu exp
+
+    public function cekTokenTerbaru(){
+        $jadwalAktif = JadwalUjian::query()
+        ->where('is_active',true)
+        ->whereNotNull('kode_akses')
+        ->latest('id')
+        ->first();
+
+        if(! $jadwalAktif){
+            return response()->json([
+                'success' => false,
+                'kode_akses' => null,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'kode_akses' => $jadwalAktif->kode_akses,
+            'expired_at' => optional($jadwalAktif->kode_akses_expired_at)->toIso8601String(),
+        ]);
+    }
 }
 

@@ -55,37 +55,43 @@ class PesertasTable
                     ->label('Tanggal Lahir')
                     ->sortable()
                     ->searchable(),
-                    TextColumn::make('minta_reset_login')
+                TextColumn::make('minta_reset_login')
                     ->label('Permintaan Reset')
                     ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'minta Reset' : '-')
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Permintaan Reset' : '-')
                     ->color(fn(bool $state): string => $state ? 'warning' : 'gray')
+                    ->tooltip(fn (Model $record): ?string => $record->minta_reset_login
+                    ? 'Klik untuk konfirmasi reset akun peserta'
+                    : null
+                    )
+                    ->disabled(fn (Model $record): bool => ! $record->minta_reset_login)
+                    ->action(
+                        Action::make('konfirmasiResetDariKolom')
+                        ->requiresConfirmation()
+                        ->modalHeading(fn (Model $record): string =>  "Reset akun peserta: {$record->nama}")
+                        ->modalDescription('Peserta Mengajukan Reset Login. Klik Submit untuk mengubah status login menjadi nonaktif agar dapat masuk ujian kembali.')
+                        ->modalSubmitActionLabel('submit reset')
+                        ->action(function(Model $record): void {
+                            if (! $record->minta_reset_login){
+                                return;
+                            }
+                            $record->update([
+                                'status_login' => 'nonaktif',
+                                'minta_reset_login' => false,
+                                'reset_diminta_at' => null
+                            ]);
+                            Notification::make()
+                            ->title("Akun {$record->name} Berhasil diReset")
+                            ->success()
+                            ->send();
+                        })
+                    )
                     ->sortable()
             ])
             ->filters([
                 //
             ])
             ->recordActions([
-                Action::make('resetLogin')
-                ->label('Reset Login')
-                ->icon('heroicon-o-arrow-path')
-                ->color('success')
-                ->visible(fn(Model $record): bool => $record->status_login === 'aktif' || (bool) $record->minta_reset_login)
-                ->requiresConfirmation()
-                ->modalHeading(fn(Model $record): string => "reset status login: {$record->name}")
-                ->modalDescription('Status Login Peserta akan dikembalikan menjadi nonaktif agar bisa masuk ujian kembali.')
-                ->action(function(Model $record): void{
-                    $record->update([
-                        'status_login' => 'nonaktif',
-                        'minta_reset_login' => false,
-                        'reset_diminta_at' => null,
-                    ]);
-                    
-                    Notification::make()
-                    ->title('Status Login Berhasil diReset')
-                    ->success()
-                    ->send();
-                }),
                 EditAction::make(),
                 DeleteAction::make()
                 ->modalHeading(fn (Model $record): string => "Hapus Peserta Ujian: {$record->nama}")

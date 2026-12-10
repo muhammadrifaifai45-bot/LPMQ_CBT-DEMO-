@@ -17,15 +17,15 @@ class HasilUjiansTable
     {
         return $table
             ->columns([
-                TextColumn::make('pesertas.nama')
+                TextColumn::make('peserta.nama')
                 ->label('Nama Peserta')
                 ->searchable()
                 ->sortable(),
-                TextColumn::make('pesertas.posisi')
+                TextColumn::make('peserta.posisi')
                 ->label('Posisi Pekerjaan')
                 ->sortable()
                 ->searchable(),
-                TextColumn::make('jadwal_ujians.nama_ujian')
+                TextColumn::make('jadwalUjian.judul_ujian')
                 ->label('Sesi Ujian')
                 ->sortable()
                 ->searchable(),

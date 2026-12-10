@@ -265,7 +265,7 @@ class UjianController extends Controller
                 ->with('error', 'Hasil ujian tidak ditemukan.');
         }
 
-        $hasil = HasilUjian::find($hasilId);
+        $hasil = HasilUjian::with(['peserta', 'jadwalUjian'])->find($hasilId);
 
         if (! $hasil) {
             return redirect()->route('login')

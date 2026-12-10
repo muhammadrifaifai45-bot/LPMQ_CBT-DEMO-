@@ -58,15 +58,12 @@
         const btnbtlriset = document.getElementById('btnReqbatal');
 
 
-
         const alerterror = document.getElementById('AlertError');
 
         const popupreq = document.getElementById('popReqRiset');
         const btnterkirim = document.getElementById('btnterkirim');
 
-
-        
-
+        let emailAktifTerakhir = '';
 
         // POPUP RESET TOKEN
 
@@ -75,13 +72,41 @@
             popupriset?.classList.remove('flex');
         });
 
-        buttonriset?.addEventListener('click', function() {
+        buttonriset?.addEventListener('click', async function() {
+            const formData = new FormData(formauthen);
+            const emailPeserta = emailAktifTerakhir || formData.get('email_peserta')
+            
+            buttonriset.disabled = true;
+
+            try {
+                const response = await fetch ("{{ route('peserta.request-reset') }}",{
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-TOKEN": formData.get('_token')
+                },
+                body: JSON.stringify({email_peserta: emailPeserta})
+            });
+
+            const hasil = await response.json();
+
+            if(!response.ok || !hasil.success){
+                alert(hasil.message || "Gagal Mengirim permintaan reset token");
+                return;
+            }
             popupriset?.classList.add('hidden');
             popupriset?.classList.remove('flex');
 
             popupreq?.classList.remove('hidden');
             popupreq?.classList.add('flex');
+        }catch(error){
+            alert("gagal Terhubung ke Server");
+        }finally{
+            buttonriset.disabled = false;
+        }
         });
+        
 
         btnterkirim?.addEventListener('click', function(){
             popupreq?.classList.add('hidden');
@@ -112,6 +137,7 @@
 
                     // Jika akun sedang aktif, tampilkan popup reset token
                     if (response.status === 403) {
+                        emailAktifTerakhir = formData.get('email_peserta')
                         popupriset?.classList.remove('hidden');
                         popupriset?.classList.add('flex');
                         return;
