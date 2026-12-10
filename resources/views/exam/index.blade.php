@@ -36,6 +36,7 @@
     <x-exam.daftarsoal />
     <x-exam.popupexit />
     <x-exam.confirm-exit />
+    <x-exam.validationselesai/>
     <x-exam.popup-kategori/>
 
     <script>
@@ -640,7 +641,7 @@
             PopUpExit?.classList.add("hidden");
             PopUpExit?.classList.remove("flex");
 
-            kumpulkanJawaban();
+            modalKonfirmasiValidationsoal();
         });
 
         btnTidak?.addEventListener("click", function() {
@@ -740,6 +741,72 @@
             window.location.href = "{{ route('login') }}";
         });
 
+
+        const validationselesai = document.getElementById('validationselesai');
+        const statSudahDijawab = document.getElementById('statSudahDijawab');
+        const statRaguRagu = document.getElementById('statRaguRagu');
+        const statBelumDijawab = document.getElementById('statBelumDijawab');
+        const boxPeringatanSelesai = document.getElementById('boxPeringatanSelesai');
+        const teksPeringatanSelesai = document.getElementById('teksPeringatanSelesai');
+        const btnPeriksaLagi = document.getElementById('btnPeriksaLagi');
+        const btnYaKumpulkan = document.getElementById('btnYaKumpulkan');
+
+        function modalKonfirmasiValidationsoal(){
+            const totalSoal = BankSoal.length;
+            const jumlahDijawab = Object.keys(JawabanSementara).length;
+            const jumlahRagu = Object.keys(TidakYakinSementara).length;
+            const JumahKosong = Math.max(0, totalSoal - jumlahDijawab);
+
+            if(statSudahDijawab) statSudahDijawab.textContent = `${jumlahDijawab} soal`;
+            if(statRaguRagu) statRaguRagu.textContent = `${jumlahRagu} soal`;
+            if(statBelumDijawab) statBelumDijawab.textContent = `${JumahKosong} soal`;
+
+            //logika cek jawbaan kosong dan ragu kosong untuk mengcek apakah masih ada soal yang belum terjawab atau nilai nya masih ragu ragu(tidak yakin)
+            if(JumahKosong >0 || jumlahRagu >0){
+                boxPeringatanSelesai?.classList.remove('hidden');
+                boxPeringatanSelesai?.classList.add('flex');
+
+                if(teksPeringatanSelesai){
+                    boxPeringatanSelesai.textContent = `peringatan: Anda masih memiliki ${JumahKosong} soal belum di jawab dan ${jumlahRagu} soal yang masih ragu ragu atau tidak yakin Harap lengkapi terlebih dahulu sebelum mengumpulkan`;
+                }
+                //button kumpulkan di sembunyikan jika masih ada jawbaan yang bernilai false belum di jawab atau tidak yakin ya ges
+                btnYaKumpulkan?.classList.add("hidden");
+               
+            }else{
+                boxPeringatanSelesai?.classList.add("hidden");
+                boxPeringatanSelesai?.classList.remove("flex");
+                btnYaKumpulkan?.classList.remove("hidden");
+            }
+
+            validationselesai?.classList.remove("hidden");
+            validationselesai?.classList.add("flex");
+        }
+
+
+
+        btnPeriksaLagi?.addEventListener("click",function(){
+            validationselesai?.classList.add("hidden");
+            validationselesai?.classList.remove("flex");
+            //redirect ke soal yang tidak yakin dan belum di jawan
+            let soaltujuan = BankSoal.findIndex((soal) => TidakYakinSementara[soal.id]);
+            
+            if(soaltujuan === -1){
+                soaltujuan = BankSoal.findIndex((soal)=> JawabanSementara[soal.id] === undefined);
+            }
+
+            if(soaltujuan !== -1){
+                posisition_soal = soaltujuan;
+                menampilkansoal(soaltujuan, "kanan");
+            }
+        });
+        
+        
+        btnYaKumpulkan?.addEventListener("click", function(){
+            validationselesai?.classList.add("hidden");
+            validationselesai?.classList.remove("flex");
+            kumpulkanJawaban();
+        })
+        
 
         // ==========================================
         // JALANKAN UJIAN
