@@ -59,12 +59,11 @@
         let sectionsData = [];
         let currentSectionIndex = 0;
 
-        function setAktifSection(sectionIndex, arah = "kanan") {
+        function setAktifSection(sectionIndex, arah = "kanan", targetIndex = 0) {
             const section = sectionsData[sectionIndex];
             if (!section || !Array.isArray(section.soals)) return;
 
             currentSectionIndex = sectionIndex;
-            posisition_soal = 0;
 
             BankSoal = section.soals.map((soal, index) => ({
                 id: soal.id,
@@ -79,13 +78,19 @@
                 }
             }));
 
+            if(targetIndex === "last"){
+                posisition_soal = Math.max(0, BankSoal.length - 1);
+            }else {
+                posisition_soal = Math.min(Math.max(0, targetIndex), Math.max(0, BankSoal.length - 1))
+            }
+
             const elTotal = document.getElementById("countTotal");
             if (elTotal) {
                 elTotal.textContent = BankSoal.length;
             }
 
             buatDaftarSoal();
-            menampilkansoal(0, arah);
+            menampilkansoal(posisition_soal, arah);
         }
 
 
@@ -282,9 +287,10 @@
                 }
 
                 if (buttonsebelum) {
-                    buttonsebelum.disabled = index === 0;
+                    const isAwalUjian = index === 0 && currentSectionIndex === 0;
+                    buttonsebelum.disabled = isAwalUjian;
                     buttonsebelum.style.opacity =
-                        index === 0 ? "0.5" : "1";
+                        isAwalUjian ? "0.5" : "1";
                 }
 
                 if (buttonselanjutnya) {
@@ -375,6 +381,8 @@
             if (posisition_soal > 0) {
                 posisition_soal--;
                 menampilkansoal(posisition_soal, "kiri");
+            }else if(currentSectionIndex > 0){
+                setAktifSection(currentSectionIndex - 1, "kiri", "last");
             }
         });
 
@@ -453,7 +461,7 @@
                 }else if(sudahDijawab) {
                     btn.style.backgroundColor = "#058C14";
                 }else{
-                    btn.style.backgroundColor = "E9E9E9";
+                    btn.style.backgroundColor = "#E9E9E9";
                 }
 
                 //Warna teks Soal
@@ -474,17 +482,23 @@
 
             });
 
-            const elTerjawab =    document.getElementById("countTerjawab");
-
+            const elTerjawab = document.getElementById("countTerjawab");
             const elTidakYakin = document.getElementById("countTidakYakin");
 
+            const terjawabKategori = BankSoal.filter(
+                (soal) => JawabanSementara[soal.id] !== undefined
+            ).length;
+
+            const tidakYakinKategori = BankSoal.filter(
+                (soal) => Boolean(TidakYakinSementara[soal.id])
+            ).length;
+
             if (elTerjawab) {
-                elTerjawab.textContent =
-                    Object.keys(JawabanSementara).length;
+                elTerjawab.textContent = terjawabKategori;
             }
 
             if (elTidakYakin) {
-                elTidakYakin.textContent = "0";
+                elTidakYakin.textContent = tidakYakinKategori;
             }
         }
 
@@ -752,10 +766,18 @@
         const btnYaKumpulkan = document.getElementById('btnYaKumpulkan');
 
         function modalKonfirmasiValidationsoal(){
-            const totalSoal = BankSoal.length;
-            const jumlahDijawab = Object.keys(JawabanSementara).length;
-            const jumlahRagu = Object.keys(TidakYakinSementara).length;
-            const JumahKosong = Math.max(0, totalSoal - jumlahDijawab);
+            const semuaSoal = sectionsData.flatMap((sec) => sec.soals || []);
+            const totalSoal = semuaSoal.length;
+
+            const jumlahDijawab = semuaSoal.filter(
+                (soal) => JawabanSementara[soal.id] !== undefined && !TidakYakinSementara[soal.id]
+            ).length;
+
+            const jumlahRagu = semuaSoal.filter(
+                (soal) => Boolean(TidakYakinSementara[soal.id])
+            ).length;
+            const JumahKosong = Math.max(0, totalSoal - jumlahDijawab - jumlahRagu);
+
 
             if(statSudahDijawab) statSudahDijawab.textContent = `${jumlahDijawab} soal`;
             if(statRaguRagu) statRaguRagu.textContent = `${jumlahRagu} soal`;
@@ -787,17 +809,38 @@
         btnPeriksaLagi?.addEventListener("click",function(){
             validationselesai?.classList.add("hidden");
             validationselesai?.classList.remove("flex");
-            //redirect ke soal yang tidak yakin dan belum di jawan
-            let soaltujuan = BankSoal.findIndex((soal) => TidakYakinSementara[soal.id]);
+
+            // Mencari Ke seluruh soal yang ragu ragu di setiap kategori soal
             
-            if(soaltujuan === -1){
-                soaltujuan = BankSoal.findIndex((soal)=> JawabanSementara[soal.id] === undefined);
+            for(let secIdx = 0; secIdx < sectionsData.length; secIdx++){
+                const soals = sectionsData[secIdx].soals || [];
+                const soalIdx = soals.findIndex((s) => Boolean(TidakYakinSementara[s.id]));
+                if (soalIdx !== -1){
+                    setAktifSection(secIdx, "kiri", soalIdx);
+                    return;
+                }
             }
 
-            if(soaltujuan !== -1){
-                posisition_soal = soaltujuan;
-                menampilkansoal(soaltujuan, "kanan");
+            for(let secIdx = 0; secIdx < sectionsData.length; secIdx++){
+                const soals = sectionsData[secIdx].soals || [];
+                 const soalIdx = soals.findIndex((s) => Boolean(JawabanSementara[s.id] === undefined));
+                if (soalIdx !== -1){
+                    setAktifSection(secIdx, "kiri", soalIdx);
+                    return;
+                }
             }
+
+            //redirect ke soal yang tidak yakin dan belum di jawan
+            // let soaltujuan = BankSoal.findIndex((soal) => TidakYakinSementara[soal.id]);
+            
+            // if(soaltujuan === -1){
+            //     soaltujuan = BankSoal.findIndex((soal)=> JawabanSementara[soal.id] === undefined);
+            // }
+
+            // if(soaltujuan !== -1){
+            //     posisition_soal = soaltujuan;
+            //     menampilkansoal(soaltujuan, "kanan");
+            // }
         });
         
         
