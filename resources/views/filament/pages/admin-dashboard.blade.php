@@ -2,24 +2,6 @@
 <x-filament-panels::page>
 
     <style>
-        /* BACKGROUND DASHBOARD */
-        body {
-            background-image: url('/asset/images/dashboard-background.png') !important;
-            background-size: cover !important;
-            background-position: center center !important;
-            background-attachment: fixed !important;
-            background-repeat: no-repeat !important;
-        }
-
-        .fi-layout,
-        .fi-main-ctn {
-            background-color: transparent !important;
-        }
-
-        .fi-main {
-            background-color: rgba(245, 252, 245, 0.48) !important;
-        }
-
         /* SIDEBAR */
         .fi-sidebar {
             background-color: rgba(240, 249, 241, 0.90) !important;
@@ -45,7 +27,6 @@
             box-sizing: border-box;
 
             background-image: url('/asset/images/banner-lpmq.png');
-
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
