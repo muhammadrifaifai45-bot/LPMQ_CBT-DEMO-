@@ -20,7 +20,7 @@ class JadwalUjianResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $recordTitleAttribute = 'JadwalUjian';
+    protected static ?string $recordTitleAttribute = 'judul_ujian';
     protected static ?string $pluralLabel = 'Jadwal Ujian';
     protected static ?string $navigationLabel = 'Jadwal Ujian';
 

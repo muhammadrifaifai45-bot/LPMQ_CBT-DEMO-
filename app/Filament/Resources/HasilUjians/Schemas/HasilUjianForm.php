@@ -15,7 +15,7 @@ class HasilUjianForm
             ->components([
                 Select::make('hasil_ujian_id')
                     ->label('Hasil Ujian')
-                    ->relationship('jadwal_ujian', 'judul_ujian') 
+                    ->relationship('jadwalUjian', 'judul_ujian') 
                     ->disabled(),
                 Select::make('peserta_id')
                     ->label('Peserta')

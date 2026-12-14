@@ -77,8 +77,9 @@ class UjianController extends Controller
         $sections = [];
         $semuaSoalTerurut = collect();
         $soalTersimpan = session('ujian_soal_ids', []);
+        $batasSoal = (int) $jadwal->jumlah_soal;
 
-        if(! empty ($soalTersimpan)){
+        if(! empty($soalTersimpan)){
             $soalsById = Soal::whereIn('id', $soalTersimpan)
             ->get(['id','kategori', 'pertanyaan', 'opsi_a','opsi_b','opsi_c','opsi_d'])
             ->keyBy('id');
@@ -99,11 +100,21 @@ class UjianController extends Controller
             }
             }
         }else{
-            foreach ($kategoris as $kat){
-                $items = Soal::where('kategori',$kat->nama)
-                ->inRandomOrder()
-                ->get(['id','kategori', 'pertanyaan', 'opsi_a','opsi_b','opsi_c','opsi_d']);
+            $querySoal = Soal::whereIn('kategori', $kategoris->pluck('nama'))
+                ->inRandomOrder();
 
+            if ($batasSoal > 0){
+                $querySoal->limit($batasSoal);
+            }   
+
+            $soalTerpilih = $querySoal->get([
+                'id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d'
+            ]);
+                
+            foreach ($kategoris as $kat){
+                $items = $soalTerpilih
+                ->filter(fn ($soal) => trim((string) $soal->kategori) === trim((string) $kat->nama))
+                ->values();     
                  if ($items->isNotEmpty()) {
                     $sections[] = [
                         'kategori_id' => $kat->id,
