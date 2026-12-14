@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Support\Htmlable;
 use Override;
 
 class HasilUjianResource extends Resource
@@ -21,7 +23,18 @@ class HasilUjianResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
-    protected static ?string $recordTitleAttribute = 'HasilUjian';
+    protected static ?string $recordTitleAttribute = 'id';
+
+    #[Override]
+    public static function hasRecordTitle(): bool
+    {
+        return true;
+    }
+    #[Override]
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        return $record?->peserta?->nama ?? "Hasil Ujian #{$record?->id}";
+    }
     protected static ?string $pluralLabel = 'Hasil Ujian';
     protected static ?string $modelLabel = 'Hasil Ujian';
     protected static ?string $navigationLabel = 'Hasil Ujian';

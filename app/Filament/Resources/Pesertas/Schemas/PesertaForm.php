@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Pesertas\Schemas;
 use App\Models\Peserta;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -44,9 +45,14 @@ class PesertaForm
                             ->action(function (Set $set): void {
                                 $nextId = (Peserta::max('id') ?? 0) + 1;
                                 $suffix = str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
-                                $set('password', $nextId . $suffix);
+                                $plain = $nextId . $suffix;
+                                $set('password', $plain);
+                                $set('password_plain', $plain);
                             })
                     ),
+
+                Hidden::make('password_plain')
+                ->dehydrated(fn (?string $operation): bool => $operation === 'create'),
 
                 TextInput::make('NIK')
                     ->label('NIK')

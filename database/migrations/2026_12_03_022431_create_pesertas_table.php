@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('nama')->nullable();
             $table->string('email')->unique();
             $table->string('password');
+            $table->string('password_plain')->nullable();
             $table->string('NIK')->unique()->nullable();
             $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
             $table->enum('status_login', ['aktif', 'nonaktif', 'done'])->default('nonaktif');

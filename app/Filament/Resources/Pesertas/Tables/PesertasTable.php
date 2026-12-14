@@ -64,9 +64,9 @@ class PesertasTable
                     ? 'Klik untuk konfirmasi reset akun peserta'
                     : null
                     )
-                    ->disabled(fn (Model $record): bool => ! $record->minta_reset_login)
                     ->action(
                         Action::make('konfirmasiResetDariKolom')
+                        ->disabled(fn (Model $record): bool => ! $record->minta_reset_login)
                         ->requiresConfirmation()
                         ->modalHeading(fn (Model $record): string =>  "Reset akun peserta: {$record->nama}")
                         ->modalDescription('Peserta Mengajukan Reset Login. Klik Submit untuk mengubah status login menjadi nonaktif agar dapat masuk ujian kembali.')
@@ -81,7 +81,7 @@ class PesertasTable
                                 'reset_diminta_at' => null
                             ]);
                             Notification::make()
-                            ->title("Akun {$record->name} Berhasil diReset")
+                            ->title("Akun {$record->nama} Berhasil diReset")
                             ->success()
                             ->send();
                         })

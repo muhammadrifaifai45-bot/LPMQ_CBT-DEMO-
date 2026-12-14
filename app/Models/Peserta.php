@@ -13,6 +13,7 @@ class Peserta extends Model
         'email',
         'posisi',
         'password',
+        'password_plain',
         'NIK',
         'jenis_kelamin',
         'tanggal_lahir',
