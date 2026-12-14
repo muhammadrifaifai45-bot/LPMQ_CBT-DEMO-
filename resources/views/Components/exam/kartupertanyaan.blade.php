@@ -1,5 +1,10 @@
 <section class="w-full max-w-[1140px] mx-auto bg-[#FFFFFF] rounded-[20px] shadow-xl p-6 md:p-10 min-h-[420px] flex flex-col justify-between relative">
     <div class="flex justify-end mb-4">
+                
+     <span id="badgetTipeSoal" class="px-3 py-1 rounded-[20px] shadow-xl p-6 md:-10 min-h-[420px] flex flex-col justify-between realtive">
+        Soal Pilihan Ganda        
+     </span>
+
         <button id="btnDaftarSoal" type="button" class="inline-flex items-center gap-2.5 bg-[#2196F3] hover:bg-[#1976D2] active:scale-[0.98] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer">
             <span class="tracking-wide uppercase">DAFTAR SOAL</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -8,6 +13,10 @@
             </svg>
         </button>
     </div>
+     
+    
+      
+    
     <div class="flex-1 px-2 md:px-6">
         <h2 class="text-gray-900 font-semibold text-base md:text-lg mb-3">
             Soal Pengerjaan
@@ -28,9 +37,22 @@
                 </span>
                     
                     <span class="text-sm text-gray-800 group-hover:text-black">{{ $teks }}</span>
-            </label>
-                
+            </label>  
             @endforeach
+        </div>
+
+        <div id="areaJawabanEssay" class="hidden w-full mt-2">
+            <div class="flex items-center justify-between mb-2">
+                <label for="inputJawabanEssay" class="text-xs md:tex-sm font-semibold text-[#127218]">
+                    Jawaban Uraian anda
+                </label>
+            </div>
+            <textarea id="inputJawabanEssay" cols="30" rows="7" placeholder="Tuliskan Jawaban dengan lengkap disini" class="w-full rounded-2xl border-2 border-gray-200 bg-[#F9FAFB] p-4 text-sm text-gray-800 leading-relaxed focus:border-[#058C14] focus:bg-white focus:outline-none transition-all resize-y "></textarea>
+
+            <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
+                <span>Jawaban akan otomatis tersimpan dan terekam di akun peserta anda</span>
+                <span><span id="hitungKarakterEssay" class="font-bold text-shadow-gray-700">0</span>karakter</span>
+            </div>
         </div>
     </div>
 </section>

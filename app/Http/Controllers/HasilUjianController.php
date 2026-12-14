@@ -20,6 +20,8 @@ class HasilUjianController extends Controller
         ]);
 
         
+
+        
     //mengambil data dari setiap column yang sedang berjalan (session)
        $pesertaid = $validated['peserta_id'] ?? session('ujian_peserta_id') ?? session ('peserta_authen_id');
        $jadwalid = $validated['jadwal_ujian_id'] ?? session('ujian_jadwal_id') ?? session ('jadwal_ujian_id');
@@ -66,4 +68,7 @@ class HasilUjianController extends Controller
         ->with('hasil_ujian', $Hasil);
 
     }
+
+
+    
 }

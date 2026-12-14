@@ -31,6 +31,21 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn():HtmlString => new HtmlString('
+                    <style>
+                    html, body, .fi-body {
+                            background-image: url("' . asset('asset/images/dashboard-background.png') . '") !important;
+                            background-size: cover !important;
+                            background-position: center center !important;
+                            background-repeat: no-repeat !important;
+                            background-attachment: fixed !important;
+                            background-color: transparent !important;
+                        }
+                    </style>
+                ')
+            )
             ->login()
             ->darkMode(false)
             ->profile()
