@@ -46,13 +46,16 @@
                 <label for="inputJawabanEssay" class="text-xs md:tex-sm font-semibold text-[#127218]">
                     Jawaban Uraian anda
                 </label>
+                <span id="statusSimpanEssay" class="text-xs font-medium text-gray-400">
+                    Ketik Jawaban untuk Menyimpan Otomatis
+                </span>
             </div>
             <textarea id="inputJawabanEssay" cols="30" rows="7" placeholder="Tuliskan Jawaban dengan lengkap disini" class="w-full rounded-2xl border-2 border-gray-200 bg-[#F9FAFB] p-4 text-sm text-gray-800 leading-relaxed focus:border-[#058C14] focus:bg-white focus:outline-none transition-all resize-y "></textarea>
 
-            <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
+            {{-- <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
                 <span>Jawaban akan otomatis tersimpan dan terekam di akun peserta anda</span>
                 <span><span id="hitungKarakterEssay" class="font-bold text-shadow-gray-700">0</span>karakter</span>
-            </div>
+            </div> --}}
         </div>
     </div>
 </section>

@@ -7,6 +7,8 @@ use App\Models\JadwalUjian;
 use App\Models\Kategori;
 use App\Models\Peserta;
 use App\Models\Soal;
+use App\Models\SoalEssay;
+use GrahamCampbell\ResultType\Success;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -145,6 +147,27 @@ class UjianController extends Controller
             'ujian_soal_ids' => $soals->pluck('id')->toArray(),
         ]);
 
+
+         // Tambahan function baru untuk menacari soal esaay berdasarakan wherenull nerdasarkan admin yang buat
+        $queryEssay = SoalEssay::whereNull('peserta_id');
+        if(! empty($jadwal->kategori_soal) && SoalEssay::whereNull('peserta_id')->where('kategori', $jadwal->kategori_soal)->exists()){
+            $queryEssay->where('kategori', $jadwal->kategori_soal);
+        }
+        $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan']);
+
+        $rekamanLama = SoalEssay::where('peserta_id', $peserta->id)
+        ->where('jadwal_ujian_id', $jadwal->id)->pluck('jawaban','pertanyaan');
+
+        // menyatukan jawaban serta pertanyaan master = admin agar tersimpan
+        $SoalEssay = $masterEssay->map(function ($item) use ($rekamanLama){
+            return[
+                'id' => $item->id,
+                'kategori' => $item->kategori,
+                'pertanyaan' => $item->pertanyaan,
+                'jawaban_lama' => $rekamanLama[$item->pertanyaan] ?? '',
+            ];
+        });
+
         return response()->json([
             'success' => true,
             'message' => 'Ujian berhasil dimulai.',
@@ -155,9 +178,58 @@ class UjianController extends Controller
                 'jumlah_soal' => $soals->count(),
             ],
             'sections' => $sections,
+            'soal_essays' => $SoalEssay,
             'soals' => $soals,
         ]);
+
+     
+
+       
+       
     }
+
+    // function untuk menyimpan essay otomatis jika user keluar jawaban nya tetep tersimpen
+    Public function simpanessayAuto(Request $request){
+        $request->validate([
+            'pertanyaan' => ['required', 'string'],
+            'kategori' => ['nullable','string'],
+            'jawaban' => ['nullable', 'string'],
+        ]);
+
+        $pesertaID = session('ujian_peserta_id') ?? session('peserta_authen_id');
+        $JadwalId = session('ujian_jadwal_id') ?? session('jadwal_ujian_id');
+
+        if(!$pesertaID || !$JadwalId){
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi Tidak di temukan'
+            ], 401);
+        }
+
+        $rekaman = SoalEssay::updateOrCreate([
+            'peserta_id' => $pesertaID,
+            'jadwal_ujian_id' => $JadwalId,
+            'pertanyaan' => $request->pertanyaan
+        ],
+
+        [
+            'kategori' => $request->kategori,
+            'jawaban' => $request->jawaban,
+        ]
+        
+        );
+
+        // jika data berhasil tersimpan maka mengambil paramether rekaman 
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jawaban esay tersimpan otomatis',
+            'data' => $rekaman
+        ]);
+
+    }
+
+
 
     /**
      * Mengirim jawaban dan menghitung nilai peserta.

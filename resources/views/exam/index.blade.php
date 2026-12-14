@@ -67,6 +67,7 @@
 
             BankSoal = section.soals.map((soal, index) => ({
                 id: soal.id,
+                tipe: section.tipe || "pg",
                 kategori: section.nama_kategori || soal.kategori || "",
                 nomor: index + 1,
                 pertanyaan: soal.pertanyaan,
@@ -100,6 +101,68 @@
         let intervalTimer = null;
         let sedangSubmit = false;
 
+        // menyimpan jawaban essay
+        let JawabanEssaySementara = {};
+
+        // mengubah element berdasarkan id menjadi paramether javascript
+        const areaJawabanEssay = document.getElementById('areaJawabanEssay');
+        const inputJawabanEssay = document.getElementById('inputJawabanEssay');
+        const statusSimpanEssay = document.getElementById('statusSimpanEssay');
+        const badgeTipeSoal = document.getElementById('badgeTipeSoal');
+
+        let timerAutoSaveEssay = null;
+
+        // funvtion saat menginput Jawaban peserta
+        inputJawabanEssay?.addEventListener("input", function(){
+            const SoalAktif = BankSoal[posisition_soal];
+            // oprator perbandingan mencari bentuk soal essay
+            if(!SoalAktif || SoalAktif.tipe !== "essay") return;
+
+            const teksJawaban = this.value
+
+            if(teksJawaban.trim() !== ""){
+                JawabanEssaySementara[SoalAktif.id] = teksJawaban;
+            }else{
+                delete JawabanEssaySementara[SoalAktif.id];
+            }
+            renderStatusSoal();
+
+            if(statusSimpanEssay){
+                statusSimpanEssay.textContent = "Menyimpan Secara otomatis...";
+                statusSimpanEssay.className = "text-xs font-medium text-amber-600";
+            }
+
+            // karna sistem nya jika user tidak lanjutn mengetik maka jeda 0.8 detik langsung terkirim
+            clearTimeout(timerAutoSaveEssay);
+
+           timerAutoSaveEssay = setTimeout(async () => {
+            try{
+                const response = await fetch("{{ route('ujian.simpan-essay') }}", {
+                    method :"POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRF-TOKEN": csrfToken
+                    },
+                    body: JSON.stringify({
+                        pertanyaan: SoalAktif.pertanyaan,
+                        kategori: SoalAktif.kategori || "",
+                        jawaban: teksJawaban
+                    })
+                });
+               if(response.ok && statusSimpanEssay){
+                 statusSimpanEssay.textContent = "Tersimpan Otomatis";
+                 statusSimpanEssay.className = "text-xs font-semibold text-{#058C14}";
+               }                
+            }catch(err){
+                if(statusSimpanEssay){
+                    statusSimpanEssay.textContent = "Gagal Menyimpan otomatis";
+                    statusSimpanEssay.className = "text-xs font-medium text-red-600";
+                }
+            }
+           }, 800);
+        });
+        
         const nosoal = document.getElementById('Soalnumber');
         const textSoal = document.getElementById('teksSoal');
         const optionjawaban = document.getElementById('opsiJwban');
@@ -152,8 +215,23 @@
                     ? data.sections 
                     : [{
                         nama_kategori: "UTAMA",
+                        tipe: "pg",
                         soals: data.soals || []
-                    }]
+                    }];
+
+                    if(Array.isArray(data.soal_essays) && data.soal_essays.length > 0){
+                        data.soal_essays.forEach((essay) => {
+                            if(essay.jawaban_lama && essay.jawaban_lama.trim() !==""){
+                                JawabanEssaySementara[essay.id] = essay.jawaban_lama;
+                            }
+                        });
+                        
+                        sectionsData.push({
+                            nama_kategori: "ESSAY",
+                            tipe: "essay",
+                            soals: data.soal_essays
+                        });
+                    }
 
                 const totalSemuaSoal = sectionsData.reduce(
                     (sum, sec) => sum + (sec.soals?.length || 0),
@@ -210,6 +288,35 @@
                 if (textSoal) {
                     textSoal.textContent = soal.pertanyaan;
                 }
+
+                // menyembunyikan opition radio button essay ketika tipe soal nya "essay"
+                if(soal.tipe == "essay"){
+                    optionjawaban?.classList.add("hidden");
+                    areaJawabanEssay?.classList.remove("hidden");
+
+                    if(badgeTipeSoal){
+                        badgeTipeSoal.textContent = "Soal Essay (urain)";
+                        badgeTipeSoal.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
+                    }
+
+                    const tekstersimpan = JawabanEssaySementara[soal.id] || "";
+                    if(inputJawabanEssay) inputJawabanEssay.value = tekstersimpan;
+
+                    if(statusSimpanEssay){
+                        statusSimpanEssay.textContent = tekstersimpan ? "Tersimpan Otomatis":"ketik jawaban untuk menyimpan";
+                        statusSimpanEssay.className = tekstersimpan ? "text-xs font-semibold text-[#058C14]" : "text-xs font-medium text-gray-400";
+                    }
+                }else{
+                    // jika soal pg sembunyikan kotak essay dan munculkan kembali radio button
+                    areaJawabanEssay?.classList.add("hidden");
+                    optionjawaban?.classList.remove("hidden");
+
+                    if(badgeTipeSoal){
+                        badgeTipeSoal.textContent = "Pilihan Ganda";
+                        badgeTipeSoal.className = "px-3 py-1 rounded-full bg-green-100 text-[#127218] text-xs font-bold";
+                    }
+                }
+            
 
                 if (optionjawaban) {
                     optionjawaban.innerHTML = "";
@@ -449,7 +556,7 @@
 
                 if (!soal) return;
 
-                const sudahDijawab = JawabanSementara[soal.id] !== undefined;
+                const sudahDijawab = soal.tipe === "essay" ? (JawabanEssaySementara[soal.id] !== undefined && JawabanEssaySementara[soal.id].trim() !== "") :(JawabanSementara[soal.id] !== undefined);
                 const isaktif = index === posisition_soal;
                 const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
                 
@@ -477,7 +584,14 @@
                 }
 
                 btn.style.border = isaktif? "2px solid #2196F3" : "none";
-                btn.style.fontWeight = isaktif ? "600" : "500";
+                btn.style.fontWeight = isaktif
+                
+                
+                
+                
+                
+                
+                ? "600" : "500";
                 btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
 
             });
