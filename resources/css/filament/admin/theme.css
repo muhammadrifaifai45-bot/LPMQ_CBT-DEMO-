@@ -4,49 +4,21 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 
-
-
 html,
-body,
-.fi-body {
+body {
     min-height: 100%;
 }
 
-body,
-.fi-body,
-.fi-layout {
-    background-image: url('/asset/images/dashboard-background.png') !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+body {
+    background: url('/asset/images/dashboard-background.png') center center / cover no-repeat fixed !important;
 }
+
 
 .fi-layout {
     min-height: 100vh;
+    background: transparent !important;
 }
 
-
-@import '../../../../vendor/filament/filament/resources/css/theme.css';
-
-@source '../../../../app/Filament/**/*';
-@source '../../../../resources/views/filament/**/*';
-
-
-html,
-body {
-    min-height: 100%;
-}
-
-body {
-    background-image: url('/asset/images/dashboard-background.png') !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-attachment: fixed !important;
-    background-repeat: no-repeat !important;
-}
-
-.fi-layout,
 .fi-main-ctn,
 .fi-main,
 .fi-page,
@@ -55,50 +27,7 @@ body {
 }
 
 .fi-main {
-    background-color: rgba(245, 252, 245, 0.48) !important;
-}
-
-.fi-sidebar {
-    background-color: rgba(240, 249, 241, 0.90) !important;
-    backdrop-filter: blur(5px);
-}
-
-/* TOPBAR */
-.fi-topbar {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-}
-
-/* TABEL */
-.fi-ta-ctn {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(4px);
-    border-radius: 14px;
-}
-
-.fi-ta-header {
-    background: rgba(255, 255, 255, 0.90) !important;
-}
-
-.fi-ta-table tbody tr {
-    background: rgba(255, 255, 255, 0.72) !important;
-}
-
-.fi-section,
-.fi-wi-stats-overview-stat {
-    background: rgba(255, 255, 255, 0.90) !important;
-    backdrop-filter: blur(4px);
-}
-
-.fi-simple-header-heading {
-    margin-top: 1rem;
-}
-
-.fi-main-ctn,
-.fi-main,
-.fi-page,
-.fi-page-content {
-    background: transparent !important;
-    background-color: transparent !important;
+    background-color: rgba(245, 252, 245, 0.35) !important;
 }
 
 
@@ -127,7 +56,6 @@ body {
 .fi-ta-table tbody tr {
     background: rgba(255, 255, 255, 0.72) !important;
 }
-
 
 .fi-section,
 .fi-wi-stats-overview-stat {
