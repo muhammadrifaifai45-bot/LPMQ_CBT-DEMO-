@@ -34,7 +34,7 @@ class PesertasTable
                     ->label('Email')
                     ->sortable()
                     ->searchable(),
-                TextColumn::make('password')
+                TextColumn::make('password_plain')
                     ->label('Password'),
                     TextColumn::make('posisi')
                         ->label('posisi')

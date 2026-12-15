@@ -13,6 +13,10 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Override;
 
 class SoalResource extends Resource
 {
@@ -20,7 +24,24 @@ class SoalResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $recordTitleAttribute = 'Soal';
+    protected static ?string $recordTitleAttribute = 'pertanyaan';
+     #[Override]
+    public static function hasRecordTitle(): bool
+    {
+        return true;
+    }
+    #[Override]
+
+  public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record?->pertanyaan) {
+            return "Soal #{$record?->id}";
+        }
+
+        $teksSoal = Str::limit(strip_tags($record->pertanyaan), 50);
+
+        return "Soal : {$teksSoal}";
+    }
     protected static ?string $pluralLabel = 'Bank Soal';
     protected static ?string $navigationLabel = 'Bank Soal';
 

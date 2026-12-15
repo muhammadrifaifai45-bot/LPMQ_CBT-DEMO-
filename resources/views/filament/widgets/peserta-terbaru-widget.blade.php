@@ -17,7 +17,6 @@
                 class="inline-flex items-center gap-1.5 rounded-full bg-[#95D097] px-4 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-[#7ec280]"
             >
                 <span>Lihat Semua</span>
-                <span aria-hidden="true">&rarr;</span>
             </a>
         </div>
 

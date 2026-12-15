@@ -107,7 +107,6 @@
         }
         });
         
-
         btnterkirim?.addEventListener('click', function(){
             popupreq?.classList.add('hidden');
             popupreq?.classList.remove('flex');

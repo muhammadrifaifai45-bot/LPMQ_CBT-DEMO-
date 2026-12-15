@@ -46,7 +46,7 @@
             <button id="btnPeriksaLagi" type="button" class="w-full py-3.5 px-5 bg-[#F3F4F6] hover:bg-[#E5E7EB] active:scale-[0.98] text-[#1F2937] font-bold text-xs md:text-sm rounded-xl transition-all cursor-pointer">
                 Periksa Lagi
             </button>
-            <button id="btnYaKumpulkan" type="button" class="hidden w-full py-3.5 px-5 bg-[#063B22] hover:bg-[#042917] active:scale-[0.98] text-[#FFFFFF] font-bold text-xs md:text-sm rounded-xl transition-all cursor-pointer">
+            <button id="btnYaKumpulkan" type="button" class="hidden w-full py-3.5 px-5  bg-[#058C14] hover:bg-[#047310] active:scale-[0.98] text-[#FFFFFF] font-bold text-xs md:text-sm rounded-xl transition-all cursor-pointer">
                 Selesai
             </button>
 

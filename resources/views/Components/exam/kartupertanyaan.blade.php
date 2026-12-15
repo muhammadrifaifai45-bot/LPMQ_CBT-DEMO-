@@ -34,3 +34,79 @@
         </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        const STORAGE_KEY = `cbt_jawaban_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
+        const RAGU_KEY = `cbt_ragu_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
+        const teksSoalEl = document.getElementById('teksSoal');
+        const opsijwbanEl = document.getElementById('opsiJwban');
+
+        function getKeySoalAktif() {
+            return teksSoalEl?.dataset.soalId || teksSoalEl?.textContent.trim();
+        }
+
+        function getStorage() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        }
+
+        function getRaguStorage() {
+            return JSON.parse(localStorage.getItem(RAGU_KEY) || '{}');
+        }
+
+        function recoverAnswer() {
+            const key = getKeySoalAktif();
+            if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
+
+            const tersimpan = getStorage()[key] || null;
+            document.querySelectorAll('input[name="jawaban_soal"]').forEach((radio) => {
+                radio.checked = (radio.value === tersimpan);
+            });
+
+            const checkTidakYakinEl = document.getElementById('checkTidakYakin');
+            if (checkTidakYakinEl) {
+                checkTidakYakinEl.checked = Boolean(getRaguStorage()[key]);
+            }
+        }
+
+        // Simpan jawaban saat radio button diklik
+        opsijwbanEl?.addEventListener('change', (e) => {
+            if (e.target.name !== 'jawaban_soal') return;
+            const key = getKeySoalAktif();
+            if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
+
+            const data = getStorage();
+            data[key] = e.target.value;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        });
+
+        // save the tidak yakin button even when peserta leave the website
+        document.addEventListener('change', (e) => {
+            if (e.target.id !== 'checkTidakYakin') return;
+            const key = getKeySoalAktif();
+            if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
+
+            const dataRagu = getRaguStorage();
+            if (e.target.checked) {
+                dataRagu[key] = true;
+            } else {
+                delete dataRagu[key];
+            }
+            localStorage.setItem(RAGU_KEY, JSON.stringify(dataRagu));
+        });
+
+        // Auto recover ketika soal berganti
+        const observer = new MutationObserver(() => recoverAnswer());
+        if (teksSoalEl) observer.observe(teksSoalEl, { childList: true, subtree: true, characterData: true, attributes: true });
+        if (opsijwbanEl) observer.observe(opsijwbanEl, { childList: true });
+
+        document.addEventListener('DOMContentLoaded', recoverAnswer);
+
+        window.ambilJawabanCbt = getStorage;
+        window.ambilRaguCbt = getRaguStorage;
+        window.hapusJawabanCbt = () => {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(RAGU_KEY);
+        };
+    })();
+</script>

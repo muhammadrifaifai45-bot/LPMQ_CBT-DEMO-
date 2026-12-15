@@ -12,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
+use Illuminate\Support\Str;
 
 class PesertaForm
 {
@@ -34,28 +35,29 @@ class PesertaForm
                     ->label('Password')
                     ->password()
                     ->revealable()
-                    ->disabled(fn (?string $operation): bool => in_array($operation, ['edit', 'view']))
+                   ->default(function (?string $operation): ?string {
+                        if ($operation !== 'create') {
+                            return null;
+                        }
+                        $nextId = (Peserta::max('id') ?? 0) + 1;
+                        $suffix = str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
+
+                        return $nextId . $suffix;
+                    })
+                    ->disabled(fn (?string $operation): bool => in_array($operation, ['create','edit', 'view']))
                     ->dehydrated(fn (?string $state, ?string $operation): bool => $operation === 'create' && filled($state))
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->suffixAction(
-                        Action::make('generatePassword')
-                            ->icon('heroicon-o-arrow-path')
-                            ->visible(fn (?string $operation): bool => $operation === 'create')
-                            ->tooltip('Generate Password')
-                            ->action(function (Set $set): void {
-                                $nextId = (Peserta::max('id') ?? 0) + 1;
-                                $suffix = str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
-                                $plain = $nextId . $suffix;
-                                $set('password', $plain);
-                                $set('password_plain', $plain);
-                            })
-                    ),
-
+                    ->afterStateHydrated(function (TextInput $component, ?string $operation, $record): void {
+                        if (in_array($operation, ['edit', 'view'])) {
+                            $component->state($record?->password_plain);
+                        }
+                    }),
                 Hidden::make('password_plain')
                 ->dehydrated(fn (?string $operation): bool => $operation === 'create'),
 
                 TextInput::make('NIK')
                     ->label('NIK')
+                    ->required()
                     ->mask(RawJs::make('return {mask: "0000000000000000"}'))
                     ->extraInputAttributes(['onkeypress' => 'return event.charCode >= 48 && event.charCode <= 57'])
                     ->minLength(16)
@@ -68,6 +70,7 @@ class PesertaForm
                 TextInput::make('nama')
                     ->label('Nama')
                     ->regex('/^[a-zA-Z\s]+$/')
+                    ->required()
                     ->validationMessages(['regex' => 'Nama hanya boleh menggunakan huruf dan spasi.'])
                     ->maxLength(50),
 
@@ -85,10 +88,12 @@ class PesertaForm
                     ->options([
                         'L' => 'Laki-laki',
                         'P' => 'Perempuan',
-                    ]),
+                    ])
+                    ->required(),
 
                 DatePicker::make('tanggal_lahir')
-                    ->label('Tanggal Lahir'),
+                    ->label('Tanggal Lahir')
+                    ->required(),
             ]);
     }
 }

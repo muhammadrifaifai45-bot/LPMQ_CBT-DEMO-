@@ -41,7 +41,7 @@
             display: flex;
             align-items: center;
 
-            padding: 28px 40px;
+            padding: 28px 40px 20px 100px;
             box-sizing: border-box;
 
             background-image: url('/asset/images/banner-lpmq.png');
@@ -110,19 +110,15 @@
     <div class="lpmq-banner">
         <div class="lpmq-banner-content">
 
-            <div class="lpmq-banner-label">
-                🌙 LPMQ CBT
-            </div>
-
             <h2>
                 Assalamu’alaikum,<br>
                 Selamat datang di Panel Admin
             </h2>
 
             <p>
-                Kelola ujian, peserta, dan bank soal dengan mudah
+                Mengkelola data ujian, peserta, dan bank soal
                 <br>
-                dan efisien bersama LPMQ.
+                untuk seleksi pekerja LPMQ
             </p>
 
         </div>
