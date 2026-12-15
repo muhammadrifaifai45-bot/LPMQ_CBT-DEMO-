@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JadwalUjian;
 use App\Models\Peserta;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -186,6 +187,18 @@ class PesertaController extends Controller
             'kode_akses' => $jadwalAktif->kode_akses,
             'expired_at' => optional($jadwalAktif->kode_akses_expired_at)->toIso8601String(),
         ]);
+    }
+
+
+    // untuk kartu ujian
+    public function cetakKartuUjian($id){
+        $peserta = Peserta::findOrFail($id);
+
+        // untuk mengatur ukuran berdasarkan file blade tadi
+        $pdf = Pdf::loadView('pdf.tanda-bukti-ujian', compact('peserta'))
+            ->setPaper('a4','portrait');
+
+        return $pdf->stream('Kartu-Peserta-'. ($peserta->NIK ?? $peserta->id) . '.pdf');
     }
 }
 
