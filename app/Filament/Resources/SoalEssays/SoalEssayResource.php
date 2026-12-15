@@ -28,7 +28,7 @@ class SoalEssayResource extends Resource
     protected static ?string $pluralModelLabel = 'Soal & Jawaban Essay';
 
 
-    protected static ?string $recordTitleAttribute = 'id';
+    protected static ?string $recordTitleAttribute = 'pertanyaan';
 
     public static function form(Schema $schema): Schema
     {

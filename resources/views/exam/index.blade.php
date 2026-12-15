@@ -101,6 +101,11 @@
         let intervalTimer = null;
         let sedangSubmit = false;
 
+        const STORAGE_KEY = `cbt_jawaban_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
+        const RAGU_KEY = `cbt_ragu_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? 'jadwal' }}`
+
+        
+
         // menyimpan jawaban essay
         let JawabanEssaySementara = {};
 

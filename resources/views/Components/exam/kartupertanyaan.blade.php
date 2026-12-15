@@ -48,11 +48,6 @@
                 </span>
             </div>
             <textarea id="inputJawabanEssay" cols="30" rows="7" placeholder="Tuliskan Jawaban dengan lengkap disini" class="w-full rounded-2xl border-2 border-gray-200 bg-[#F9FAFB] p-4 text-sm text-gray-800 leading-relaxed focus:border-[#058C14] focus:bg-white focus:outline-none transition-all resize-y "></textarea>
-
-            {{-- <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
-                <span>Jawaban akan otomatis tersimpan dan terekam di akun peserta anda</span>
-                <span><span id="hitungKarakterEssay" class="font-bold text-shadow-gray-700">0</span>karakter</span>
-            </div> --}}
         </div>
     </div>
 </section>
@@ -63,6 +58,7 @@
         const RAGU_KEY = `cbt_ragu_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
         const teksSoalEl = document.getElementById('teksSoal');
         const opsijwbanEl = document.getElementById('opsiJwban');
+        let isRecovering = false;
 
         function getKeySoalAktif() {
             return teksSoalEl?.dataset.soalId || teksSoalEl?.textContent.trim();
@@ -80,20 +76,33 @@
             const key = getKeySoalAktif();
             if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
 
+            isRecovering = true;
             const tersimpan = getStorage()[key] || null;
+            
             document.querySelectorAll('input[name="jawaban_soal"]').forEach((radio) => {
-                radio.checked = (radio.value === tersimpan);
+                const harusChecked =  (radio.value === tersimpan);
+                if(radio.checked !== harusChecked){
+                    radio.checked = harusChecked;
+                    if(harusChecked) {
+                        radio.dispatchEvent(new Event('change', {bubbles:true}));
+                    }
+                }
             });
 
             const checkTidakYakinEl = document.getElementById('checkTidakYakin');
             if (checkTidakYakinEl) {
-                checkTidakYakinEl.checked = Boolean(getRaguStorage()[key]);
+                const harusRagu = Boolean(getRaguStorage()[key]);
+                if(checkTidakYakinEl.checked !== harusRagu){
+                    checkTidakYakinEl.checked = harusRagu;
+                    checkTidakYakinEl.dispatchEvent(new Event('change', {bubbles:true}))
+                }
             }
+            isRecovering = false;   
         }
 
         // Simpan jawaban saat radio button diklik
         opsijwbanEl?.addEventListener('change', (e) => {
-            if (e.target.name !== 'jawaban_soal') return;
+           if (isRecovering || e.target.name !== 'jawaban_soal') return;
             const key = getKeySoalAktif();
             if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
 
@@ -104,7 +113,7 @@
 
         // save the tidak yakin button even when peserta leave the website
         document.addEventListener('change', (e) => {
-            if (e.target.id !== 'checkTidakYakin') return;
+            if (isRecovering || e.target.id !== 'checkTidakYakin') return;
             const key = getKeySoalAktif();
             if (!key || key.toLowerCase().startsWith('memuat pertanyaan')) return;
 
