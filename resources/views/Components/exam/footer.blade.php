@@ -6,7 +6,8 @@
     <span>Soal Sebelumnya</span>
 </button>
 
-<label 
+<label
+        id="labelTidakYakin"
         for="checkTidakYakin"
         class="w-full sm:w-[220px] py-2.5 px-5 bg-[#EBCB3E] hover:bg-[#DFBE2B] active:scale-[0.98] text-white text-xs md:text-sm font-medium rounded-lg shadow-md inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer select-none"
     >

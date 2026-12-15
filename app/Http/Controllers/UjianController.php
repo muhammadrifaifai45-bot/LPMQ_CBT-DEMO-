@@ -82,10 +82,10 @@ class UjianController extends Controller
         $batasSoal = (int) $jadwal->jumlah_soal;
 
         if(! empty($soalTersimpan)){
-            $soalsById = Soal::whereIn('id', $soalTersimpan)
-            ->get(['id','kategori', 'pertanyaan', 'opsi_a','opsi_b','opsi_c','opsi_d'])
-            ->keyBy('id');
-
+           $soalsById = Soal::whereIn('id', $soalTersimpan)
+              ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+              ->keyBy('id');
+              
             foreach ($kategoris as $kat){
                 $items = collect($soalTersimpan)
                 ->map(fn ($id) => $soalsById->get($id))
@@ -110,7 +110,7 @@ class UjianController extends Controller
             }   
 
             $soalTerpilih = $querySoal->get([
-                'id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d'
+                'id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'
             ]);
                 
             foreach ($kategoris as $kat){
@@ -367,12 +367,14 @@ class UjianController extends Controller
         if (is_null($jawab) || $jawab === '') {
             return false;
         }
-
+        
         if (is_string($kunci)) {
             $decoded = json_decode($kunci, true);
 
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 $kunci = $decoded;
+            } elseif (str_contains($kunci, ',')) {
+                $kunci = explode(',', $kunci);
             }
         }
 
