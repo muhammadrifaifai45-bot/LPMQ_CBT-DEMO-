@@ -42,6 +42,8 @@ Route::middleware(['peserta.auth'])->group(function () {
     Route::post('/ujian/mulai', [UjianController::class, 'mulaiUjian'])
         ->name('ujian.mulai');
 
+    Route::post('/ujian/simpan-essay',[UjianController::class, 'simpanEssayAuto'])
+        ->name('ujian.simpan-essay');
     Route::post('/ujian/submit', [UjianController::class, 'submitUjian'])
         ->name('ujian.submit');
 

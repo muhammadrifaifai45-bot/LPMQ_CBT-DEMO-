@@ -31,10 +31,9 @@
 
 
     <a href="{{ route('login') }}" class="w-full max-w-[500px] py-3.5 px-8 bg-[#058C14] hover:bg-[#047310] active:scale-[0.99] text-[#ffffff] font-semibold text-lg md:text-[24px] rounded-xl shadow-md transition-all inline-flex items-center justify-center cursor-pointer">
-        Kembali Ke beranda
+         Kembali Ke beranda
     </a>
     </main>
-
 
     
 </body>
