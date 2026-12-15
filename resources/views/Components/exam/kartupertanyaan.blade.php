@@ -1,7 +1,7 @@
 <section class="w-full max-w-[1140px] mx-auto bg-[#FFFFFF] rounded-[20px] shadow-xl p-6 md:p-10 min-h-[420px] flex flex-col justify-between relative">
-    <div class="flex justify-end mb-4">
+    <div class="flex items-center justify-between mb-4">
                 
-     <span id="badgetTipeSoal" class="px-3 py-1 rounded-[20px] shadow-xl p-6 md:-10 min-h-[420px] flex flex-col justify-between realtive">
+     <span id="badgeTipeSoal" class="px-3 py-1 rounded-[20px] shadow-xl p-6 md:-10 min-h-[420px] flex flex-col justify-between relative">
         Soal Pilihan Ganda        
      </span>
 
@@ -13,10 +13,7 @@
             </svg>
         </button>
     </div>
-     
-    
-      
-    
+                
     <div class="flex-1 px-2 md:px-6">
         <h2 class="text-gray-900 font-semibold text-base md:text-lg mb-3">
             Soal Pengerjaan

@@ -295,7 +295,7 @@
                     areaJawabanEssay?.classList.remove("hidden");
 
                     if(badgeTipeSoal){
-                        badgeTipeSoal.textContent = "Soal Essay (urain)";
+                        badgeTipeSoal.textContent = "Essay";
                         badgeTipeSoal.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
                     }
 
