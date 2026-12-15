@@ -33,13 +33,12 @@ class SoalEssayForm
                 ->rows(4)
                 ->columnSpanFull(),
 
-                Textarea::make('Jawaban')
+                Textarea::make('jawaban')
                 ->label('Jawaban peserta')
                 ->rows(8)
                 ->disabled()
                 ->visible(fn (?SoalEssay $record) => $record !==null && $record->peserta_id !== null)
                 ->columnSpanFull(),
-
 
             ]);
 
