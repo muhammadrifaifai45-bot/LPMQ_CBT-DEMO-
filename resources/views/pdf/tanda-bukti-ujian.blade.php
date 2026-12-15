@@ -53,8 +53,8 @@
 <body>
     <table style="margin-buttom: 8px; font-size: 9.5px; color: #374151">
         <tr>
-            <td style="text-align: left;">{{ now()->fomrat('d/m/y,H:i') }}Wib</td>
-            <td style="text-align: right;">Tanda Bukti Peserta Ujian: {{ $peserta->NIK ?? - }} | {{ strtoupper( $peserta->nama ?? '-') }}</td>
+            <td style="text-align: left;">{{ now()->format('d/m/y,H:i') }}Wib</td>
+            <td style="text-align: right;">Tanda Bukti Peserta Ujian: {{ $peserta->NIK ?? '- '}} | {{ strtoupper( $peserta->nama ?? '') }}</td>
         </tr>
     </table>
 
@@ -121,13 +121,18 @@
                     <tr>
                         <td class="label-cell">NIK peserta</td>
                         <td class="value-cell" style="font-weight: bold; text-transform: uppercase;">
+                            {{ $peserta->NIK ?? '-' }}
+                        </td>
+                    <tr>
+                        <td class="label-cell">NAMA PESERTA</td>
+                        <td class="value-cell" style="font-weight: bold; text-transform: uppercase;">
                             {{ $peserta->nama ?? '-' }}
                         </td>
                     </tr>
                     <tr>
                         <td class="label-cell">Jenis Kelamin</td>
                         <td class="value-cell">
-                            {{ $peserta->jenis_kelamin ?? '-' }}
+                            {{ $peserta->jenis_kelamin?? '-' }}
                         </td>
                     </tr>
                     <tr>

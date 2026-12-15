@@ -27,6 +27,7 @@ Route::post('/peserta/request-reset', [PesertaController::class, 'requestReset']
 Route::post('/peserta/token-terbaru', [PesertaController::class, 'cekTokenTerbaru'])
     ->name('peserta.token-terbaru');
 
+    Route::get('admin/peserta/{id}/cetakKartu',[PesertaController::class,'cetakKartuUjian'])->name('peserta.cetak-kartu');
 Route::middleware(['peserta.auth'])->group(function () {
 
     Route::get('/hasil-ujian', function () {
