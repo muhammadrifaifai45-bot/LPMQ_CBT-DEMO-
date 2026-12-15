@@ -36,8 +36,8 @@
     <x-exam.daftarsoal />
     <x-exam.popupexit />
     <x-exam.confirm-exit />
-    <x-exam.validationselesai/>
-    <x-exam.popup-kategori/>
+    <x-exam.validationselesai />
+    <x-exam.popup-kategori />
 
     <script>
         // ==========================================
@@ -55,6 +55,39 @@
                 `url('${bggedung.dataset.bg}')`;
         }
 
+        function normalisasiKunci(rawKunci) {
+            if (Array.isArray(rawKunci)) {
+                return rawKunci
+                    .map((item) => String(item).trim().toUpperCase())
+                    .filter(Boolean);
+            }
+
+            if (typeof rawKunci === "string" && rawKunci.trim() !== "") {
+                try {
+                    const parsed = JSON.parse(rawKunci);
+                    if (Array.isArray(parsed)) {
+                        return parsed
+                            .map((item) => String(item).trim().toUpperCase())
+                            .filter(Boolean);
+                    }
+                } catch (e) {}
+
+                return rawKunci
+                    .split(",")
+                    .map((item) => item.trim().toUpperCase())
+                    .filter(Boolean);
+            }
+
+            return [];
+        }
+
+        function sudahMenjawabPG(nilai) {
+            if (Array.isArray(nilai)) {
+                return nilai.length > 0;
+            }
+            return nilai !== undefined && nilai !== null && String(nilai).trim() !== "";
+        }
+
         let BankSoal = [];
         let sectionsData = [];
         let currentSectionIndex = 0;
@@ -65,24 +98,32 @@
 
             currentSectionIndex = sectionIndex;
 
-            BankSoal = section.soals.map((soal, index) => ({
-                id: soal.id,
-                tipe: section.tipe || "pg",
-                kategori: section.nama_kategori || soal.kategori || "",
-                nomor: index + 1,
-                pertanyaan: soal.pertanyaan,
-                option: {
-                    A: soal.opsi_a,
-                    B: soal.opsi_b,
-                    C: soal.opsi_c,
-                    D: soal.opsi_d
-                }
-            }));
+            BankSoal = section.soals.map((soal, index) => {
+                const kunciList = normalisasiKunci(soal.kunci_jawaban ?? soal.kunci);
 
-            if(targetIndex === "last"){
+                return {
+                    id: soal.id,
+                    tipe: section.tipe || "pg",
+                    isMultiple: kunciList.length > 1,
+                    kategori: section.nama_kategori || soal.kategori || "",
+                    nomor: index + 1,
+                    pertanyaan: soal.pertanyaan,
+                    option: {
+                        A: soal.opsi_a,
+                        B: soal.opsi_b,
+                        C: soal.opsi_c,
+                        D: soal.opsi_d
+                    }
+                };
+            });
+
+            if (targetIndex === "last") {
                 posisition_soal = Math.max(0, BankSoal.length - 1);
-            }else {
-                posisition_soal = Math.min(Math.max(0, targetIndex), Math.max(0, BankSoal.length - 1))
+            } else {
+                posisition_soal = Math.min(
+                    Math.max(0, targetIndex),
+                    Math.max(0, BankSoal.length - 1)
+                );
             }
 
             const elTotal = document.getElementById("countTotal");
@@ -94,7 +135,6 @@
             menampilkansoal(posisition_soal, arah);
         }
 
-
         let JawabanSementara = {};
         let posisition_soal = 0;
         let sisaDetik = 0;
@@ -104,7 +144,7 @@
         // menyimpan jawaban essay
         let JawabanEssaySementara = {};
 
-        // mengubah element berdasarkan id menjadi paramether javascript
+        // mengubah element berdasarkan id menjadi parameter javascript
         const areaJawabanEssay = document.getElementById('areaJawabanEssay');
         const inputJawabanEssay = document.getElementById('inputJawabanEssay');
         const statusSimpanEssay = document.getElementById('statusSimpanEssay');
@@ -112,58 +152,56 @@
 
         let timerAutoSaveEssay = null;
 
-        // funvtion saat menginput Jawaban peserta
-        inputJawabanEssay?.addEventListener("input", function(){
+        // function saat menginput jawaban peserta
+        inputJawabanEssay?.addEventListener("input", function() {
             const SoalAktif = BankSoal[posisition_soal];
-            // oprator perbandingan mencari bentuk soal essay
-            if(!SoalAktif || SoalAktif.tipe !== "essay") return;
+            if (!SoalAktif || SoalAktif.tipe !== "essay") return;
 
-            const teksJawaban = this.value
+            const teksJawaban = this.value;
 
-            if(teksJawaban.trim() !== ""){
+            if (teksJawaban.trim() !== "") {
                 JawabanEssaySementara[SoalAktif.id] = teksJawaban;
-            }else{
+            } else {
                 delete JawabanEssaySementara[SoalAktif.id];
             }
             renderStatusSoal();
 
-            if(statusSimpanEssay){
+            if (statusSimpanEssay) {
                 statusSimpanEssay.textContent = "Menyimpan Secara otomatis...";
                 statusSimpanEssay.className = "text-xs font-medium text-amber-600";
             }
 
-            // karna sistem nya jika user tidak lanjutn mengetik maka jeda 0.8 detik langsung terkirim
             clearTimeout(timerAutoSaveEssay);
 
-           timerAutoSaveEssay = setTimeout(async () => {
-            try{
-                const response = await fetch("{{ route('ujian.simpan-essay') }}", {
-                    method :"POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json",
-                        "X-CSRF-TOKEN": csrfToken
-                    },
-                    body: JSON.stringify({
-                        pertanyaan: SoalAktif.pertanyaan,
-                        kategori: SoalAktif.kategori || "",
-                        jawaban: teksJawaban
-                    })
-                });
-               if(response.ok && statusSimpanEssay){
-                 statusSimpanEssay.textContent = "Tersimpan Otomatis";
-                 statusSimpanEssay.className = "text-xs font-semibold text-{#058C14}";
-               }                
-            }catch(err){
-                if(statusSimpanEssay){
-                    statusSimpanEssay.textContent = "Gagal Menyimpan otomatis";
-                    statusSimpanEssay.className = "text-xs font-medium text-red-600";
+            timerAutoSaveEssay = setTimeout(async () => {
+                try {
+                    const response = await fetch("{{ route('ujian.simpan-essay') }}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "X-CSRF-TOKEN": csrfToken
+                        },
+                        body: JSON.stringify({
+                            pertanyaan: SoalAktif.pertanyaan,
+                            kategori: SoalAktif.kategori || "",
+                            jawaban: teksJawaban
+                        })
+                    });
+
+                    if (response.ok && statusSimpanEssay) {
+                        statusSimpanEssay.textContent = "Tersimpan Otomatis";
+                        statusSimpanEssay.className = "text-xs font-semibold text-[#058C14]";
+                    }
+                } catch (err) {
+                    if (statusSimpanEssay) {
+                        statusSimpanEssay.textContent = "Gagal Menyimpan otomatis";
+                        statusSimpanEssay.className = "text-xs font-medium text-red-600";
+                    }
                 }
-            }
-           }, 800);
+            }, 800);
         });
-        
-        const nosoal = document.getElementById('Soalnumber');
+const nosoal = document.getElementById('Soalnumber');
         const textSoal = document.getElementById('teksSoal');
         const optionjawaban = document.getElementById('opsiJwban');
 
@@ -175,8 +213,6 @@
         const eljam = document.getElementById("timerJam");
         const elmenit = document.getElementById("timerMenit");
         const eldetik = document.getElementById("timerDetik");
-
-        
 
         const Areasoal = textSoal?.parentElement;
 
@@ -212,30 +248,30 @@
                 }
 
                 sectionsData = Array.isArray(data.sections) && data.sections.length > 0
-                    ? data.sections 
+                    ? data.sections
                     : [{
                         nama_kategori: "UTAMA",
                         tipe: "pg",
                         soals: data.soals || []
                     }];
 
-                    if(Array.isArray(data.soal_essays) && data.soal_essays.length > 0){
-                        data.soal_essays.forEach((essay) => {
-                            if(essay.jawaban_lama && essay.jawaban_lama.trim() !==""){
-                                JawabanEssaySementara[essay.id] = essay.jawaban_lama;
-                            }
-                        });
-                        
-                        sectionsData.push({
-                            nama_kategori: "ESSAY",
-                            tipe: "essay",
-                            soals: data.soal_essays
-                        });
-                    }
+                if (Array.isArray(data.soal_essays) && data.soal_essays.length > 0) {
+                    data.soal_essays.forEach((essay) => {
+                        if (essay.jawaban_lama && essay.jawaban_lama.trim() !== "") {
+                            JawabanEssaySementara[essay.id] = essay.jawaban_lama;
+                        }
+                    });
+
+                    sectionsData.push({
+                        nama_kategori: "ESSAY",
+                        tipe: "essay",
+                        soals: data.soal_essays
+                    });
+                }
 
                 const totalSemuaSoal = sectionsData.reduce(
                     (sum, sec) => sum + (sec.soals?.length || 0),
-                     0
+                    0
                 );
 
                 if (totalSemuaSoal === 0) {
@@ -258,8 +294,6 @@
                 alert("Terjadi kesalahan saat menghubungkan ke server.");
             }
         }
-
-
         // ==========================================
         // MENAMPILKAN SOAL
         // ==========================================
@@ -268,7 +302,7 @@
             if (!BankSoal[index]) return;
             const soal = BankSoal[index];
 
-            if(cbgayakin){
+            if (cbgayakin) {
                 cbgayakin.checked = Boolean(TidakYakinSementara[soal.id]);
             }
 
@@ -289,34 +323,31 @@
                     textSoal.textContent = soal.pertanyaan;
                 }
 
-                // menyembunyikan opition radio button essay ketika tipe soal nya "essay"
-                if(soal.tipe == "essay"){
+                if (soal.tipe == "essay") {
                     optionjawaban?.classList.add("hidden");
                     areaJawabanEssay?.classList.remove("hidden");
 
-                    if(badgeTipeSoal){
+                    if (badgeTipeSoal) {
                         badgeTipeSoal.textContent = "Essay";
                         badgeTipeSoal.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
                     }
 
                     const tekstersimpan = JawabanEssaySementara[soal.id] || "";
-                    if(inputJawabanEssay) inputJawabanEssay.value = tekstersimpan;
+                    if (inputJawabanEssay) inputJawabanEssay.value = tekstersimpan;
 
-                    if(statusSimpanEssay){
-                        statusSimpanEssay.textContent = tekstersimpan ? "Tersimpan Otomatis":"ketik jawaban untuk menyimpan";
+                    if (statusSimpanEssay) {
+                        statusSimpanEssay.textContent = tekstersimpan ? "Tersimpan Otomatis" : "ketik jawaban untuk menyimpan";
                         statusSimpanEssay.className = tekstersimpan ? "text-xs font-semibold text-[#058C14]" : "text-xs font-medium text-gray-400";
                     }
-                }else{
-                    // jika soal pg sembunyikan kotak essay dan munculkan kembali radio button
+                } else {
                     areaJawabanEssay?.classList.add("hidden");
                     optionjawaban?.classList.remove("hidden");
 
-                    if(badgeTipeSoal){
-                        badgeTipeSoal.textContent = "Pilihan Ganda";
+                    if (badgeTipeSoal) {
+                        badgeTipeSoal.textContent = soal.isMultiple ? "Pilihan Ganda (Multiple)" : "Pilihan Ganda";
                         badgeTipeSoal.className = "px-3 py-1 rounded-full bg-green-100 text-[#127218] text-xs font-bold";
                     }
                 }
-            
 
                 if (optionjawaban) {
                     optionjawaban.innerHTML = "";
@@ -334,20 +365,48 @@
 
                         const input = document.createElement("input");
 
-                        input.type = "radio";
-                        input.name = "jawaban_soal";
+                        input.type = soal.isMultiple ? "checkbox" : "radio";
+                        input.name = soal.isMultiple ? `jawaban_soal_${soal.id}[]` : "jawaban_soal";
                         input.value = kode;
 
-                        input.checked =
-                            JawabanSementara[soal.id] === kode;
+                        const tersimpan = JawabanSementara[soal.id];
 
-                        input.className =
-                            "peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
+                        if (soal.isMultiple) {
+                            const arrJawaban = Array.isArray(tersimpan) ? tersimpan : [];
+                            input.checked = arrJawaban.includes(kode);
+                            input.className =
+                                "peer appearance-none w-4 h-4 rounded bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
 
-                        input.addEventListener("change", () => {
-                            JawabanSementara[soal.id] = kode;
-                            renderStatusSoal();
-                        });
+                            input.addEventListener("change", () => {
+                                const sekarang = Array.isArray(JawabanSementara[soal.id])
+                                    ? [...JawabanSementara[soal.id]]
+                                    : [];
+
+                                if (input.checked) {
+                                    if (!sekarang.includes(kode)) sekarang.push(kode);
+                                } else {
+                                    const idx = sekarang.indexOf(kode);
+                                    if (idx > -1) sekarang.splice(idx, 1);
+                                }
+
+                                if (sekarang.length > 0) {
+                                    JawabanSementara[soal.id] = sekarang;
+                                } else {
+                                    delete JawabanSementara[soal.id];
+                                }
+
+                                renderStatusSoal();
+                            });
+                        } else {
+                            input.checked = tersimpan === kode;
+                            input.className =
+                                "peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
+
+                            input.addEventListener("change", () => {
+                                JawabanSementara[soal.id] = kode;
+                                renderStatusSoal();
+                            });
+                        }
 
                         const svg = document.createElementNS(
                             "http://www.w3.org/2000/svg",
@@ -435,30 +494,26 @@
             }, 150);
         }
 
-        //function atau mengambil element dari checkbox footer tidak yakin ya ges
         const TidakYakinSementara = {};
         const cbgayakin = document.getElementById('checkTidakYakin');
 
-        cbgayakin?.addEventListener('change', function(){
+        cbgayakin?.addEventListener('change', function() {
             const SoalAktif = BankSoal[posisition_soal];
 
-            if(!SoalAktif) return;
+            if (!SoalAktif) return;
 
-            if(this.checked){
+            if (this.checked) {
                 TidakYakinSementara[SoalAktif.id] = true;
-            }else{
+            } else {
                 delete TidakYakinSementara[SoalAktif.id];
             }
 
             renderStatusSoal();
         });
 
-
         // ==========================================
         // NAVIGASI SOAL
         // ==========================================
-
-        // popup untuk yakin ke kategori soal berikutnya
 
         const PopupNextSection = document.getElementById("PopupNextSection");
         const teksPopupNextSection = document.getElementById("teksPopupNextSection");
@@ -469,26 +524,24 @@
 
         function tutupPopupNextSection() {
             pendingSectionIndex = null;
-            PopupNextSection?.classList.add("hidden")
-            PopupNextSection?.classList.remove("flex")
+            PopupNextSection?.classList.add("hidden");
+            PopupNextSection?.classList.remove("flex");
         }
 
         btnBatalNextSection?.addEventListener("click", tutupPopupNextSection);
-        btnYakinNextSection?.addEventListener("click", function(){
-            if (pendingSectionIndex !== null){
+        btnYakinNextSection?.addEventListener("click", function() {
+            if (pendingSectionIndex !== null) {
                 const targetIndex = pendingSectionIndex;
                 tutupPopupNextSection();
                 setAktifSection(targetIndex, "kanan");
             }
-        })
-        // batas code ke kategori soal
-
+        });
 
         buttonsebelum?.addEventListener("click", function() {
             if (posisition_soal > 0) {
                 posisition_soal--;
                 menampilkansoal(posisition_soal, "kiri");
-            }else if(currentSectionIndex > 0){
+            } else if (currentSectionIndex > 0) {
                 setAktifSection(currentSectionIndex - 1, "kiri", "last");
             }
         });
@@ -502,18 +555,16 @@
                 const namaKategoriBerikutnya = sectionsData[nextIndex]?.nama_kategori || "berikutnya";
 
                 pendingSectionIndex = nextIndex;
-                    if(teksPopupNextSection) {
-                        teksPopupNextSection.textContent = `Yakin ingin melanjutkan ke kategori soal ${namaKategoriBerikutnya}?`
-                    }
-                    PopupNextSection?.classList.remove("hidden");
-                    PopupNextSection?.classList.add("flex");
+                if (teksPopupNextSection) {
+                    teksPopupNextSection.textContent = `Yakin ingin melanjutkan ke kategori soal ${namaKategoriBerikutnya}?`;
+                }
+                PopupNextSection?.classList.remove("hidden");
+                PopupNextSection?.classList.add("flex");
             } else {
                 PopUpExit?.classList.remove("hidden");
                 PopUpExit?.classList.add("flex");
             }
         });
-
-       
 
         // ==========================================
         // DAFTAR NOMOR SOAL
@@ -556,51 +607,43 @@
 
                 if (!soal) return;
 
-                const sudahDijawab = soal.tipe === "essay" ? (JawabanEssaySementara[soal.id] !== undefined && JawabanEssaySementara[soal.id].trim() !== "") :(JawabanSementara[soal.id] !== undefined);
+                const sudahDijawab = soal.tipe === "essay"
+                    ? (JawabanEssaySementara[soal.id] !== undefined && JawabanEssaySementara[soal.id].trim() !== "")
+                    : sudahMenjawabPG(JawabanSementara[soal.id]);
+
                 const isaktif = index === posisition_soal;
                 const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
-                
-                //warna background
-                if(isaktif){
-                    btn.style.backgroundColor = istidakyakin ? "FEF08A" : '#FFFFF';
-                }else if(istidakyakin){
+
+                if (isaktif) {
+                    btn.style.backgroundColor = istidakyakin ? "#FEF08A" : "#FFFFFF";
+                } else if (istidakyakin) {
                     btn.style.backgroundColor = "#FACC15";
-                }else if(sudahDijawab) {
+                } else if (sudahDijawab) {
                     btn.style.backgroundColor = "#058C14";
-                }else{
+                } else {
                     btn.style.backgroundColor = "#E9E9E9";
                 }
 
-                //Warna teks Soal
-
-                if(isaktif){
-                    btn.style.color = istidakyakin? "#854D0E" : "#2196F3";
-                }else if(istidakyakin){
+                if (isaktif) {
+                    btn.style.color = istidakyakin ? "#854D0E" : "#2196F3";
+                } else if (istidakyakin) {
                     btn.style.color = "#1F2937";
-                }else if(sudahDijawab){
+                } else if (sudahDijawab) {
                     btn.style.color = "#FFFFFF";
-                }else{
+                } else {
                     btn.style.color = "#1F2937";
                 }
 
-                btn.style.border = isaktif? "2px solid #2196F3" : "none";
-                btn.style.fontWeight = isaktif
-                
-                
-                
-                
-                
-                
-                ? "600" : "500";
+                btn.style.border = isaktif ? "2px solid #2196F3" : "none";
+                btn.style.fontWeight = isaktif ? "600" : "500";
                 btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
-
             });
 
             const elTerjawab = document.getElementById("countTerjawab");
             const elTidakYakin = document.getElementById("countTidakYakin");
 
             const terjawabKategori = BankSoal.filter(
-                (soal) => JawabanSementara[soal.id] !== undefined
+                (soal) => sudahMenjawabPG(JawabanSementara[soal.id])
             ).length;
 
             const tidakYakinKategori = BankSoal.filter(
@@ -615,7 +658,6 @@
                 elTidakYakin.textContent = tidakYakinKategori;
             }
         }
-
 
         // ==========================================
         // MODAL DAFTAR SOAL
@@ -659,7 +701,6 @@
             }
         });
 
-
         // timer ujian
 
         function mulaiTimer() {
@@ -700,7 +741,6 @@
             }
         }
 
-
         // ==========================================
         // KIRIM JAWABAN KE DATABASE
         // ==========================================
@@ -728,7 +768,6 @@
                         })
                     }
                 );
-
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
@@ -742,7 +781,6 @@
                     return;
                 }
 
-                // Arahkan peserta ke halaman hasil ujian.
                 window.location.href = "{{ route('ujian.hasil') }}";
 
             } catch (error) {
@@ -753,7 +791,6 @@
                 alert("Terjadi kesalahan saat mengirim jawaban.");
             }
         }
-
 
         // ==========================================
         // POPUP SELESAI UJIAN
@@ -776,7 +813,6 @@
             PopUpExit?.classList.add("hidden");
             PopUpExit?.classList.remove("flex");
         });
-
 
         // ==========================================
         // POPUP PERINGATAN KELUAR
@@ -869,7 +905,6 @@
             window.location.href = "{{ route('login') }}";
         });
 
-
         const validationselesai = document.getElementById('validationselesai');
         const statSudahDijawab = document.getElementById('statSudahDijawab');
         const statRaguRagu = document.getElementById('statRaguRagu');
@@ -879,95 +914,48 @@
         const btnPeriksaLagi = document.getElementById('btnPeriksaLagi');
         const btnYaKumpulkan = document.getElementById('btnYaKumpulkan');
 
-        function modalKonfirmasiValidationsoal(){
+        function modalKonfirmasiValidationsoal() {
             const semuaSoal = sectionsData.flatMap((sec) => sec.soals || []);
             const totalSoal = semuaSoal.length;
 
             const jumlahDijawab = semuaSoal.filter(
-                (soal) => JawabanSementara[soal.id] !== undefined && !TidakYakinSementara[soal.id]
+                (soal) => sudahMenjawabPG(JawabanSementara[soal.id]) && !TidakYakinSementara[soal.id]
             ).length;
 
             const jumlahRagu = semuaSoal.filter(
                 (soal) => Boolean(TidakYakinSementara[soal.id])
             ).length;
+
             const JumahKosong = Math.max(0, totalSoal - jumlahDijawab - jumlahRagu);
 
+            if (statSudahDijawab) statSudahDijawab.textContent = `${jumlahDijawab} soal`;
+            if (statRaguRagu) statRaguRagu.textContent = `${jumlahRagu} soal`;
+            if (statBelumDijawab) statBelumDijawab.textContent = `${JumahKosong} soal`;
 
-            if(statSudahDijawab) statSudahDijawab.textContent = `${jumlahDijawab} soal`;
-            if(statRaguRagu) statRaguRagu.textContent = `${jumlahRagu} soal`;
-            if(statBelumDijawab) statBelumDijawab.textContent = `${JumahKosong} soal`;
-
-            //logika cek jawbaan kosong dan ragu kosong untuk mengcek apakah masih ada soal yang belum terjawab atau nilai nya masih ragu ragu(tidak yakin)
-            if(JumahKosong >0 || jumlahRagu >0){
-                boxPeringatanSelesai?.classList.remove('hidden');
-                boxPeringatanSelesai?.classList.add('flex');
-
-                if(teksPeringatanSelesai){
-                    boxPeringatanSelesai.textContent = `peringatan: Anda masih memiliki ${JumahKosong} soal belum di jawab dan ${jumlahRagu} soal yang masih ragu ragu atau tidak yakin Harap lengkapi terlebih dahulu sebelum mengumpulkan`;
+            if (boxPeringatanSelesai && teksPeringatanSelesai) {
+                if (JumahKosong > 0 || jumlahRagu > 0) {
+                    boxPeringatanSelesai.classList.remove("hidden");
+                    teksPeringatanSelesai.textContent =
+                        `Masih ada ${JumahKosong} soal kosong dan ${jumlahRagu} soal ragu-ragu. Yakin ingin mengumpulkan ujian?`;
+                } else {
+                    boxPeringatanSelesai.classList.add("hidden");
                 }
-                //button kumpulkan di sembunyikan jika masih ada jawbaan yang bernilai false belum di jawab atau tidak yakin ya ges
-                btnYaKumpulkan?.classList.add("hidden");
-               
-            }else{
-                boxPeringatanSelesai?.classList.add("hidden");
-                boxPeringatanSelesai?.classList.remove("flex");
-                btnYaKumpulkan?.classList.remove("hidden");
             }
 
             validationselesai?.classList.remove("hidden");
             validationselesai?.classList.add("flex");
         }
 
-
-
-        btnPeriksaLagi?.addEventListener("click",function(){
+        btnPeriksaLagi?.addEventListener("click", function() {
             validationselesai?.classList.add("hidden");
             validationselesai?.classList.remove("flex");
-
-            // Mencari Ke seluruh soal yang ragu ragu di setiap kategori soal
-            
-            for(let secIdx = 0; secIdx < sectionsData.length; secIdx++){
-                const soals = sectionsData[secIdx].soals || [];
-                const soalIdx = soals.findIndex((s) => Boolean(TidakYakinSementara[s.id]));
-                if (soalIdx !== -1){
-                    setAktifSection(secIdx, "kiri", soalIdx);
-                    return;
-                }
-            }
-
-            for(let secIdx = 0; secIdx < sectionsData.length; secIdx++){
-                const soals = sectionsData[secIdx].soals || [];
-                 const soalIdx = soals.findIndex((s) => Boolean(JawabanSementara[s.id] === undefined));
-                if (soalIdx !== -1){
-                    setAktifSection(secIdx, "kiri", soalIdx);
-                    return;
-                }
-            }
-
-            //redirect ke soal yang tidak yakin dan belum di jawan
-            // let soaltujuan = BankSoal.findIndex((soal) => TidakYakinSementara[soal.id]);
-            
-            // if(soaltujuan === -1){
-            //     soaltujuan = BankSoal.findIndex((soal)=> JawabanSementara[soal.id] === undefined);
-            // }
-
-            // if(soaltujuan !== -1){
-            //     posisition_soal = soaltujuan;
-            //     menampilkansoal(soaltujuan, "kanan");
-            // }
         });
-        
-        
-        btnYaKumpulkan?.addEventListener("click", function(){
+
+        btnYaKumpulkan?.addEventListener("click", function() {
             validationselesai?.classList.add("hidden");
             validationselesai?.classList.remove("flex");
             kumpulkanJawaban();
-        })
-        
-
-        // ==========================================
-        // JALANKAN UJIAN
-        // ==========================================
+        });
 
         mulaiUjian();
     </script>
