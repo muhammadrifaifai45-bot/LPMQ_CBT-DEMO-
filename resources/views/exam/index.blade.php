@@ -38,6 +38,7 @@
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
     <x-exam.popup-kategori />
+    <x-exam.popupwaktuhabis/>
 
     <script>
         // ==========================================
@@ -317,7 +318,7 @@
                 if(!Number.isFinite(sisaDetik) || sisaDetik <= 0){
                     sisaDetik = 0;
                     tampilkanWaktu();
-                    kumpulkanJawaban();
+                    TampilkanWaktuHabis();
                     return;
                 }
 
@@ -759,7 +760,7 @@
                 // function mengirim jika waktu 0 atau habis maka jawaban otomatis terkirim
                 if (sisaDetik <= 0) {
                     clearInterval(intervalTimer);
-                    kumpulkanJawaban();
+                    TampilkanWaktuHabis();
                 }
             }, 1000);
         }
@@ -1040,6 +1041,85 @@
             validationselesai?.classList.remove("flex");
             kumpulkanJawaban();
         });
+
+        // function pop up validation waktu habis jika waktu habis otomatis terkirim
+
+        const PopUpWaktuHabis = document.getElementById('PopUpWaktuHabis');
+        const btnSelanjutnyaWaktuHabis = document.getElementById('btnSelanjutnyaWaktuHabis');
+        const countdownwaktu = document.getElementById('countdownwaktu');
+        // untuk mengecek jika waktu habis sudah di jalankan maka true dan jika di jaolankan lagi maka tidak bisa false
+        let SudahTrigerWaktuHabis = false; 
+        // menyimpan nilai interval 5 detik sebelum ke route hasil
+        let intervalRedirectTonilai = null;
+        let urlredirect ="{{ route('ujian.hasil') }}"
+
+        function TampilkanWaktuHabis(){
+            if(SudahTrigerWaktuHabis) return;
+            SudahTrigerWaktuHabis = true;
+
+            document.querySelectorAll('input[name="jawaban_soal"], #inputJawabanEssay, #cbgayakin').forEach((el)=>{
+                el.disabled = true
+            });
+            if(buttonsebelum) buttonsebelum.disabled = true;
+            if(buttonselanjutnya) buttonselanjutnya.disabled = true;
+
+            if(PopUpWaktuHabis){
+                PopUpWaktuHabis.classList.remove("hidden");
+                PopUpWaktuHabis.classList.add("flex");
+            }
+
+            KirimJawabanTanparedirect();
+
+            let sisadetiksebelumrediurect = 5; //detik hitung mundur sebelum redirect
+            if(countdownwaktu){
+                countdownwaktu.textContent = `(${ sisadetiksebelumrediurect }s)`;
+            }
+            intervalRedirectTonilai = setInterval(() => {
+                sisadetiksebelumrediurect--;
+                if(countdownwaktu){
+                    countdownwaktu.textContent = `(${Math.max(0, sisadetiksebelumrediurect)}s)`;
+                }
+                if(sisadetiksebelumrediurect <=0){ //jika waktu sudah habis atau 0 maka langsung ke halaman nilai
+                    clearInterval(intervalRedirectTonilai)
+                    window.location.href = urlredirect;
+                }
+            }, 1000);
+        }
+
+        btnSelanjutnyaWaktuHabis.addEventListener("click", () =>{
+            if(intervalRedirectTonilai)clearInterval(intervalRedirectTonilai)
+            window.location.href = urlredirect
+        });
+
+
+        // async atau ansyncrhouns berfungsi ketika ui masih load maka function ini diam diam di balik layar mengirim kan code nya
+        async function KirimJawabanTanparedirect(){
+            if(sedangSubmit) return;
+            sedangSubmit = true;
+
+            try{
+                const response  = await fetch("{{ route('ujian.submit') }}",{
+                    method: "POST",
+                    headers:{
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRF-TOKEN": csrfToken
+                    },
+                    body: JSON.stringify({
+                        jawaban: JawabanSementara
+                    })
+                });
+                const data = await response.json();
+
+                if(data.redirect){
+                    urlredirect = data.redirect;
+                }
+            }catch (error){
+                console.error("Gagal Mengirim Jawabana Otomatis sat waktuhabsi:", error);
+            }
+        }
+
+
         mulaiUjian();
     </script>
 </body>
