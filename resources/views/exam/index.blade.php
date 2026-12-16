@@ -300,10 +300,25 @@
                     return;
                 }
 
-                sisaDetik = Number(data.jadwal.durasi) * 60;
+                // sisaDetik = Number(data.jadwal.durasi) * 60;
 
-                if (!Number.isFinite(sisaDetik) || sisaDetik <= 0) {
-                    sisaDetik = 5 * 60;
+                // if (!Number.isFinite(sisaDetik) || sisaDetik <= 0) {
+                //     sisaDetik = 5 * 60;
+                // }
+
+                // 
+                if(data.jadwal.sisa_detik !== undefined && data.jadwal.sisa_detik !== null){
+                    sisaDetik = Number(data.jadwal.sisa_detik);
+                }else{
+                    sisaDetik = Number(data.jadwal.durasi) * 60;
+                }
+
+                // jika waktu habis maka sistem otomatis menyimpan jawaban dan langsung terkirim
+                if(!Number.isFinite(sisaDetik) || sisaDetik <= 0){
+                    sisaDetik = 0;
+                    tampilkanWaktu();
+                    kumpulkanJawaban();
+                    return;
                 }
 
                 recoverFromLocal();
@@ -731,12 +746,17 @@
                 clearInterval(intervalTimer);
             }
 
+            // waktu target selesau dnegan mengkalulasikan format hari dan waktu saat ini dengan sisa detik
+            const WaktuTargetSelesai = Date.now() + (sisaDetik * 1000);
             tampilkanWaktu();
 
             intervalTimer = setInterval(() => {
-                sisaDetik--;
+                const SelisihMiliDetik = WaktuTargetSelesai - Date.now();
+                // sebagai detik dan math floor mengubah desimal menjadi bilangan detik utuh
+                sisaDetik = Math.max(0, Math.floor(SelisihMiliDetik/ 1000));
                 tampilkanWaktu();
 
+                // function mengirim jika waktu 0 atau habis maka jawaban otomatis terkirim
                 if (sisaDetik <= 0) {
                     clearInterval(intervalTimer);
                     kumpulkanJawaban();
@@ -775,7 +795,7 @@
 
             if (intervalTimer) {
                 clearInterval(intervalTimer);
-            }
+            }   
 
             try {
                 const response = await fetch(

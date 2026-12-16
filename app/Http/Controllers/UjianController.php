@@ -168,6 +168,12 @@ class UjianController extends Controller
             ];
         });
 
+        // function timer ketika user keluar timer tetap melanjutkan waktunya
+        $totalDurasiDetik = ((int) ($jadwal->durasi ?? 60)) *60;
+        $detikTerpakai = max(0, (int) \Carbon\Carbon::parse($hasil->waktu_mulai)->diffInSeconds(now(), false));
+        $sisaDetikAsli = max(0, $totalDurasiDetik - $detikTerpakai);
+        
+
         return response()->json([
             'success' => true,
             'message' => 'Ujian berhasil dimulai.',
@@ -175,6 +181,7 @@ class UjianController extends Controller
                 'id' => $jadwal->id,
                 'judul_ujian' => $jadwal->judul_ujian,
                 'durasi' => $jadwal->durasi,
+                'sisa_detik' => $sisaDetikAsli,
                 'jumlah_soal' => $soals->count(),
             ],
             'sections' => $sections,
