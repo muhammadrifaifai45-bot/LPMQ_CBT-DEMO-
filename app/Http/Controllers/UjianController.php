@@ -8,13 +8,11 @@ use App\Models\Kategori;
 use App\Models\Peserta;
 use App\Models\Soal;
 use App\Models\SoalEssay;
-use GrahamCampbell\ResultType\Success;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class UjianController extends Controller
 {
-    //Nabila
     /**
      * Memulai ujian berdasarkan jadwal yang sudah divalidasi.
      */
@@ -55,7 +53,6 @@ class UjianController extends Controller
             ], 410);
         }
 
-
         $hasil = HasilUjian::where('peserta_id', $peserta->id)
             ->where('jadwal_ujian_id', $jadwal->id)
             ->first();
@@ -73,67 +70,137 @@ class UjianController extends Controller
                 'jadwal_ujian_id' => $jadwal->id,
                 'waktu_mulai' => now(),
             ]);
-        } 
-        
+        }
+
         $kategoris = Kategori::orderBy('id')->get();
         $sections = [];
-        $semuaSoalTerurut = collect();
-        $soalTersimpan = session('ujian_soal_ids', []);
+        $sessionSoalKey = "ujian_soal_ids_{$peserta->id}_{$jadwal->id}";
+        $sessionEssayKey = "ujian_essay_ids_{$peserta->id}_{$jadwal->id}";
+        $soalTersimpan = session($sessionSoalKey, []);
+        $essayTersimpan = session($sessionEssayKey, null);
         $batasSoal = (int) $jadwal->jumlah_soal;
+        $jumlahKategoriPG = $kategoris->count();
 
-        if(! empty($soalTersimpan)){
-           $soalsById = Soal::whereIn('id', $soalTersimpan)
-              ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
-              ->keyBy('id');
-              
-            foreach ($kategoris as $kat){
-                $items = collect($soalTersimpan)
+        // Reset session lama jika admin mengubah jumlah_soal
+        $haveMasterEssay = SoalEssay::whereNull('peserta_id')->exists();
+        $totalSessionRightNow = count($soalTersimpan) + (is_array($essayTersimpan) ? count($essayTersimpan) : 0);
+
+        if (
+            ($batasSoal > 0 && $totalSessionRightNow !== $batasSoal) ||
+            (is_array($essayTersimpan) && empty($essayTersimpan) && $haveMasterEssay && $batasSoal > 1)
+        ) {
+            $soalTersimpan = [];
+            $essayTersimpan = null;
+        }
+
+        // Ambil soal essay secara acak
+        $masterEssay = collect();
+        if (is_array($essayTersimpan)) {
+            if (! empty($essayTersimpan)) {
+                $essayById = SoalEssay::whereNull('peserta_id')
+                    ->whereIn('id', $essayTersimpan)
+                    ->get(['id', 'kategori', 'pertanyaan'])
+                    ->keyBy('id');
+
+                $masterEssay = collect($essayTersimpan)
+                    ->map(fn ($id) => $essayById->get($id))
+                    ->filter()
+                    ->values();
+            }
+        } else {
+            $queryEssay = SoalEssay::whereNull('peserta_id');
+
+            if (! empty($jadwal->kategori_soal) && (clone $queryEssay)->where('kategori', $jadwal->kategori_soal)->exists()) {
+                $queryEssay->where('kategori', $jadwal->kategori_soal);
+            }
+
+            $queryEssay->inRandomOrder();
+
+            if ($batasSoal > 0) {
+                $soalPG = Soal::whereIn('kategori', $kategoris->pluck('nama'))->exists();
+                if ($soalPG) {
+                    $maxEssay = $batasSoal > $jumlahKategoriPG
+                        ? ($batasSoal - $jumlahKategoriPG)
+                        : ($batasSoal >= 2 ? 1 : 0);
+                } else {
+                    $maxEssay = $batasSoal;
+                }
+                $queryEssay->limit($maxEssay);
+            }
+
+            $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan']);
+        }
+
+        $kuotaPG = $batasSoal > 0 ? max(0, $batasSoal - $masterEssay->count()) : 0;
+        $soalTerpilih = collect();
+
+        // Ambil soal PG secara acak
+        if (! empty($soalTersimpan)) {
+            $soalsById = Soal::whereIn('id', $soalTersimpan)
+                ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                ->keyBy('id');
+
+            $soalTerpilih = collect($soalTersimpan)
                 ->map(fn ($id) => $soalsById->get($id))
-                ->filter(fn($soal) => $soal && trim((string) $soal->kategori) === trim((string) $kat->nama))
+                ->filter()
+                ->values();
+        } elseif ($batasSoal === 0 || $kuotaPG > 0) {
+            $kategoriAcak = $kategoris->shuffle()->values();
+            $poolPerKategori = [];
+
+            foreach ($kategoriAcak as $kat) {
+                $poolPerKategori[$kat->id] = Soal::whereRaw('TRIM(kategori) = ?', [trim((string) $kat->nama)])
+                    ->inRandomOrder()
+                    ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                    ->values();
+            }
+
+            if ($batasSoal === 0) {
+                foreach ($kategoriAcak as $kat) {
+                    $soalTerpilih = $soalTerpilih->concat($poolPerKategori[$kat->id]);
+                }
+            } else {
+                while ($soalTerpilih->count() < $kuotaPG) {
+                    $adaYangDiambil = false;
+                    foreach ($kategoriAcak as $kat) {
+                        if ($soalTerpilih->count() >= $kuotaPG) {
+                            break;
+                        }
+                        if ($poolPerKategori[$kat->id]->isNotEmpty()) {
+                            $soalTerpilih->push($poolPerKategori[$kat->id]->shift());
+                            $adaYangDiambil = true;
+                        }
+                    }
+                    if (! $adaYangDiambil) {
+                        break;
+                    }
+                }
+            }
+
+            $soalTerpilih = $soalTerpilih->shuffle()->values();
+        }
+
+        foreach ($kategoris as $kat) {
+            $items = $soalTerpilih
+                ->filter(fn ($soal) => trim((string) $soal->kategori) === trim((string) $kat->nama))
                 ->values();
 
-            if($items->isNotEmpty()){
+            if ($items->isNotEmpty()) {
                 $sections[] = [
                     'kategori_id' => $kat->id,
                     'nama_kategori' => $kat->nama,
                     'soals' => $items,
                 ];
-                $semuaSoalTerurut = $semuaSoalTerurut->concat($items);
             }
-            }
-        }else{
-            $querySoal = Soal::whereIn('kategori', $kategoris->pluck('nama'))
-                ->inRandomOrder();
+        }
 
-            if ($batasSoal > 0){
-                $querySoal->limit($batasSoal);
-            }   
+        $soals = $soalTerpilih->values();
 
-            $soalTerpilih = $querySoal->get([
-                'id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'
-            ]);
-                
-            foreach ($kategoris as $kat){
-                $items = $soalTerpilih
-                ->filter(fn ($soal) => trim((string) $soal->kategori) === trim((string) $kat->nama))
-                ->values();     
-                 if ($items->isNotEmpty()) {
-                    $sections[] = [
-                        'kategori_id' => $kat->id,
-                        'nama_kategori' => $kat->nama,
-                        'soals' => $items,
-                    ];
-                    $semuaSoalTerurut = $semuaSoalTerurut->concat($items);
-                }
-            }
-         }
-            $soals = $semuaSoalTerurut->values();
-
-        if($soals->isEmpty()){
+        if ($soals->isEmpty() && $masterEssay->isEmpty()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Soal Ujian Belum Tersedia'
-            ],404);
+                'message' => 'Soal Ujian Belum Tersedia',
+            ], 404);
         }
 
         $peserta->update([
@@ -145,22 +212,16 @@ class UjianController extends Controller
             'ujian_peserta_id' => $peserta->id,
             'ujian_mulai_at' => $hasil->waktu_mulai,
             'ujian_soal_ids' => $soals->pluck('id')->toArray(),
+            $sessionSoalKey => $soals->pluck('id')->toArray(),
+            $sessionEssayKey => $masterEssay->pluck('id')->toArray(),
         ]);
 
-
-         // Tambahan function baru untuk menacari soal esaay berdasarakan wherenull nerdasarkan admin yang buat
-        $queryEssay = SoalEssay::whereNull('peserta_id');
-        if(! empty($jadwal->kategori_soal) && SoalEssay::whereNull('peserta_id')->where('kategori', $jadwal->kategori_soal)->exists()){
-            $queryEssay->where('kategori', $jadwal->kategori_soal);
-        }
-        $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan']);
-
         $rekamanLama = SoalEssay::where('peserta_id', $peserta->id)
-        ->where('jadwal_ujian_id', $jadwal->id)->pluck('jawaban','pertanyaan');
+            ->where('jadwal_ujian_id', $jadwal->id)
+            ->pluck('jawaban', 'pertanyaan');
 
-        // menyatukan jawaban serta pertanyaan master = admin agar tersimpan
-        $SoalEssay = $masterEssay->map(function ($item) use ($rekamanLama){
-            return[
+        $SoalEssay = $masterEssay->map(function ($item) use ($rekamanLama) {
+            return [
                 'id' => $item->id,
                 'kategori' => $item->kategori,
                 'pertanyaan' => $item->pertanyaan,
@@ -175,62 +236,53 @@ class UjianController extends Controller
                 'id' => $jadwal->id,
                 'judul_ujian' => $jadwal->judul_ujian,
                 'durasi' => $jadwal->durasi,
-                'jumlah_soal' => $soals->count(),
+                'jumlah_soal' => $soals->count() + $SoalEssay->count(),
             ],
             'sections' => $sections,
             'soal_essays' => $SoalEssay,
             'soals' => $soals,
         ]);
-
-     
-
-       
-       
     }
 
-    // function untuk menyimpan essay otomatis jika user keluar jawaban nya tetep tersimpen
-    Public function simpanessayAuto(Request $request){
+    /**
+     * Menyimpan jawaban essay otomatis saat peserta mengetik.
+     */
+    public function simpanessayAuto(Request $request)
+    {
         $request->validate([
             'pertanyaan' => ['required', 'string'],
-            'kategori' => ['nullable','string'],
+            'kategori' => ['nullable', 'string'],
             'jawaban' => ['nullable', 'string'],
         ]);
 
         $pesertaID = session('ujian_peserta_id') ?? session('peserta_authen_id');
         $JadwalId = session('ujian_jadwal_id') ?? session('jadwal_ujian_id');
 
-        if(!$pesertaID || !$JadwalId){
+        if (! $pesertaID || ! $JadwalId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Sesi Tidak di temukan'
+                'message' => 'Sesi Tidak di temukan',
             ], 401);
         }
-        
 
-        $rekaman = SoalEssay::updateOrCreate([
-            'peserta_id' => $pesertaID,
-            'jadwal_ujian_id' => $JadwalId,
-            'pertanyaan' => $request->pertanyaan
-        ],
-
-        [
-            'kategori' => $request->kategori,
-            'jawaban' => $request->jawaban,
-        ]
-        
+        $rekaman = SoalEssay::updateOrCreate(
+            [
+                'peserta_id' => $pesertaID,
+                'jadwal_ujian_id' => $JadwalId,
+                'pertanyaan' => $request->pertanyaan,
+            ],
+            [
+                'kategori' => $request->kategori,
+                'jawaban' => $request->jawaban ?? '',
+            ]
         );
-
-        // jika data berhasil tersimpan maka mengambil paramether rekaman 
 
         return response()->json([
             'success' => true,
             'message' => 'Jawaban esay tersimpan otomatis',
-            'data' => $rekaman
+            'data' => $rekaman,
         ]);
-
     }
-
-
 
     /**
      * Mengirim jawaban dan menghitung nilai peserta.
@@ -241,8 +293,8 @@ class UjianController extends Controller
             'jawaban' => ['nullable', 'array'],
         ]);
 
-        $peserta = Peserta::find(session('ujian_peserta_id'));
-        $jadwal = JadwalUjian::find(session('ujian_jadwal_id'));
+        $peserta = Peserta::find(session('ujian_peserta_id') ?? session('peserta_authen_id'));
+        $jadwal = JadwalUjian::find(session('ujian_jadwal_id') ?? session('jadwal_ujian_id'));
 
         if (! $peserta || ! $jadwal) {
             return response()->json([
@@ -251,7 +303,7 @@ class UjianController extends Controller
             ], 401);
         }
 
-        $soalIds = session('ujian_soal_ids', []);
+        $soalIds = session("ujian_soal_ids_{$peserta->id}_{$jadwal->id}") ?: session('ujian_soal_ids', []);
 
         if (empty($soalIds)) {
             return response()->json([
@@ -320,7 +372,6 @@ class UjianController extends Controller
             return $recordHasil->fresh();
         });
 
-        // Simpan ID hasil agar bisa ditampilkan di halaman hasil.
         session(['hasil_ujian_id' => $hasil->id]);
 
         session()->forget([
@@ -328,6 +379,8 @@ class UjianController extends Controller
             'ujian_peserta_id',
             'ujian_mulai_at',
             'ujian_soal_ids',
+            "ujian_soal_ids_{$peserta->id}_{$jadwal->id}",
+            "ujian_essay_ids_{$peserta->id}_{$jadwal->id}",
         ]);
 
         return response()->json([
@@ -367,7 +420,7 @@ class UjianController extends Controller
         if (is_null($jawab) || $jawab === '') {
             return false;
         }
-        
+
         if (is_string($kunci)) {
             $decoded = json_decode($kunci, true);
 

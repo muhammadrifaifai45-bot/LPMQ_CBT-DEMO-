@@ -17,12 +17,14 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
+use UnitEnum;
 
 class SoalResource extends Resource
 {
     protected static ?string $model = Soal::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
+    protected static string | UnitEnum | null $navigationGroup = 'Manajemen Soal';
 
     protected static ?string $recordTitleAttribute = 'pertanyaan';
      #[Override]

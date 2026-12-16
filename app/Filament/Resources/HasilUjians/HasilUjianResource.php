@@ -16,6 +16,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Support\Htmlable;
 use Override;
+use UnitEnum;
 
 class HasilUjianResource extends Resource
 {
@@ -24,6 +25,7 @@ class HasilUjianResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
     protected static ?string $recordTitleAttribute = 'id';
+    protected static string | UnitEnum | null $navigationGroup = 'Manajemen Ujian';
 
     #[Override]
     public static function hasRecordTitle(): bool

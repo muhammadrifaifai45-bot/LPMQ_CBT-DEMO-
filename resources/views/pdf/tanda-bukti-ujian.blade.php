@@ -65,13 +65,13 @@
             </td>
             <td style="vertical-align: top; padding-left: 6px">
                 <div style="font-size: 12px; font-weight: bold; color: #111827">
-                    Pelaksanaan Ujian Kemenag -Lpmq
+                    Pelaksanaan Ujian Kemenag Lpmq
                 </div>
                 <div style="font-size: 12.5px; font-weight: bold; color: #111827; margin-top: 2px">
                     Lajnah Pentahsihan Mushaf Al- Q'uran
                 </div>
                 <div style="font-size: 11px; font-weight: bold; color: #111827; margin-top:2px">
-                    Kementrian Agama Republik Indonesa
+                    Kementrian Agama Republik Indonesia
                 </div>
             </td>
             <td style="width: 34%; vertical-align: top; text-align: right; font-size: 9.5px; line-height: 1.35; color:#1F2937">
@@ -130,6 +130,12 @@
                         </td>
                     </tr>
                     <tr>
+                        <td class="label-cell">PASSWORD</td>
+                        <td class="value-cell" style="font-weight: bold; text-transform: uppercase;">
+                            {{ $peserta->password_plain ?? '-' }}
+                        </td>
+                    </tr>
+                    <tr>
                         <td class="label-cell">Jenis Kelamin</td>
                         <td class="value-cell">
                             {{ $peserta->jenis_kelamin?? '-' }}
@@ -138,7 +144,7 @@
                     <tr>
                         <td class="label-cell">Tanggal Lahir</td>
                         <td class="value-cell">
-                            {{ $peserta->tanggal_lahir ? \Carbon\Carbon::parse($peserta->tanggal_lahir)->translatedFormat('d F y') : '-' }}
+                            {{ $peserta->tanggal_lahir ? \Carbon\Carbon::parse($peserta->tanggal_lahir)->translatedFormat('d F Y') : '-' }}
                         </td>
                     </tr>
                     <tr>

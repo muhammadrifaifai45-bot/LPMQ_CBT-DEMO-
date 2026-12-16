@@ -26,6 +26,7 @@ class SoalEssayResource extends Resource
     protected static ?string $navigationLabel = 'Soal & Jawaban Essay';
 
     protected static ?string $pluralModelLabel = 'Soal & Jawaban Essay';
+    protected static string | UnitEnum | null $navigationGroup = 'Manajemen Soal';
 
 
     protected static ?string $recordTitleAttribute = 'pertanyaan';

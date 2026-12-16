@@ -52,8 +52,6 @@ class PesertaForm
                             $component->state($record?->password_plain);
                         }
                     }),
-                Hidden::make('password_plain')
-                ->dehydrated(fn (?string $operation): bool => $operation === 'create'),
 
                 TextInput::make('NIK')
                     ->label('NIK')
