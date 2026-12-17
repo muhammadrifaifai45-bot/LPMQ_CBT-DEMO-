@@ -14,7 +14,7 @@ class Kategori extends Model
 
     public function soals(): HasMany
     {
-        return $this->hasMany(Soal::class);
+        return $this->hasMany(Soal::class, 'kategori', 'nama');
     }
 
 }

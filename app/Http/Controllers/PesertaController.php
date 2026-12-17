@@ -59,12 +59,13 @@ class PesertaController extends Controller
             'peserta_authen_id' => $peserta->id,
         ]);
 
-        return response()->json([
+      return response()->json([
             'success' => true,
             'peserta' => [
-                'nik' => $peserta->NIK,
+                'nip' => $peserta->nip ?? $peserta->NIP,
                 'nama' => $peserta->nama,
-                'posisi' => $peserta->posisi,
+                'jabatan' => $peserta->jabatan ?? $peserta->posisi,
+                'unit_kerja' => $peserta->unit_kerja,
                 'tanggal_lahir' => $peserta->tanggal_lahir,
                 'jenis_kelamin' => $peserta->jenis_kelamin,
             ],
@@ -107,13 +108,16 @@ class PesertaController extends Controller
         if ($request->filled('nama_peserta')) {
             $peserta->nama = $request->nama_peserta;
         }
-
-        if ($request->filled('kode_nik')) {
-            $peserta->NIK = $request->kode_nik;
+        if ($request->filled('kode_nip')) {
+            $peserta->nip = $request->kode_nip;
         }
 
-        if ($request->filled('tanggal_lahir')) {
-            $peserta->tanggal_lahir = $request->tanggal_lahir;
+        if ($request->filled('jabatan')) {
+            $peserta->jabatan = $request->jabatan;
+        }
+        
+        if ($request->filled('unit_kerja')) {
+            $peserta->unit_kerja = $request->unit_kerja;
         }
 
         if ($request->filled('jenis_kelamin')) {
@@ -198,7 +202,7 @@ class PesertaController extends Controller
         $pdf = Pdf::loadView('pdf.tanda-bukti-ujian', compact('peserta'))
             ->setPaper('a4','portrait');
 
-        return $pdf->stream('Kartu-Peserta-'. ($peserta->NIK ?? $peserta->id) . '.pdf');
+        return $pdf->stream('Kartu-Peserta-'. ($peserta->NIP ?? $peserta->id) . '.pdf');
     }
 }
 

@@ -26,7 +26,7 @@
                     <tr class="bg-[#DCDCDC] text-gray-900">
                         <th class="rounded-l-xl px-4 py-3 font-semibold">No.</th>
                         <th class="px-4 py-3 font-semibold">Nama Peserta</th>
-                        <th class="px-4 py-3 font-semibold">NIK</th>
+                        <th class="px-4 py-3 font-semibold">NIP</th>
                         <th class="px-4 py-3 font-semibold">Tanggal Daftar</th>
                         <th class="rounded-r-xl px-4 py-3 font-semibold">Aksi</th>
                     </tr>
@@ -36,7 +36,7 @@
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">{{ $index + 1 }}</td>
                             <td class="px-4 py-3">{{ $peserta->nama ?? '-' }}</td>
-                            <td class="px-4 py-3">{{ $peserta->NIK ?? '-' }}</td>
+                            <td class="px-4 py-3">{{ $peserta->NIP ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 {{ optional($peserta->created_at)->format('d/m/Y') ?? '-' }}
                             </td>

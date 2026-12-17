@@ -21,22 +21,21 @@ class KategorisTable
                     ->label('Nama Kategori')
                     ->searchable()
                     ->sortable(),
+
             ])
-            ->filters([
+            ->filters([])
                 //
-            ])
             ->recordActions([
                 EditAction::make(),
                 ViewAction::make(),
                 DeleteAction::make()
-                ->modalHeading(fn (Model $record): string => "Hapus Kategori Ujian: {$record->nama}")
-                    ->modalDescription('Apakah kamu yakin ingin menghapus Kategori ujian ini?')
-                ,
+                    ->modalHeading(fn (Model $record): string => "Hapus Kategori Ujian: {$record->nama}")
+                    ->modalDescription('Apakah kamu yakin ingin menghapus Kategori ujian ini?'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);   
+            ]);
     }
 }
