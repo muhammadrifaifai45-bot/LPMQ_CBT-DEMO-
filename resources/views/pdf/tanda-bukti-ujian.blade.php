@@ -65,7 +65,7 @@
             </td>
             <td style="vertical-align: top; padding-left: 6px">
                 <div style="font-size: 12px; font-weight: bold; color: #111827">
-                    Pelaksanaan Ujian Kemenag Lpmq
+                    Pelaksanaan Ujian Kemenag LPMQ
                 </div>
                 <div style="font-size: 12.5px; font-weight: bold; color: #111827; margin-top: 2px">
                     Lajnah Pentahsihan Mushaf Al- Q'uran
@@ -130,7 +130,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td class="label-cell">PASSWORD</td>
+                        <td class="label-cell">password</td>
                         <td class="value-cell" style="font-weight: bold; text-transform: uppercase;">
                             {{ $peserta->password_plain ?? '-' }}
                         </td>
@@ -148,7 +148,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td class="label-cell">Posisi Pekerjaan</td>
+                        <td class="label-cell">Jabatan</td>
                         <td class="value-cell">
                             {{ $peserta->posisi ?? '-'}}
                         </td>

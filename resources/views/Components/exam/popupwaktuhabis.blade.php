@@ -2,10 +2,10 @@
     <div style="box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.25);" class="w-full max-w-[490px] bg-[#EBEBEB] rounded-[24px] px-7 py-9 md:px10 md:py-10 flex flex-col items-center text-center ">
         <div class="w-16 h-16 md:w-[70px] md:h-[70px] rounded-full bg-[#DCFCE7] border-2 border-[#0A7A16]/20 flex items-center justify-center mb-5 shadow-sm">
             {{-- icon timer --}}
-            <svg class="w-8 h-8 md:w-9 md:-9 text-[#0A7A16]" fill="none" stroke="currentcollor" stroke-width="2.2" viewbox="0 0 24 24">
-                <path stroke-linecap = "round" stroke-line-join ="round" d="M12 8v4l2.5 2.5"></path>
-                <path stroke-linecap = "round" stroke-line-join ="round" d="M12 21a8 8 0 100-16 8 8  0 000 16z"></path>
-                <path stroke-linecap = "round" stroke-line-join ="round" d="M9 2h6M12 2V3"></path>
+            <svg class="w-8 h-8 md:w-9 md:-9 text-[#0A7A16]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap = "round" stroke-linejoin ="round" d="M12 8v4l2.5 2.5"></path>
+                <path stroke-linecap = "round" stroke-linejoin ="round" d="M12 21a8 8 0 100-16 8 8  0 000 16z"></path>
+                <path stroke-linecap = "round" stroke-linejoin ="round" d="M9 2h6M12 2v3"></path>
             </svg>
         </div>
 
