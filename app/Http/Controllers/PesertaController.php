@@ -108,9 +108,8 @@ class PesertaController extends Controller
         if ($request->filled('nama_peserta')) {
             $peserta->nama = $request->nama_peserta;
         }
-
         if ($request->filled('kode_nip')) {
-            $peserta->NIK = $request->kode_nip;
+            $peserta->nip = $request->kode_nip;
         }
 
         if ($request->filled('jabatan')) {
