@@ -15,6 +15,12 @@ class Soal extends Model
         'opsi_b',
         'opsi_c',
         'opsi_d',
+        'tipe',
+        'kategori_id',
+        'batch_import',
+        'used_in_jadwal_id',
+        'gambar',
+        'deskripsi_gambar',
         'kunci_jawaban',
     ];
 
@@ -27,5 +33,11 @@ class Soal extends Model
 
     public function jadwalUjians(){
         return $this->belongsToMany(JadwalUjian::class, 'jadwal_ujian_class');
+    }
+    public function usedInJadwal(){
+        return $this->belongsTo(JadwalUjian::class, 'used_in_jadwal_id');
+    }
+    public function masterKategori(){
+        return $this->belongsTo(Kategori::class,'kategori_id');
     }
 }

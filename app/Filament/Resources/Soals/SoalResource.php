@@ -27,14 +27,14 @@ class SoalResource extends Resource
     protected static string | UnitEnum | null $navigationGroup = 'Manajemen Soal';
 
     protected static ?string $recordTitleAttribute = 'pertanyaan';
-     #[Override]
+    #[Override]
     public static function hasRecordTitle(): bool
     {
         return true;
     }
     #[Override]
 
-  public static function getRecordTitle(?Model $record): string|Htmlable|null
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
     {
         if (! $record?->pertanyaan) {
             return "Soal #{$record?->id}";
@@ -62,6 +62,16 @@ class SoalResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return is_null($record->used_in_jadwal_id);
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return is_null($record->used_in_jadwal_id);
     }
 
     public static function getPages(): array

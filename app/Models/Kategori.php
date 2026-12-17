@@ -17,7 +17,4 @@ class Kategori extends Model
         return $this->hasMany(Soal::class);
     }
 
-    // public function SoalEssay(): HasMany{
-    //     return $this->HasMany(SoalEssay::class);
-    // }
 }

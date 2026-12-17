@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Soals\Tables;
 
+use App\Models\Soal;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -9,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,9 +20,32 @@ class SoalsTable
     {
         return $table
             ->columns([
+                TextColumn::make('batch_import')
+                    ->label('Batch')
+                    ->placeholder('-')
+                    ->searchable(),
+
+                TextColumn::make('usedInJadwal.judul_ujian')
+                    ->label('Status')
+                    ->badge()
+                    ->default('Tersedia')
+                    ->color(fn (Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
+
                 TextColumn::make('kategori')
                     ->label('Kategori')
                     ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('tingkat_kesulitan')
+                    ->label('Kesulitan')
+                    ->badge()
+                    ->default('sedang')
+                    ->formatStateUsing(fn (?string $state): string => ucfirst($state ?? 'sedang'))
+                    ->color(fn (?string $state): string => match (strtolower((string) $state)) {
+                        'mudah' => 'success',
+                        'susah' => 'danger',
+                        default => 'warning',
+                    })
                     ->sortable(),
 
                 TextColumn::make('pertanyaan')
@@ -50,20 +75,47 @@ class SoalsTable
                     ->sortable(),
             ])
             ->filters([
+                TernaryFilter::make('used_in_jadwal_id')
+                    ->label('Status Pemakaian')
+                    ->placeholder('Semua Soal')
+                    ->trueLabel('Sudah Terpakai')
+                    ->falseLabel('Tersedia (Belum Dipakai)')
+                    ->nullable()
+                    ->default(false),
+
+                SelectFilter::make('batch_import')
+                    ->label('Batch Import')
+                    ->options(fn () => Soal::query()
+                        ->whereNotNull('batch_import')
+                        ->distinct()
+                        ->orderByDesc('batch_import')
+                        ->pluck('batch_import', 'batch_import')
+                        ->toArray()),
+
+                SelectFilter::make('tingkat_kesulitan')
+                    ->label('Tingkat Kesulitan')
+                    ->options([
+                        'mudah' => 'Mudah',
+                        'sedang' => 'Sedang',
+                        'susah' => 'Susah',
+                    ]),
+
                 SelectFilter::make('kategori')
                     ->label('Kategori')
-                    ->options(fn () => \App\Models\Soal::query()
+                    ->options(fn () => Soal::query()
                         ->whereNotNull('kategori')
                         ->distinct()
                         ->pluck('kategori', 'kategori')
                         ->toArray()),
             ])
             ->recordActions([
-                EditAction::make(),
                 ViewAction::make(),
+                EditAction::make()
+                    ->visible(fn (Model $record): bool => is_null($record->used_in_jadwal_id)),
                 DeleteAction::make()
-                ->modalHeading(fn (Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
+                    ->modalHeading(fn (Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus Soal ujian ini?')
+                    ->visible(fn (Model $record): bool => is_null($record->used_in_jadwal_id)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

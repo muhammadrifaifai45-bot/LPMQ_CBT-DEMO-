@@ -27,6 +27,15 @@ class JadwalUjian extends Model
         return $this->hasMany(HasilUjian::class);
     }
 
+    public function soalsTerpilih(){
+        return $this->hasMany(Soal::class, 'used_in_jadwal_id');
+    }
+
+    public function soalEssayTerpilih(){
+        return $this->hasMany(SoalEssay::class, 'used_in_jadwal_id')
+        ->whereNull('peserta_id');
+    }
+
     public function soals(){
         return $this->belongsToMany(Soal::class, 'jadwal_ujian_soal');
     }
