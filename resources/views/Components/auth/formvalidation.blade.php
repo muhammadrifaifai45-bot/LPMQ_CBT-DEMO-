@@ -12,10 +12,10 @@
             </div>
         @endif
 
-        <x-ui.input name="kode_nik" label="Kode Nik" required />
-        <x-ui.input name="nama_peserta" label="Nama Peserta" required />
-
-        <x-ui.input type="date" name="tanggal_lahir" label="Tanggal Lahir" required />
+        <x-ui.input name="kode_nip" label="NIP" required />
+        <x-ui.input name="nama_peserta" label="NAMA PESERTA" required />
+        <x-ui.input name="jabatan" label="JABATAN" required />
+        <x-ui.input name="unit_kerja" label="UNIT KERJA" required />
 
         <div class="w-full pt-0.5">
             <span class="block text-[11px] font-medium text-gray-800 mb-1.5">Jenis Kelamin</span>
