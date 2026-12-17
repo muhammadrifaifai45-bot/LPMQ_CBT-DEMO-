@@ -3,16 +3,11 @@
 namespace App\Filament\Resources\Pesertas\Schemas;
 
 use App\Models\Peserta;
-use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
-use Illuminate\Support\Str;
 
 class PesertaForm
 {
@@ -35,7 +30,7 @@ class PesertaForm
                     ->label('Password')
                     ->password()
                     ->revealable()
-                   ->default(function (?string $operation): ?string {
+                    ->default(function (?string $operation): ?string {
                         if ($operation !== 'create') {
                             return null;
                         }
@@ -44,7 +39,7 @@ class PesertaForm
 
                         return $nextId . $suffix;
                     })
-                    ->disabled(fn (?string $operation): bool => in_array($operation, ['create','edit', 'view']))
+                    ->disabled(fn (?string $operation): bool => in_array($operation, ['create', 'edit', 'view']))
                     ->dehydrated(fn (?string $state, ?string $operation): bool => $operation === 'create' && filled($state))
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->afterStateHydrated(function (TextInput $component, ?string $operation, $record): void {
@@ -53,17 +48,12 @@ class PesertaForm
                         }
                     }),
 
-                TextInput::make('NIK')
-                    ->label('NIK')
+                TextInput::make('nip')
+                    ->label('NIP')
                     ->required()
-                    ->mask(RawJs::make('return {mask: "0000000000000000"}'))
+                    ->mask(RawJs::make('return {mask: "000000000000000000"}'))
                     ->extraInputAttributes(['onkeypress' => 'return event.charCode >= 48 && event.charCode <= 57'])
-                    ->minLength(16)
-                    ->maxLength(16)
-                    ->validationMessages([
-                        'min' => 'NIK harus terdiri dari 16 digit.',
-                        'max' => 'NIK harus terdiri dari 16 digit.',
-                    ]),
+                    ->maxLength(30),
 
                 TextInput::make('nama')
                     ->label('Nama')
@@ -72,14 +62,18 @@ class PesertaForm
                     ->validationMessages(['regex' => 'Nama hanya boleh menggunakan huruf dan spasi.'])
                     ->maxLength(50),
 
-                Select::make('posisi')
-                    ->label('Posisi Pekerjaan')
-                    ->placeholder('Pilih Posisi Pekerja')
+                Select::make('jabatan')
+                    ->label('Jabatan')
+                    ->placeholder('Pilih Jabatan')
                     ->options([
                         'UMUM' => 'UMUM',
                         'PENTAFSIR' => 'PENTAFSIR',
                         'PENTAHSIH' => 'PENTAHSIH',
                     ]),
+
+                TextInput::make('unit_kerja')
+                    ->label('Unit Kerja')
+                    ->maxLength(100),
 
                 Radio::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
@@ -87,10 +81,6 @@ class PesertaForm
                         'L' => 'Laki-laki',
                         'P' => 'Perempuan',
                     ])
-                    ->required(),
-
-                DatePicker::make('tanggal_lahir')
-                    ->label('Tanggal Lahir')
                     ->required(),
             ]);
     }

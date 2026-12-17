@@ -153,25 +153,26 @@
 
                 // MENGISI DATA PESERTA SECARA OTOMATIS
                 if (hasil.peserta) {
-                    const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
+                    const inputNip = document.querySelector('#formValidasiPeserta input[name="kode_nip"]');
                     const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
-                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name="kriteria_ujian"]');
+                    const inputjabatan = document.querySelector('#formValidasiPeserta [name="jabatan"]');
+                    const inputunitKerja = document.querySelector('#formValidasiPeserta [name="unit_kerja"]');
                     const ttl = document.querySelector('#formValidasiPeserta input[name="tanggal_lahir"]');
 
-                    if (inputNik) {
-                        inputNik.value = hasil.peserta.nik || '';
+                    if (inputNip) {
+                        inputNip.value = hasil.peserta.nip || '';
                     }
 
                     if (inputname) {
                         inputname.value = hasil.peserta.nama || '';
                     }
 
-                    if (inputkriteria) {
-                        inputkriteria.value = hasil.peserta.posisi || '';
+                    if (inputjabatan) {
+                        inputjabatan.value = hasil.peserta.jabatan || '';
                     }
 
-                    if (ttl && hasil.peserta.tanggal_lahir) {
-                        ttl.value = hasil.peserta.tanggal_lahir.substring(0, 10);
+                    if (inputunitKerja) {
+                        inputunitKerja.value = hasil.peserta.unit_kerja || '';
                     }
 
                     if (hasil.peserta.jenis_kelamin) {
@@ -184,7 +185,6 @@
                         }
                     }
                 }
-
 
                 // ANIMASI PERPINDAHAN KE FORM VALIDASI
                 Swipe?.classList.remove('translate-x-full', 'rounded-l-[30px]');
@@ -263,7 +263,6 @@
             const formData = new FormData(formValidasiPeserta);
 
             sessionStorage.setItem('peserta_validasi', JSON.stringify({
-                tanggal_lahir: formData.get('tanggal_lahir'),
                 jenis_kelamin: formData.get('jenis_kelamin'),
                 konfirmasi_token: formData.get('konfirmasi_token')
             }));
