@@ -117,7 +117,7 @@ class PesertaController extends Controller
             $peserta->jabatan = $request->jabatan;
         }
         
-        if (request->filled('unit_kerja')) {
+        if ($request->filled('unit_kerja')) {
             $peserta->unit_kerja = $request->unit_kerja;
         }
 

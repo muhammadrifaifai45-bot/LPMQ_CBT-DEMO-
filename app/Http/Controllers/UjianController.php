@@ -43,7 +43,6 @@ class UjianController extends Controller
                 'message' => 'Jadwal ujian belum aktif.',
             ], 403);
         }
-
         if (
             ! $jadwal->kode_akses_expired_at ||
             now()->greaterThanOrEqualTo($jadwal->kode_akses_expired_at)
