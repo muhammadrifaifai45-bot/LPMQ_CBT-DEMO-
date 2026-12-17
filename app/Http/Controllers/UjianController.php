@@ -416,7 +416,6 @@ class UjianController extends Controller
                 ->with('error', 'Data hasil ujian tidak ditemukan.');
         }
 
-        return view('exam.hasil', compact('hasil'));
     }
 
     /**

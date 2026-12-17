@@ -149,22 +149,19 @@
                     </div>
 
                     <div class="grid grid-cols-[1fr_auto_1.5fr] gap-2 px-3 py-2 border-b border-gray-100">
-                        <span class="text-gray-600">Jumlah Soal benar</span>
+                        <span class="text-gray-600">Jumlah Soal PG benar</span>
                         <span class="text-gray-500">:</span>
                         <span class="font-medium text-gray-800">
                             {{ $hasil->jumlah_benar ?? 0 }} Soal
                         </span>
                     </div>
                     <div class="grid grid-cols-[1fr_auto_1.5fr] gap-2 px-3 py-2 border-b border-gray-100">
-                        <span class="text-gray-600">Jumlah Soal Salah</span>
+                        <span class="text-gray-600">Jumlah Soal PG Salah</span>
                         <span class="text-gray-500">:</span>
                         <span class="font-medium text-gray-800">
                             {{ $hasil->jumlah_salah  ?? 0}} Soal
                         </span>
                     </div>
-
-
-
 
 
                     <div class="grid grid-cols-[1fr_auto_1.5fr] gap-2 px-3 py-2 bg-green-50 border-b border-gray-100">
