@@ -18,49 +18,57 @@ class HasilUjiansTable
         return $table
             ->columns([
                 TextColumn::make('peserta.nama')
-                ->label('Nama Peserta')
-                ->searchable()
-                ->sortable(),
+                    ->label('Nama Peserta')
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('peserta.posisi')
-                ->label('Posisi Pekerjaan')
-                ->sortable()
-                ->searchable(),
+                    ->label('Jabatan')
+                    ->sortable()
+                    ->searchable(),
+
                 TextColumn::make('jadwalUjian.judul_ujian')
-                ->label('Sesi Ujian')
-                ->sortable()
-                ->searchable(),
+                    ->label('Sesi Ujian')
+                    ->sortable()
+                    ->searchable(),
+
                 TextColumn::make('jumlah_benar')
-                ->label('jumlah Benar')
-                ->sortable(),
+                    ->label('Jumlah Benar')
+                    ->sortable(),
+
                 TextColumn::make('jumlah_salah')
-                ->label('jumlah Salah')
-                ->sortable(),
+                    ->label('Jumlah Salah')
+                    ->sortable(),
+
                 TextColumn::make('nilai')
-                ->label('Nilai Ujian')
-                ->sortable(),
+                    ->label('Nilai Ujian')
+                    ->sortable(),
+
                 TextColumn::make('status_seleksi')
-                ->label('status')
-                ->badge()
-                ->color(fn (string $state): string => match ($state){
-                    'Lulus' => 'Success',
-                    'Tidak Lulus' => 'Danger',
-                    'Proses' => 'Warning'
-                }),
+                    ->label('Status')
+                    ->state(fn (Model $record): string =>
+                        $record->waktu_selesai !== null
+                            ? 'Selesai Ujian'
+                            : '-'
+                    )
+                    ->badge()
+                    ->color(fn (string $state): string =>
+                        $state === 'Selesai Ujian' ? 'success' : 'gray'
+                    ),
+
                 TextColumn::make('waktu_selesai')
-                ->label('Waktu Selesai')
-                ->dateTime('d M Y, H:i')
-                ->placeholder('Sedang Mengerjakan.....')
+                    ->label('Waktu Selesai')
+                    ->dateTime('d M Y, H:i')
+                    ->placeholder('-'),
             ])
-            ->defaultSort('nilai','desc')
-            ->filters([
-                
-            ])
+            ->defaultSort('nilai', 'desc')
+            ->filters([])
             ->recordActions([
                 EditAction::make(),
                 ViewAction::make(),
                 DeleteAction::make()
-                     ->modalHeading(fn (Model $record): string => "Hapus Hasil Ujian: {$record->jadwal_ujian_id}")
-                    ->modalDescription('Apakah kamu yakin ingin menghapus Hasil ujian ini?')
+                    ->modalHeading(fn (Model $record): string => "Hapus Hasil Ujian: {$record->jadwal_ujian_id}")
+                    ->modalDescription('Apakah kamu yakin ingin menghapus Hasil ujian ini?'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
