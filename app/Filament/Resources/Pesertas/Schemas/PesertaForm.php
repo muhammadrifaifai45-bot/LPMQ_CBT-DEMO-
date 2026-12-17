@@ -76,9 +76,9 @@ class PesertaForm
                     ->label('Posisi Pekerjaan')
                     ->placeholder('Pilih Posisi Pekerja')
                     ->options([
-                        'IT' => 'Informasi Teknologi',
-                        'TAFSIR' => 'Tafsir',
-                        'PENTASHIH' => 'Pentashih',
+                        'UMUM' => 'UMUM',
+                        'PENTAFSIR' => 'PENTAFSIR',
+                        'PENTAHSIH' => 'PENTAHSIH',
                     ]),
 
                 Radio::make('jenis_kelamin')
