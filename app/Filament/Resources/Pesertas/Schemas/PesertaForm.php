@@ -6,6 +6,7 @@ use App\Models\Peserta;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
 
@@ -82,6 +83,11 @@ class PesertaForm
                         'P' => 'Perempuan',
                     ])
                     ->required(),
+                    // untuk mengaktifkan fitur kepada peserta yang memilki keterbatasan melihat
+                    Toggle::make('tunantra')
+                    ->label('Peserta Tunanetra')
+                    ->helperText('jika aktif maka user yang di aktifkan memiliki fitur suara saat pemcaan soal dan petunjuk teknik khusus tunanetra')
+                    ->default(false),
             ]);
     }
 }

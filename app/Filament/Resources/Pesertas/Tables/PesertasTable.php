@@ -8,8 +8,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -62,6 +64,10 @@ class PesertasTable
                 TextColumn::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
                     ->searchable(),
+
+                    ToggleColumn::make('tunantra')
+                    ->label('Peserta Tunantera'),
+                    
 
                 TextColumn::make('minta_reset_login')
                     ->label('Permintaan Reset')

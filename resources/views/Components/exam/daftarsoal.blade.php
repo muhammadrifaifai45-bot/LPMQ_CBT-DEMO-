@@ -13,7 +13,7 @@
             <p class="text-xs text-gray-600 mt-1">
                 Terjawab:
                 <span id="countTerjawab" class="font-semibold text-gray-900">0</span>
-                /
+                
                 <span id="countTotal">0</span>
                 <span class="mx-1 text-gray-400">|</span>
                 Tidak Yakin:

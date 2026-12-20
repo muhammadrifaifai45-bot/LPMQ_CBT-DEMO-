@@ -73,7 +73,7 @@ class UjianController extends Controller
         }
 
         // $kategoris = Kategori::orderBy('id')->get();
-        $posisipeserta = strtoupper(trim((string) $peserta->posisi));
+        $posisipeserta = strtoupper(trim((string) $peserta->jabatan));
 
         // untuk menampilkan soal umum general ke semuanya 
         $kategoris = Kategori::where(function($query) use ($posisipeserta){
@@ -275,6 +275,7 @@ class UjianController extends Controller
             'message' => 'Ujian berhasil dimulai.',
             'jadwal' => [
                 'id' => $jadwal->id,
+                'tunantra' => (bool) $peserta->tunantra, //jika user tersebut adalah peserta tunanetra maka kondisinya ada true dan menjalankan function khusus tuna netra
                 'judul_ujian' => $jadwal->judul_ujian,
                 'durasi' => $jadwal->durasi,
                 'sisa_detik' => $sisaDetikAsli,

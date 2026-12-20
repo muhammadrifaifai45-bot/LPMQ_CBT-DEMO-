@@ -64,7 +64,7 @@ class PesertaController extends Controller
             'peserta' => [
                 'nip' => $peserta->nip ?? $peserta->NIP,
                 'nama' => $peserta->nama,
-                'jabatan' => $peserta->jabatan ?? $peserta->posisi,
+                'jabatan' => $peserta->jabatan ?? $peserta->jabatan,
                 'unit_kerja' => $peserta->unit_kerja,
                 'tanggal_lahir' => $peserta->tanggal_lahir,
                 'jenis_kelamin' => $peserta->jenis_kelamin,
