@@ -20,6 +20,7 @@ class UjianController extends Controller
     {
         $peserta = Peserta::find(session('peserta_authen_id'));
 
+
         if (! $peserta) {
             return response()->json([
                 'success' => false,
@@ -42,7 +43,6 @@ class UjianController extends Controller
                 'message' => 'Jadwal ujian belum aktif.',
             ], 403);
         }
-
         if (
             ! $jadwal->kode_akses_expired_at ||
             now()->greaterThanOrEqualTo($jadwal->kode_akses_expired_at)
@@ -72,7 +72,25 @@ class UjianController extends Controller
             ]);
         }
 
-        $kategoris = Kategori::orderBy('id')->get();
+        // $kategoris = Kategori::orderBy('id')->get();
+        $posisipeserta = strtoupper(trim((string) $peserta->jabatan));
+
+        // untuk menampilkan soal umum general ke semuanya 
+        $kategoris = Kategori::where(function($query) use ($posisipeserta){
+            $query->whereRaw('UPPER(TRIM(nama)) = ?', ['UMUM']);
+
+            if($posisipeserta !== ''){
+                $query->orWhereRaw('UPPER(TRIM(nama)) = ?', [$posisipeserta]);
+            }
+        })
+        ->orderby('id')
+        ->get();
+        
+        $kategoriDiizinkan = $kategoris
+        ->pluck('nama')
+        ->map(fn($nama) => strtoupper(trim((string) $nama)))
+        ->toArray();
+        
         $sections = [];
         $sessionSoalKey = "ujian_soal_ids_{$peserta->id}_{$jadwal->id}";
         $sessionEssayKey = "ujian_essay_ids_{$peserta->id}_{$jadwal->id}";
@@ -81,11 +99,24 @@ class UjianController extends Controller
         $batasSoal = (int) $jadwal->jumlah_soal;
         $jumlahKategoriPG = $kategoris->count();
 
-        // Reset session lama jika admin mengubah jumlah_soal
-        $haveMasterEssay = SoalEssay::whereNull('peserta_id')->exists();
+
+       
+
+        $adasoalkategorilain = ! empty($soalTersimpan) && Soal::whereIn('id',$soalTersimpan)
+        ->get()
+        ->contains(fn($s) => ! in_array(strtoupper(trim((string) $s->kategori)), $kategoriDiizinkan));
+
+         // Reset session lama jika admin mengubah jumlah_soal
+        $haveMasterEssay = SoalEssay::whereNull('peserta_id')->where(function ($q) use ($kategoriDiizinkan){
+            $q->whereNull('kategori')
+                ->orWhereIn(\Illuminate\Support\Facades\DB::raw('UPPER(TRIM(kategori))'), $kategoriDiizinkan);
+        })
+        ->exists();
+
         $totalSessionRightNow = count($soalTersimpan) + (is_array($essayTersimpan) ? count($essayTersimpan) : 0);
 
         if (
+            $adasoalkategorilain ||
             ($batasSoal > 0 && $totalSessionRightNow !== $batasSoal) ||
             (is_array($essayTersimpan) && empty($essayTersimpan) && $haveMasterEssay && $batasSoal > 1)
         ) {
@@ -108,7 +139,11 @@ class UjianController extends Controller
                     ->values();
             }
         } else {
-            $queryEssay = SoalEssay::whereNull('peserta_id');
+            $queryEssay = SoalEssay::whereNull('peserta_id')
+            ->where(function($q) use ($kategoriDiizinkan){
+                $q->whereNull('kategori')
+                ->orWhereIn(\Illuminate\Support\Facades\DB::raw('UPPER(TRIM(kategori))'), $kategoriDiizinkan);
+            });
 
             if (! empty($jadwal->kategori_soal) && (clone $queryEssay)->where('kategori', $jadwal->kategori_soal)->exists()) {
                 $queryEssay->where('kategori', $jadwal->kategori_soal);
@@ -240,6 +275,7 @@ class UjianController extends Controller
             'message' => 'Ujian berhasil dimulai.',
             'jadwal' => [
                 'id' => $jadwal->id,
+                'tunantra' => (bool) $peserta->tunantra, //jika user tersebut adalah peserta tunanetra maka kondisinya ada true dan menjalankan function khusus tuna netra
                 'judul_ujian' => $jadwal->judul_ujian,
                 'durasi' => $jadwal->durasi,
                 'sisa_detik' => $sisaDetikAsli,
