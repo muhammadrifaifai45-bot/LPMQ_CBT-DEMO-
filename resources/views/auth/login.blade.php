@@ -57,7 +57,6 @@
         const buttonriset = document.getElementById('btnReqlog');
         const btnbtlriset = document.getElementById('btnReqbatal');
 
-
         const alerterror = document.getElementById('AlertError');
 
         const popupreq = document.getElementById('popReqRiset');
@@ -66,7 +65,6 @@
         let emailAktifTerakhir = '';
 
         // POPUP RESET TOKEN
-
         btnbtlriset?.addEventListener('click', function() {
             popupriset?.classList.add('hidden');
             popupriset?.classList.remove('flex');
@@ -74,44 +72,44 @@
 
         buttonriset?.addEventListener('click', async function() {
             const formData = new FormData(formauthen);
-            const emailPeserta = emailAktifTerakhir || formData.get('email_peserta')
-            
+            const emailPeserta = emailAktifTerakhir || formData.get('email_peserta');
+
             buttonriset.disabled = true;
 
             try {
-                const response = await fetch ("{{ route('peserta.request-reset') }}",{
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "X-CSRF-TOKEN": formData.get('_token')
-                },
-                body: JSON.stringify({email_peserta: emailPeserta})
-            });
+                const response = await fetch("{{ route('peserta.request-reset') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-CSRF-TOKEN": formData.get('_token')
+                    },
+                    body: JSON.stringify({ email_peserta: emailPeserta })
+                });
 
-            const hasil = await response.json();
+                const hasil = await response.json();
 
-            if(!response.ok || !hasil.success){
-                alert(hasil.message || "Gagal Mengirim permintaan reset token");
-                return;
+                if (!response.ok || !hasil.success) {
+                    alert(hasil.message || "Gagal Mengirim permintaan reset token");
+                    return;
+                }
+
+                popupriset?.classList.add('hidden');
+                popupriset?.classList.remove('flex');
+
+                popupreq?.classList.remove('hidden');
+                popupreq?.classList.add('flex');
+            } catch (error) {
+                alert("Gagal Terhubung ke Server");
+            } finally {
+                buttonriset.disabled = false;
             }
-            popupriset?.classList.add('hidden');
-            popupriset?.classList.remove('flex');
-
-            popupreq?.classList.remove('hidden');
-            popupreq?.classList.add('flex');
-        }catch(error){
-            alert("gagal Terhubung ke Server");
-        }finally{
-            buttonriset.disabled = false;
-        }
         });
-        
-        btnterkirim?.addEventListener('click', function(){
+
+        btnterkirim?.addEventListener('click', function() {
             popupreq?.classList.add('hidden');
             popupreq?.classList.remove('flex');
         });
-
 
         // LOGIN PESERTA
         formauthen?.addEventListener('submit', async function(e) {
@@ -133,10 +131,8 @@
                 const hasil = await response.json();
 
                 if (!response.ok || !hasil.success) {
-
-                    // Jika akun sedang aktif, tampilkan popup reset token
                     if (response.status === 403) {
-                        emailAktifTerakhir = formData.get('email_peserta')
+                        emailAktifTerakhir = formData.get('email_peserta');
                         popupriset?.classList.remove('hidden');
                         popupriset?.classList.add('flex');
                         return;
@@ -150,41 +146,25 @@
                     return;
                 }
 
-
                 // MENGISI DATA PESERTA SECARA OTOMATIS
                 if (hasil.peserta) {
-                    const inputNik = document.querySelector('#formValidasiPeserta input[name="kode_nik"]');
+                    const inputNip = document.querySelector('#formValidasiPeserta input[name="kode_nip"]');
                     const inputname = document.querySelector('#formValidasiPeserta input[name="nama_peserta"]');
-                    const inputkriteria = document.querySelector('#formValidasiPeserta input[name="kriteria_ujian"]');
-                    const ttl = document.querySelector('#formValidasiPeserta input[name="tanggal_lahir"]');
+                    const inputjabatan = document.querySelector('#formValidasiPeserta [name="jabatan"]');
+                    const inputunitKerja = document.querySelector('#formValidasiPeserta [name="unit_kerja"]');
 
-                    if (inputNik) {
-                        inputNik.value = hasil.peserta.nik || '';
-                    }
-
-                    if (inputname) {
-                        inputname.value = hasil.peserta.nama || '';
-                    }
-
-                    if (inputkriteria) {
-                        inputkriteria.value = hasil.peserta.posisi || '';
-                    }
-
-                    if (ttl && hasil.peserta.tanggal_lahir) {
-                        ttl.value = hasil.peserta.tanggal_lahir.substring(0, 10);
-                    }
+                    if (inputNip) inputNip.value = hasil.peserta.nip || '';
+                    if (inputname) inputname.value = hasil.peserta.nama || '';
+                    if (inputjabatan) inputjabatan.value = hasil.peserta.jabatan || '';
+                    if (inputunitKerja) inputunitKerja.value = hasil.peserta.unit_kerja || '';
 
                     if (hasil.peserta.jenis_kelamin) {
                         const jenkel = document.querySelector(
                             `#formValidasiPeserta input[name="jenis_kelamin"][value="${hasil.peserta.jenis_kelamin}"]`
                         );
-
-                        if (jenkel) {
-                            jenkel.checked = true;
-                        }
+                        if (jenkel) jenkel.checked = true;
                     }
                 }
-
 
                 // ANIMASI PERPINDAHAN KE FORM VALIDASI
                 Swipe?.classList.remove('translate-x-full', 'rounded-l-[30px]');
@@ -204,7 +184,6 @@
                 setTimeout(() => {
                     bannerTextLogin2?.classList.remove('opacity-0');
                 }, 50);
-
             } catch (error) {
                 if (alerterror) {
                     alerterror.textContent = "Gagal terhubung ke server.";
@@ -212,7 +191,6 @@
                 }
             }
         });
-
 
         // SUARA PERINGATAN CBT
         const Peringatan_cbt = sessionStorage.getItem("Peringatan_cbt");
@@ -225,7 +203,6 @@
 
                 const ceksound = setInterval(() => {
                     const daftarsound = window.speechSynthesis.getVoices();
-
                     const soundindo = daftarsound.find(
                         (v) => v.lang === "id-ID" ||
                                v.lang === "id_ID" ||
@@ -234,19 +211,14 @@
 
                     if (soundindo || percobaan >= 10) {
                         clearInterval(ceksound);
-
                         window.speechSynthesis.cancel();
 
                         const soundkeluar = new SpeechSynthesisUtterance(Peringatan_cbt);
-
                         soundkeluar.lang = "id-ID";
                         soundkeluar.volume = 1;
                         soundkeluar.rate = 1;
 
-                        if (soundindo) {
-                            soundkeluar.voice = soundindo;
-                        }
-
+                        if (soundindo) soundkeluar.voice = soundindo;
                         window.speechSynthesis.speak(soundkeluar);
                     }
 
@@ -255,23 +227,19 @@
             }
         }
 
-
-        // FORM VALIDASI PESERTA
+        // FORM KONFIRMASI DATA PESERTA (BUKA POPUP YAKIN)
         formValidasiPeserta?.addEventListener('submit', function(e) {
             e.preventDefault();
 
             const formData = new FormData(formValidasiPeserta);
 
             sessionStorage.setItem('peserta_validasi', JSON.stringify({
-                tanggal_lahir: formData.get('tanggal_lahir'),
-                jenis_kelamin: formData.get('jenis_kelamin'),
-                konfirmasi_token: formData.get('konfirmasi_token')
+                jenis_kelamin: formData.get('jenis_kelamin')
             }));
 
             confirmvalidation?.classList.remove('hidden');
             confirmvalidation?.classList.add('flex');
         });
-
 
         // TOMBOL KEMBALI POPUP
         buttonkembali?.addEventListener('click', function() {
@@ -279,44 +247,37 @@
             confirmvalidation?.classList.remove('flex');
         });
 
+        // TOMBOL SETUJU -> SIMPAN DATA & LANJUT KE HALAMAN TOKEN
+        buttonsetuju?.addEventListener('click', async function() {
+            const formData = new FormData(formValidasiPeserta);
 
-            // TOMBOL SETUJU / MULAI MENGERJAKAN
-            buttonsetuju?.addEventListener('click', async function() {
+            buttonsetuju.disabled = true;
 
-                const formData = new FormData(formValidasiPeserta);
+            try {
+                const response = await fetch("{{ route('peserta.simpanvalidasi') }}", {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: formData
+                });
 
-                buttonsetuju.disabled = true;
+                const hasil = await response.json();
 
-                try {
-                    const response = await fetch("{{ route('peserta.simpanvalidasi') }}", {
-                        method: "POST",
-                        headers: {
-                            "Accept": "application/json",
-                            "X-Requested-With": "XMLHttpRequest"
-                        },
-                        body: formData
-                    });
-
-                    const hasil = await response.json();
-
-                    if (!response.ok || !hasil.success) {
-                        alert(hasil.message || "Validasi peserta gagal.");
-                        return;
-                    }
-
-                    sessionStorage.removeItem('peserta_validasi');
-
-                    window.location.href = hasil.redirect;
-
-                } catch (error) {
-                    alert("Gagal terhubung ke server. Silakan coba lagi.");
-
-                } finally {
-                    buttonsetuju.disabled = false;
+                if (!response.ok || !hasil.success) {
+                    alert(hasil.message || "Validasi peserta gagal.");
+                    return;
                 }
-            });
 
-        </script>
-
-    </body>
-    </html>
+                sessionStorage.removeItem('peserta_validasi');
+                window.location.href = hasil.redirect;
+            } catch (error) {
+                alert("Gagal terhubung ke server. Silakan coba lagi.");
+            } finally {
+                buttonsetuju.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

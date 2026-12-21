@@ -18,10 +18,11 @@ class JadwalUjian extends Model
        'passing_grade',
     ];
 
-    protected $casts = [
+   protected $casts = [
         'tanggal_ujian' => 'date',
+        'kode_akses_expired_at' => 'datetime',
         'is_active' => 'boolean',
-   ];
+    ];
 
      public function hasilUjians(){
         return $this->hasMany(HasilUjian::class);

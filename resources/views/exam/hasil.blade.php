@@ -133,10 +133,10 @@
                     </div>
 
                     <div class="grid grid-cols-[1fr_auto_1.5fr] gap-2 px-3 py-2 bg-green-50 border-b border-gray-100">
-                        <span class="text-gray-600">NIK</span>
+                        <span class="text-gray-600">NIP</span>
                         <span class="text-gray-500">:</span>
                         <span class="font-medium text-gray-800 break-words">
-                            {{ $hasil->peserta->NIK ?? '-' }}
+                            {{ $hasil->peserta->NIP ?? '-' }}
                         </span>
                     </div>
 

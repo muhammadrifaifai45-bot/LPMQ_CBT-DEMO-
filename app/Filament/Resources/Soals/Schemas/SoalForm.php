@@ -43,23 +43,42 @@ class SoalForm
                     ->label('Pertanyaan')
                     ->required()
                     ->rows(4)
+                    ->extraInputAttributes([
+                        'dir' => 'auto',
+                    ])
                     ->columnSpanFull(),
 
-                TextInput::make('opsi_a')
+                Textarea::make('opsi_a')
                     ->label('Opsi A')
-                    ->required(),
+                    ->required()
+                    ->rows(2)
+                    ->extraInputAttributes([
+                        'dir' => 'auto',
+                    ]),
 
-                TextInput::make('opsi_b')
+                Textarea::make('opsi_b')
                     ->label('Opsi B')
-                    ->required(),
+                    ->required()
+                    ->rows(2)
+                    ->extraInputAttributes([
+                        'dir' => 'auto',
+                    ]),
 
-                TextInput::make('opsi_c')
+                Textarea::make('opsi_c')
                     ->label('Opsi C')
-                    ->required(),
+                    ->required()
+                    ->rows(2)
+                    ->extraInputAttributes([
+                        'dir' => 'auto',
+                    ]),
 
-                TextInput::make('opsi_d')
+                Textarea::make('opsi_d')
                     ->label('Opsi D')
-                    ->required(),
+                    ->required()
+                    ->rows(2)
+                    ->extraInputAttributes([
+                        'dir' => 'auto',
+                    ]),
 
                 CheckboxList::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
