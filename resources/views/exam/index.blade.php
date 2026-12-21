@@ -29,11 +29,22 @@
 
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
-        <x-exam.kartupertanyaan />
+    
+        <div class="w-[96%] max-w-[1520px]  mx-auto my-auto">
+            <div class="w-full bg-white rounded-[24px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hiddenmin-h-[680px] lg:min-h-[72vh]">
+                
+                <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
+                    <x-exam.kartupertanyaan />
+                </div>
+    
+                <x-exam.daftarsoal />
+            </div>
+        </div>
+    
         <x-exam.footer />
     </div>
-
-    <x-exam.daftarsoal />
+    
+    
     <x-exam.popupexit />
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
@@ -139,7 +150,7 @@
         let JawabanSementara = {};
         let posisition_soal = 0;
         let sisaDetik = 0;
-        let intervalTimer = null;
+        let intervalTimer = null;   
         let sedangSubmit = false;
 
         const STORAGE_KEY = `cbt_jawaban_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
@@ -246,7 +257,7 @@
         // MEMULAI UJIAN DARI DATABASE
         // ==========================================
 
-        async function mulaiUjian() {
+        async function mulaiUjian() {                     
             try {
                 const response = await fetch(
                     "{{ route('ujian.mulai') }}", {
@@ -261,12 +272,16 @@
                 );
 
                 const data = await response.json();
-
+    
                 if (!response.ok || !data.success) {
                     alert(data.message || "Gagal memulai ujian.");
                     window.location.href = "{{ route('login') }}";
                     return;
                 }
+
+                 // untuk mengecek nilai true/false pada peserta tunaentra
+                 ModeTunaNetra = Boolean(data.jadwal?.tunantra);
+
 
                 sectionsData = Array.isArray(data.sections) && data.sections.length > 0
                     ? data.sections
@@ -326,6 +341,14 @@
                 mulaiTimer();
                 setAktifSection(0, "kanan");
 
+                  // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
+            if(ModeTunaNetra){
+                const PanduanAwal = "Selamat Datang di ujian internal LPMQ berbabis cbt." + "Berikut panduan menggunakan tombol: Tekan angka satu untuk membacakan sekaligus memilih jawaban opsi A, angka 2  untuk membacakan sekaligus memilih jawaban opsi b, angka 3 untuk membacakan sekaligus memilih jawaban opsi c, Angka 4 untuk membacakan sekaligus memilih jawaban opsi d" +
+                                    "Tekan tompol spasi pada bagian bawah keyboard untuk membacakan ulang soal yang tersedia." +
+                                    "Tekan panah kanan untuk soal berikutnya, dan tekan panah kiri  untuk soal sebelumnnya, Serta tekan tombol R untuk menandai jawaban yang mungkin masih ragu ragu";
+                BacakanSoalLengkap(PanduanAwal);
+            }
+
             } catch (error) {
                 console.error("Kesalahan memulai ujian:", error);
                 alert("Terjadi kesalahan saat menghubungkan ke server.");
@@ -336,6 +359,8 @@
         // ==========================================
 
         function menampilkansoal(index, arah = "kanan") {
+          const urutanAngka = {A: "1", B: "2", C: "3", D:"4"};
+          
             if (!BankSoal[index]) return;
             const soal = BankSoal[index];
 
@@ -390,8 +415,13 @@
                     optionjawaban.innerHTML = "";
 
                     for (const [kode, teks] of Object.entries(soal.option)) {
-                        const label = document.createElement("label");
+                        const label = document.createElement("label")
+                        //   agar suara aktif saat mouse melwati label pilihan jawaban ya                        
+                         label.addEventListener("mouseenter",()=>{
+                            bacakanSuara(`Pilihan ${urutanAngka[kode]}, ${kode}:${teks}`);
+                         });
 
+            
                         label.className =
                             "flex items-center gap-3 cursor-pointer select-none w-fit group";
 
@@ -444,6 +474,7 @@
                                 JawabanSementara[soal.id] = kode;
                                 simpanKeLocal();
                                 renderStatusSoal();
+                                bacakanSuara(`Anda memilih jawaban ${urutanAngka[kode]}, ${kode}: ${teks}. Tekan panah kanan untuk ke soal berikutnya`)
                             });
                         }
 
@@ -623,7 +654,7 @@
                 button.type = "button";
                 button.dataset.index = index;
                 button.className =
-                    "soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer";
+                    "soal-item w-11 h-11 aspect-square rounded-[8px] text-sm font-bold flex items-center justify-center shadow-xs transition-all cursor-pointer"
 
                 button.textContent = soal.nomor;
 
@@ -653,26 +684,20 @@
                 const isaktif = index === posisition_soal;
                 const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
 
-                if (isaktif) {
-                    btn.style.backgroundColor = istidakyakin ? "#FEF08A" : "#FFFFFF";
-                } else if (istidakyakin) {
-                    btn.style.backgroundColor = "#FACC15";
+                if (istidakyakin) {
+                 btn.style.backgroundColor = "#FACC15"; 
                 } else if (sudahDijawab) {
-                    btn.style.backgroundColor = "#058C14";
+                 btn.style.backgroundColor = "#2563EB"; 
                 } else {
-                    btn.style.backgroundColor = "#E9E9E9";
+                btn.style.backgroundColor = "#EF4444"; 
+                }
+                if (istidakyakin) {
+                     btn.style.color = "#1F2937"; 
+                } else {
+                    btn.style.color = "#FFFFFF"; 
                 }
 
-                if (isaktif) {
-                    btn.style.color = istidakyakin ? "#854D0E" : "#2196F3";
-                } else if (istidakyakin) {
-                    btn.style.color = "#1F2937";
-                } else if (sudahDijawab) {
-                    btn.style.color = "#FFFFFF";
-                } else {
-                    btn.style.color = "#1F2937";
-                }
-
+                
                 btn.style.border = isaktif ? "2px solid #2196F3" : "none";
                 btn.style.fontWeight = isaktif ? "600" : "500";
                 btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
@@ -1083,7 +1108,7 @@
                     clearInterval(intervalRedirectTonilai)
                     window.location.href = urlredirect;
                 }
-            }, 1000);
+            }, 10000);
         }
 
         btnSelanjutnyaWaktuHabis.addEventListener("click", () =>{
@@ -1118,6 +1143,131 @@
                 console.error("Gagal Mengirim Jawabana Otomatis sat waktuhabsi:", error);
             }
         }
+
+        // deklari variable khusus untuk peserta tuna netra
+        let ModeTunaNetra = false;
+        let SuaraIndonesia = null;
+        // let STORAGE_KEY = "cbt_lmpq_backup";
+
+        function muatSuaraIndonesia(){
+            if(!("speechSynthesis" in window)) return; //untuk mengecek browser mendukung fitur suara atau tidak 
+            const DaftarSuara = window.speechSynthesis.getVoices();
+
+            SuaraIndonesia = DaftarSuara.find((v) => v.lang.includes("id") || v.lang.includes("ID")) || null; //mencari kode suara id (indonesia)
+        }
+
+        if("speechSynthesis" in window){
+            muatSuaraIndonesia();
+            window.speechSynthesis.onvoiceschanged = muatSuaraIndonesia;
+        }
+
+        function bacakanSuara(teks, paksa = false){
+            if(!ModeTunaNetra && !paksa) return; //opperator perbandingan agar function berhenti jika peserta bukan pengidap atau masuk dalam kategori tunanetra
+
+            if(!("speechSynthesis" in window) || !teks) return; //pengamanan jika browser tidak mendukung suara atau teks kosong
+          
+            window.speechSynthesis.cancel(); // agar suara sebelumnya tidak menumpuk 
+
+            const ucapan = new SpeechSynthesisUtterance(teks);
+            ucapan.lang = "id-ID"; //pelafalan bahasa indonesia dengan kode id-ID
+            ucapan.rate = 0.95; //durasi suara
+            ucapan.pitch = 1.0; 
+
+            if(SuaraIndonesia){
+                ucapan.voice = SuaraIndonesia;
+            }
+
+            window.speechSynthesis.speak(ucapan);
+        }
+
+        // function untuk bacakan soal lengkap
+        function BacakanSoalLengkap(teksPembuka = ""){
+            if(!ModeTunaNetra) return;
+
+            const soal = BankSoal[posisition_soal]; //mengambil posisi soal yang sedang tampil
+            if(!soal) return;
+            const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori || ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
+        
+        
+        if(soal.tipe === "essay"){
+            const NaskahEssay = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Uraian essay no ${soal.nomor}.${soal.pertanyaan}. Silahkan Ketikan jawaban anda di dalam kotak teks yang tersedia, Lalu tekan panah kanan untuk melanjutkan`;   
+            bacakanSuara(NaskahEssay);
+            return;
+        }
+
+        const NaskahPg = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Nomor ${soal.nomor}.${soal.pertanyaan}.` +
+            `Pilihan 1 A: ${soal.option.a}.` +
+            `Pilihan 2 B: ${soal.option.b }.` +
+            `Pilihan 3 C: ${soal.option.c}.` +
+            `Pilihan 4 D: ${soal.option.d}.` +
+            `Tekan Angka 1, 2, 3, atau 4 untuk memilih jawaban atau tekan spasi untuk mengulang soal.`;
+             bacakanSuara(NaskahPg);
+    }
+
+     document.addEventListener("keydown", function(e){
+    // untuk memastikan jika user tersebut tunanetra atau bukan jika bukan maka tidak di jalankan indikator keyboard nya
+        if(!ModeTunaNetra) return;
+
+        // dekalrasi variable ElementAktif untuk memastikan melalu pengkondisian element yang aktif 
+        const ElementAktif = document.activeElement;
+        if(ElementAktif && (ElementAktif.tagName === "TEXTAREA" || (ElementAktif.tagName === "INPUT" && ElementAktif.type === "text"))){
+            return;;
+        }
+
+        // jika popupkonfirmasi pindah kategori klik 'Enter' untuk menyetujui dan lanjut
+        const popupkat = document.getElementById("PopupNextSection");
+        if(popupkat && !popupkat.classList.contains("hidden")){
+            if (e.key === "Enter"){
+                e.preventDefault();
+                document.getElementById("btnYakinNextSection")?.click();
+            }
+            return;
+        }
+        // penyimpan key keyboard untuk jawaban a-d mengclikc key keyboard 1-4
+        const PetaAngkaKeOpsi = {"1" : "A", "2" : "B", "3" : "C", "4" : "D"};
+        if(PetaAngkaKeOpsi[e.key]){
+            e.preventDefault();
+            const kodeOpsi = PetaAngkaKeOpsi[e.key];
+            // function paramether mencari opsi radio button A-d
+            const radioTarget = document.querySelector(`input[name="jawaban_soal"][value="${kodeOpsi}"]`);
+            if(radioTarget && !radioTarget.disabled){
+                radioTarget.checked = true;
+                radioTarget.dispatchEvent(new Event("change")); //memicu event agar suara muncul ketika di click key dan tersimpan
+            }
+            return;
+        }
+        // key keyboard spasi untuk mengulang pembacaan soal
+        if(e.code === "Space" || e.key === " "){
+            e.preventDefault();
+            BacakanSoalLengkap("Mengulang Soal.");
+            return;
+        }
+
+        // key keyboard panah kanan untuk ke soal selanjutnya
+        if(e.key == "ArrowRight"){
+            e.preventDefault();
+            buttonselanjutnya?.click(); //menjalankan button selanjutnya agar button tersebut terprogra, dan jalan
+            return;
+        }
+
+        // key keyboard untuk ke soal sebelumnya
+        if(e.key == "ArrowLeft"){
+            e.preventDefault();
+            buttonsebelum?.click();
+            return;
+        }
+
+        //pengkondisian untuk membatalkan status ragu ragu pada soal khusus peserta yang memilki status tunarungu
+        if(e.key.toLowerCase() === "r"){
+            e.preventDefault();
+            const rbRagu = document.getElementById("checkTidakYakin") || document.getElementById("checkTidakYakin");
+            if(cbragu && !cbragu.disabled){
+                cbragu.checked = !cbragu.checked;
+                cbragu.dispatchEvent(new Event("change"));
+                bacakanSuara(cbragu.checked ? "Soal ditandai ragu ragu.":"tanda ragu-ragu di batalkan.");
+            }
+        }
+     });
 
 
         mulaiUjian();

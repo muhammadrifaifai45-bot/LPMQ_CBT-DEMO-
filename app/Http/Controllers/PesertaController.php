@@ -55,18 +55,24 @@ class PesertaController extends Controller
         $peserta->status_login = 'aktif';
         $peserta->save();
 
+        // Bersihkan flag tahap sebelumnya sebelum memulai sesi baru
+        session()->forget([
+            'peserta_data_lengkap',
+            'peserta_siap_ujian',
+            'jadwal_ujian_id',
+        ]);
+
         session([
             'peserta_authen_id' => $peserta->id,
         ]);
 
-      return response()->json([
+        return response()->json([
             'success' => true,
             'peserta' => [
-                'nip' => $peserta->nip ?? $peserta->NIP,
+                'nip' => $peserta->nip,
                 'nama' => $peserta->nama,
-                'jabatan' => $peserta->jabatan ?? $peserta->posisi,
+                'jabatan' => $peserta->jabatan,
                 'unit_kerja' => $peserta->unit_kerja,
-                'tanggal_lahir' => $peserta->tanggal_lahir,
                 'jenis_kelamin' => $peserta->jenis_kelamin,
             ],
         ]);
@@ -83,103 +89,89 @@ class PesertaController extends Controller
             ], 401);
         }
 
-        $kodeInput = strtoupper(trim($request->konfirmasi_token));
+        $validated = $request->validate([
+            'kode_nip' => ['nullable', 'string', 'max:30'],
+            'nama_peserta' => ['nullable', 'string', 'max:50'],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'unit_kerja' => ['nullable', 'string', 'max:100'],
+            'jenis_kelamin' => ['nullable', 'in:L,P'],
+        ]);
 
-        $jadwal = JadwalUjian::where('kode_akses', $kodeInput)->first();
-
-        if (! $jadwal || ! $jadwal->is_active) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Token Ujian tidak valid atau jadwal belum aktif.',
-            ], 422);
+        if (! empty($validated['nama_peserta'])) {
+            $peserta->nama = $validated['nama_peserta'];
         }
 
-        if (
-            ! $jadwal->kode_akses_expired_at ||
-            now()->greaterThanOrEqualTo($jadwal->kode_akses_expired_at)
-        ) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Token Ujian sudah expired (batas 10 menit). Minta token terbaru ke proktor.',
-            ], 410);
+        if (! empty($validated['kode_nip'])) {
+            $peserta->nip = $validated['kode_nip'];
         }
 
-       // Simpan data yang diisi peserta
-        if ($request->filled('nama_peserta')) {
-            $peserta->nama = $request->nama_peserta;
-        }
-        if ($request->filled('kode_nip')) {
-            $peserta->nip = $request->kode_nip;
+        if (! empty($validated['jabatan'])) {
+            $peserta->jabatan = $validated['jabatan'];
         }
 
-        if ($request->filled('jabatan')) {
-            $peserta->jabatan = $request->jabatan;
-        }
-        
-        if ($request->filled('unit_kerja')) {
-            $peserta->unit_kerja = $request->unit_kerja;
+        if (! empty($validated['unit_kerja'])) {
+            $peserta->unit_kerja = $validated['unit_kerja'];
         }
 
-        if ($request->filled('jenis_kelamin')) {
-            $peserta->jenis_kelamin = $request->jenis_kelamin;
+        if (! empty($validated['jenis_kelamin'])) {
+            $peserta->jenis_kelamin = $validated['jenis_kelamin'];
         }
 
         $peserta->save();
 
         session([
-            'peserta_siap_ujian' => true,
-            'jadwal_ujian_id' => $jadwal->id,
+            'peserta_data_lengkap' => true,
         ]);
 
         return response()->json([
             'success' => true,
-            'redirect' => route('ujian.index'),
+            'redirect' => route('ujian.token.form'),
         ]);
     }
 
     // Bagian request reset token dari user to admin
-
     public function requestReset(Request $req)
     {
         $req->validate([
-            'email_peserta' => 'required|email'
+            'email_peserta' => 'required|email',
         ]);
 
         $peserta = Peserta::where('email', $req->email_peserta)->first();
 
-        if(! $peserta){
+        if (! $peserta) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data Peserta tidak ditemukan'
-            ],404);
+                'message' => 'Data Peserta tidak ditemukan',
+            ], 404);
         }
 
-        if($peserta->status_login !== 'aktif'){
+        if ($peserta->status_login !== 'aktif') {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun sedang dalam tidak Aktif'
-            ],422);
+                'message' => 'Akun sedang dalam tidak Aktif',
+            ], 422);
         }
+
         $peserta->minta_reset_login = true;
         $peserta->reset_diminta_at = now();
         $peserta->save();
 
         return response()->json([
             'success' => true,
-            'message' => 'permintaan token berhasil dikirim ke proktor'
+            'message' => 'permintaan token berhasil dikirim ke proktor',
         ]);
     }
 
-    // Cek token buat ambil kode_akses aktif dari bataas waktu exp
-
-    public function cekTokenTerbaru(){
+    // Cek token buat ambil kode_akses aktif dari batas waktu exp
+    public function cekTokenTerbaru()
+    {
         $jadwalAktif = JadwalUjian::query()
-        ->where('is_active',true)
-        ->whereNotNull('kode_akses')
-        ->latest('id')
-        ->first();
+            ->where('is_active', true)
+            ->whereNotNull('kode_akses')
+            ->latest('id')
+            ->first();
 
-        if(! $jadwalAktif){
+        if (! $jadwalAktif) {
             return response()->json([
                 'success' => false,
                 'kode_akses' => null,
@@ -193,16 +185,14 @@ class PesertaController extends Controller
         ]);
     }
 
-
-    // untuk kartu ujian
-    public function cetakKartuUjian($id){
+    // Untuk kartu ujian
+    public function cetakKartuUjian($id)
+    {
         $peserta = Peserta::findOrFail($id);
 
-        // untuk mengatur ukuran berdasarkan file blade tadi
         $pdf = Pdf::loadView('pdf.tanda-bukti-ujian', compact('peserta'))
-            ->setPaper('a4','portrait');
+            ->setPaper('a4', 'portrait');
 
-        return $pdf->stream('Kartu-Peserta-'. ($peserta->NIP ?? $peserta->id) . '.pdf');
+        return $pdf->stream('Kartu-Peserta-' . ($peserta->nip ?? $peserta->id) . '.pdf');
     }
 }
-
