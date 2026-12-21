@@ -501,4 +501,14 @@ class UjianController extends Controller
         return strtoupper(trim((string) $jawab))
             === strtoupper(trim((string) $kunci));
     }
+
+
+    public function MulaiTimerTunanetra(){
+        // mencari id peserta berdasarkan session yang aktif sesuai jadwal
+        $pesertaID = session('ujian_peserta_id') ?? session('peserta_authen_id');
+        $JadwalId  = session('ujian_jadwal_id') ?? session ('jadwal_ujian_id');
+
+    }
 }
+
+

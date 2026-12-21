@@ -1,4 +1,4 @@
-<section class="w-full max-w-[1140px] mx-auto bg-[#FFFFFF] rounded-[20px] shadow-xl p-6 md:p-10 min-h-[420px] flex flex-col justify-between relative">
+<section class="w-full bg-[#FFFFFF] rounded-[18px] border border-gray-100 shadow-[0_6px_24px_rgba(0,0,0,0.07)] p-5 md:p-6 min-h-[340px] flex flex-col justify-between relative">
     <div class="flex items-center justify-between mb-4">
                 
      <span id="badgeTipeSoal" class="px-3 py-1 rounded-[20px] shadow-xl p-6 md:-10 min-h-[420px] flex flex-col justify-between relative">
@@ -19,13 +19,13 @@
             Soal Pengerjaan
         </h2>
 
-        <p id="teksSoal" class="text-gray-800 text-sm md:text-[15px] leading-relaxed mb-8">
+        <p id="teksSoal" class="text-gray-800 text-sm md:text-[25px] leading-relaxed mb-8">
             memuat Pertanyaan...
         </p>
 
         <div id="opsiJwban" class="space-y-3.5">
             @foreach ( ['A' => 'Ayam', 'B' => 'Ayam', 'C' => 'Ayam', 'D' => 'Ayam'] as $kode => $teks)
-            <label class="flex items-center gap-3 cursor-pointer select-none w-fit group" >
+            <label class=" flex items-center gap-3 cursor-pointer select-none w-fit group" >
                 <span class="relative flex items-center justify-center w-4 h-4">
                     <input type="radio" name="jawaban_soal" value="{{ $kode }}" class="peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer">
                              <svg class="w-2.5 h-2.5 text-white hidden peer-checked:block pointer-events-none absolute" viewBox="0 0 20 20" fill="currentColor">

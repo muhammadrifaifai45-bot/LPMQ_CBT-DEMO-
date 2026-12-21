@@ -30,19 +30,32 @@
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
     
-        <div class="w-[96%] max-w-[1520px]  mx-auto my-auto">
-            <div class="w-full bg-white rounded-[24px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hiddenmin-h-[680px] lg:min-h-[72vh]">
+        
+        <div class="w-[94%] max-w-[1380px] mx-auto my-3">
+            <div class="w-full bg-white rounded-[22px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hidden min-h-[480px]">
                 
-                <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
-                    <x-exam.kartupertanyaan />
+                <div class="flex-1 p-5 md:p-7 flex flex-col justify-between">
+                    <div class="w-full">
+                        <x-exam.kartupertanyaan />
+                    </div>
+    
+                    <div class="w-full mt-4 flex items-center justify-start">
+                        <label class="inline-flex items-center justify-center gap-2.5 px-5 py-2 bg-[#FACC15] hover:bg-[#EAB308] active:scale-[0.98] text-gray-900 font-semibold text-xs md:text-sm rounded-xl shadow-sm transition-all cursor-pointer select-none">
+                            <input type="checkbox" id="checkTidakYakin" class="w-4 h-4 rounded border-gray-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                            <span>Tidak Yakin</span>
+                        </label>
+                    </div>
                 </div>
     
+               
                 <x-exam.daftarsoal />
+    
             </div>
         </div>
     
         <x-exam.footer />
     </div>
+    
     
     
     <x-exam.popupexit />
@@ -772,7 +785,7 @@
                 clearInterval(intervalTimer);
             }
 
-            // waktu target selesau dnegan mengkalulasikan format hari dan waktu saat ini dengan sisa detik
+            // waktu target selesai dnegan mengkalulasikan format hari dan waktu saat ini dengan sisa detik
             const WaktuTargetSelesai = Date.now() + (sisaDetik * 1000);
             tampilkanWaktu();
 
@@ -790,24 +803,54 @@
             }, 1000);
         }
 
+        // penyimpan alert waktu 5 menit untuk mencegah muncul pop up berkali kali
+        let AlertWaktu5menit = false;
+
+
+        function Peringatanwaktusisa5mnt(){
+            if(AlertWaktu5menit) return;
+            AlertWaktu5menit = true;
+
+            // jika user seorang tunanetra maka mengambil function bacakan suara agar pop up nya bisa mengeluarkan suara
+            if(typeof ModeTunaNetra !== "undefined" && ModeTunaNetra){
+                bacakanSuara("Perhatian Waktu pengerjaan anda tersisa 5 menit manfaatkan waktu anda dengan baik dan benar")
+            }
+
+            alert("Perhatian! Waktu Pengerjaan ujian anda tersisa 5 menit silahkan manafaat waktu anda dnegan sebaik baiknya")
+        }
+
+
         function tampilkanWaktu() {
             const jam = Math.floor(sisaDetik / 3600);
             const menit = Math.floor((sisaDetik % 3600) / 60);
-            const detik = sisaDetik % 60;
+            const detik = sisaDetik % 60;   
 
-            if (eljam) {
-                eljam.textContent = jam;
-            }
 
-            if (elmenit) {
-                elmenit.textContent =
-                    String(menit).padStart(2, "0");
-            }
+           if(eljam) eljam.textContent = jam
+           if(elmenit) elmenit.textContent = String(menit).padStart(2,"0")
+           if(eldetik) eldetik.textContent = String(detik).padStart(2,"0")
 
-            if (eldetik) {
-                eldetik.textContent =
-                    String(detik).padStart(2, "0");
-            }
+
+           const ElementAngkaTimer = [eljam,elmenit,eldetik];
+
+        //    Menggunakan perulangan agar setiap detik untuk mengubah warna nya jika di bawah detik 300 atau di bawah 5 menit
+           if(sisaDetik> 0 && sisaDetik <= 300){
+            ElementAngkaTimer.forEach((el) => {
+                if (el) el.style.color = "#DC2626";
+            });
+
+            Peringatanwaktusisa5mnt();
+            // kondisi 3 jika waktu di bawah atau sudah memasuki sepuluh menit
+           }else if (sisaDetik> 300 && sisaDetik <=600){
+                ElementAngkaTimer.forEach((el) => {
+                    if (el)el.style.color = "#D97706";
+                });
+           }else{
+            ElementAngkaTimer.forEach((el) => {
+                if(el)el.style.color = "#111827"
+            })
+           }
+           
         }
 
         // ==========================================
