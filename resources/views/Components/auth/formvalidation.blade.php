@@ -17,7 +17,7 @@
         <x-ui.input name="jabatan" label="JABATAN" required />
         <x-ui.input name="unit_kerja" label="UNIT KERJA" required />
 
-        <div class="w-full pt-0.5">
+        <div class="w-full pt-0.5 pb-1">
             <span class="block text-[11px] font-medium text-gray-800 mb-1.5">Jenis Kelamin</span>
 
             <div class="flex items-center gap-6">
@@ -53,10 +53,6 @@
                     <span class="text-xs text-gray-500">Perempuan</span>
                 </label>
             </div>
-        </div>
-
-        <div class="pb-1">
-            <x-ui.input type="text" name="konfirmasi_token" placeholder="Masukan Token" required />
         </div>
 
         <x-ui.button type="submit">

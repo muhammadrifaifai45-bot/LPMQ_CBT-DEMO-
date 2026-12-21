@@ -18,13 +18,23 @@ class JadwalUjian extends Model
        'passing_grade',
     ];
 
-    protected $casts = [
+   protected $casts = [
         'tanggal_ujian' => 'date',
+        'kode_akses_expired_at' => 'datetime',
         'is_active' => 'boolean',
-   ];
+    ];
 
      public function hasilUjians(){
         return $this->hasMany(HasilUjian::class);
+    }
+
+    public function soalsTerpilih(){
+        return $this->hasMany(Soal::class, 'used_in_jadwal_id');
+    }
+
+    public function soalEssayTerpilih(){
+        return $this->hasMany(SoalEssay::class, 'used_in_jadwal_id')
+        ->whereNull('peserta_id');
     }
 
     public function soals(){

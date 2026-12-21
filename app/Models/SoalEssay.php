@@ -13,6 +13,12 @@ class SoalEssay extends Model
         'kategori',
         'pertanyaan',
         'jawaban',
+        'kategori_id',
+        'batch_import',
+        'used_in_jadwal_id',
+        'gambar',
+        'deskripsi_gambar',
+        'bobot_poin'
    ];   
    
 
@@ -22,5 +28,13 @@ class SoalEssay extends Model
 
    public function JadwalUjian(){
     return $this->belongsTo(JadwalUjian::class);
+   }
+
+   public function usedInJadwal(){
+      return $this->belongsTo(JadwalUjian::class, 'used_in_jadwal_id');
+   }
+
+   public function masterKategori(){
+      return $this->belongsTo(Kategori::class, 'kategori_id');
    }
 }

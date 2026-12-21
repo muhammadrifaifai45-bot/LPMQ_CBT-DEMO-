@@ -3,7 +3,8 @@
 namespace App\Filament\Resources\Soals\Schemas;
 
 use App\Models\Kategori;
-use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -48,6 +49,29 @@ class SoalForm
                     ])
                     ->columnSpanFull(),
 
+                Select::make('tingkat_kesulitan')
+                    ->label('Tingkat Kesulitan')
+                    ->options([
+                        'mudah' => 'Mudah',
+                        'sedang' => 'Sedang',
+                        'susah' => 'Susah',
+                    ])
+                    ->default('sedang')
+                    ->required(),
+
+                FileUpload::make('gambar')
+                    ->label('Gambar Soal (Opsional)')
+                    ->image()
+                    ->disk('public')
+                    ->directory('soal-images')
+                    ->visibility('public')
+                    ->maxSize(2048)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
+
+                Textarea::make('deskripsi_gambar')
+                    ->label('Deskripsi Gambar (Opsional)')
+                    ->rows(2),
+
                 Textarea::make('opsi_a')
                     ->label('Opsi A')
                     ->required()
@@ -80,7 +104,7 @@ class SoalForm
                         'dir' => 'auto',
                     ]),
 
-                CheckboxList::make('kunci_jawaban')
+                Radio::make('kunci_jawaban')
                     ->label('Kunci Jawaban')
                     ->options([
                         'A' => 'A',
@@ -88,7 +112,7 @@ class SoalForm
                         'C' => 'C',
                         'D' => 'D',
                     ])
-                    ->columns(4)
+                    ->inline()
                     ->required(),
             ]);
     }
