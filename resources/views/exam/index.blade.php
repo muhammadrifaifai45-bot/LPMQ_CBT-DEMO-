@@ -29,27 +29,28 @@
 
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
-    
+
         <div class="w-[96%] max-w-[1520px]  mx-auto my-auto">
-            <div class="w-full bg-white rounded-[24px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hiddenmin-h-[680px] lg:min-h-[72vh]">
-                
+            <div
+                class="w-full bg-white rounded-[24px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hidden min-h-[680px] lg:min-h-[72vh]">
+
                 <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
                     <x-exam.kartupertanyaan />
                 </div>
-    
+
                 <x-exam.daftarsoal />
             </div>
         </div>
-    
+
         <x-exam.footer />
     </div>
-    
-    
+
+
     <x-exam.popupexit />
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
     <x-exam.popup-kategori />
-    <x-exam.popupwaktuhabis/>
+    <x-exam.popupwaktuhabis />
 
     <script>
         // ==========================================
@@ -98,6 +99,18 @@
                 return nilai.length > 0;
             }
             return nilai !== undefined && nilai !== null && String(nilai).trim() !== "";
+        }
+
+        function sudahMenjawabSoal(soal, tipeSection = null) {
+            if (!soal) return false;
+            const tipe = tipeSection || soal.tipe || "pg";
+
+            if (tipe === "essay") {
+                const teks = JawabanEssaySementara[soal.id];
+                return teks !== undefined && teks !== null && String(teks).trim() !== "";
+            }
+
+            return sudahMenjawabPG(JawabanSementara[soal.id]);
         }
 
         let BankSoal = [];
@@ -150,28 +163,32 @@
         let JawabanSementara = {};
         let posisition_soal = 0;
         let sisaDetik = 0;
-        let intervalTimer = null;   
+        let intervalTimer = null;
         let sedangSubmit = false;
 
-        const STORAGE_KEY = `cbt_jawaban_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? $jadwal_id ?? 'jadwal' }}`;
-        const RAGU_KEY = `cbt_ragu_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? 'jadwal' }}`
-        
-        function simpanKeLocal(){
+        const STORAGE_KEY = `cbt_jawaban_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? ($jadwal_id ?? 'jadwal') }}`;
+        const RAGU_KEY = `cbt_ragu_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? 'jadwal' }}`;
+        const ESSAY_KEY = `cbt_essay_{{ $peserta->id ?? 'peserta' }}_{{ $jadwal->id ?? 'jadwal' }}`;
+
+        function simpanKeLocal() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(JawabanSementara));
             localStorage.setItem(RAGU_KEY, JSON.stringify(TidakYakinSementara));
+            localStorage.setItem(ESSAY_KEY, JSON.stringify(JawabanEssaySementara));
         }
 
-        function recoverFromLocal(){
-            try{
-            const savedJawaban = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-            const savedRagu = JSON.parse(localStorage.getItem(RAGU_KEY)|| '{}');
-            Object.assign(JawabanSementara, savedJawaban);
-            Object.assign(TidakYakinSementara, savedRagu);
-            }catch(e){
+        function recoverFromLocal() {
+            try {
+                const savedJawaban = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const savedRagu = JSON.parse(localStorage.getItem(RAGU_KEY) || '{}');
+                const savedEssay = JSON.parse(localStorage.getItem(ESSAY_KEY) || '{}');
+                Object.assign(JawabanSementara, savedJawaban);
+                Object.assign(JawabanEssaySementara, savedEssay);
+                Object.assign(TidakYakinSementara, savedRagu);
+            } catch (e) {
                 console.error("Gagal Membaca localStorage:", e);
             }
         }
-        
+
 
         // menyimpan jawaban essay
         let JawabanEssaySementara = {};
@@ -257,7 +274,7 @@
         // MEMULAI UJIAN DARI DATABASE
         // ==========================================
 
-        async function mulaiUjian() {                     
+        async function mulaiUjian() {
             try {
                 const response = await fetch(
                     "{{ route('ujian.mulai') }}", {
@@ -272,20 +289,20 @@
                 );
 
                 const data = await response.json();
-    
+
                 if (!response.ok || !data.success) {
                     alert(data.message || "Gagal memulai ujian.");
                     window.location.href = "{{ route('login') }}";
                     return;
                 }
 
-                 // untuk mengecek nilai true/false pada peserta tunaentra
-                 ModeTunaNetra = Boolean(data.jadwal?.tunantra);
+                // untuk mengecek nilai true/false pada peserta tunaentra
+                ModeTunaNetra = Boolean(data.jadwal?.tunantra);
 
 
-                sectionsData = Array.isArray(data.sections) && data.sections.length > 0
-                    ? data.sections
-                    : [{
+                sectionsData = Array.isArray(data.sections) && data.sections.length > 0 ?
+                    data.sections :
+                    [{
                         nama_kategori: "UTAMA",
                         tipe: "pg",
                         soals: data.soals || []
@@ -323,14 +340,14 @@
                 // }
 
                 // 
-                if(data.jadwal.sisa_detik !== undefined && data.jadwal.sisa_detik !== null){
+                if (data.jadwal.sisa_detik !== undefined && data.jadwal.sisa_detik !== null) {
                     sisaDetik = Number(data.jadwal.sisa_detik);
-                }else{
+                } else {
                     sisaDetik = Number(data.jadwal.durasi) * 60;
                 }
 
                 // jika waktu habis maka sistem otomatis menyimpan jawaban dan langsung terkirim
-                if(!Number.isFinite(sisaDetik) || sisaDetik <= 0){
+                if (!Number.isFinite(sisaDetik) || sisaDetik <= 0) {
                     sisaDetik = 0;
                     tampilkanWaktu();
                     TampilkanWaktuHabis();
@@ -341,13 +358,14 @@
                 mulaiTimer();
                 setAktifSection(0, "kanan");
 
-                  // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
-            if(ModeTunaNetra){
-                const PanduanAwal = "Selamat Datang di ujian internal LPMQ berbabis cbt." + "Berikut panduan menggunakan tombol: Tekan angka satu untuk membacakan sekaligus memilih jawaban opsi A, angka 2  untuk membacakan sekaligus memilih jawaban opsi b, angka 3 untuk membacakan sekaligus memilih jawaban opsi c, Angka 4 untuk membacakan sekaligus memilih jawaban opsi d" +
-                                    "Tekan tompol spasi pada bagian bawah keyboard untuk membacakan ulang soal yang tersedia." +
-                                    "Tekan panah kanan untuk soal berikutnya, dan tekan panah kiri  untuk soal sebelumnnya, Serta tekan tombol R untuk menandai jawaban yang mungkin masih ragu ragu";
-                BacakanSoalLengkap(PanduanAwal);
-            }
+                // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
+                if (ModeTunaNetra) {
+                    const PanduanAwal = "Selamat Datang di ujian internal LPMQ berbabis cbt." +
+                        "Berikut panduan menggunakan tombol: Tekan angka satu untuk membacakan sekaligus memilih jawaban opsi A, angka 2  untuk membacakan sekaligus memilih jawaban opsi b, angka 3 untuk membacakan sekaligus memilih jawaban opsi c, Angka 4 untuk membacakan sekaligus memilih jawaban opsi d" +
+                        "Tekan tompol spasi pada bagian bawah keyboard untuk membacakan ulang soal yang tersedia." +
+                        "Tekan panah kanan untuk soal berikutnya, dan tekan panah kiri  untuk soal sebelumnnya, Serta tekan tombol R untuk menandai jawaban yang mungkin masih ragu ragu";
+                    BacakanSoalLengkap(PanduanAwal);
+                }
 
             } catch (error) {
                 console.error("Kesalahan memulai ujian:", error);
@@ -359,8 +377,13 @@
         // ==========================================
 
         function menampilkansoal(index, arah = "kanan") {
-          const urutanAngka = {A: "1", B: "2", C: "3", D:"4"};
-          
+            const urutanAngka = {
+                A: "1",
+                B: "2",
+                C: "3",
+                D: "4"
+            };
+
             if (!BankSoal[index]) return;
             const soal = BankSoal[index];
 
@@ -391,15 +414,18 @@
 
                     if (badgeTipeSoal) {
                         badgeTipeSoal.textContent = "Essay";
-                        badgeTipeSoal.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
+                        badgeTipeSoal.className =
+                            "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
                     }
 
                     const tekstersimpan = JawabanEssaySementara[soal.id] || "";
                     if (inputJawabanEssay) inputJawabanEssay.value = tekstersimpan;
 
                     if (statusSimpanEssay) {
-                        statusSimpanEssay.textContent = tekstersimpan ? "Tersimpan Otomatis" : "ketik jawaban untuk menyimpan";
-                        statusSimpanEssay.className = tekstersimpan ? "text-xs font-semibold text-[#058C14]" : "text-xs font-medium text-gray-400";
+                        statusSimpanEssay.textContent = tekstersimpan ? "Tersimpan Otomatis" :
+                            "ketik jawaban untuk menyimpan";
+                        statusSimpanEssay.className = tekstersimpan ? "text-xs font-semibold text-[#058C14]" :
+                            "text-xs font-medium text-gray-400";
                     }
                 } else {
                     areaJawabanEssay?.classList.add("hidden");
@@ -407,7 +433,8 @@
 
                     if (badgeTipeSoal) {
                         badgeTipeSoal.textContent = soal.isMultiple ? "Pilihan Ganda (Multiple)" : "Pilihan Ganda";
-                        badgeTipeSoal.className = "px-3 py-1 rounded-full bg-green-100 text-[#127218] text-xs font-bold";
+                        badgeTipeSoal.className =
+                            "px-3 py-1 rounded-full bg-green-100 text-[#127218] text-xs font-bold";
                     }
                 }
 
@@ -417,11 +444,11 @@
                     for (const [kode, teks] of Object.entries(soal.option)) {
                         const label = document.createElement("label")
                         //   agar suara aktif saat mouse melwati label pilihan jawaban ya                        
-                         label.addEventListener("mouseenter",()=>{
+                        label.addEventListener("mouseenter", () => {
                             bacakanSuara(`Pilihan ${urutanAngka[kode]}, ${kode}:${teks}`);
-                         });
+                        });
 
-            
+
                         label.className =
                             "flex items-center gap-3 cursor-pointer select-none w-fit group";
 
@@ -445,9 +472,9 @@
                                 "peer appearance-none w-4 h-4 rounded bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
 
                             input.addEventListener("change", () => {
-                                const sekarang = Array.isArray(JawabanSementara[soal.id])
-                                    ? [...JawabanSementara[soal.id]]
-                                    : [];
+                                const sekarang = Array.isArray(JawabanSementara[soal.id]) ?
+                                    [...JawabanSementara[soal.id]] :
+                                    [];
 
                                 if (input.checked) {
                                     if (!sekarang.includes(kode)) sekarang.push(kode);
@@ -474,7 +501,9 @@
                                 JawabanSementara[soal.id] = kode;
                                 simpanKeLocal();
                                 renderStatusSoal();
-                                bacakanSuara(`Anda memilih jawaban ${urutanAngka[kode]}, ${kode}: ${teks}. Tekan panah kanan untuk ke soal berikutnya`)
+                                bacakanSuara(
+                                    `Anda memilih jawaban ${urutanAngka[kode]}, ${kode}: ${teks}. Tekan panah kanan untuk ke soal berikutnya`
+                                    )
                             });
                         }
 
@@ -626,7 +655,8 @@
 
                 pendingSectionIndex = nextIndex;
                 if (teksPopupNextSection) {
-                    teksPopupNextSection.textContent = `Yakin ingin melanjutkan ke kategori soal ${namaKategoriBerikutnya}?`;
+                    teksPopupNextSection.textContent =
+                        `Yakin ingin melanjutkan ke kategori soal ${namaKategoriBerikutnya}?`;
                 }
                 PopupNextSection?.classList.remove("hidden");
                 PopupNextSection?.classList.add("flex");
@@ -677,27 +707,27 @@
 
                 if (!soal) return;
 
-                const sudahDijawab = soal.tipe === "essay"
-                    ? (JawabanEssaySementara[soal.id] !== undefined && JawabanEssaySementara[soal.id].trim() !== "")
-                    : sudahMenjawabPG(JawabanSementara[soal.id]);
+                const sudahDijawab = soal.tipe === "essay" ?
+                    (JawabanEssaySementara[soal.id] !== undefined && JawabanEssaySementara[soal.id].trim() !== "") :
+                    sudahMenjawabPG(JawabanSementara[soal.id]);
 
                 const isaktif = index === posisition_soal;
                 const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
 
                 if (istidakyakin) {
-                 btn.style.backgroundColor = "#FACC15"; 
+                    btn.style.backgroundColor = "#FACC15";
                 } else if (sudahDijawab) {
-                 btn.style.backgroundColor = "#2563EB"; 
+                    btn.style.backgroundColor = "#2563EB";
                 } else {
-                btn.style.backgroundColor = "#EF4444"; 
+                    btn.style.backgroundColor = "#EF4444";
                 }
                 if (istidakyakin) {
-                     btn.style.color = "#1F2937"; 
+                    btn.style.color = "#1F2937";
                 } else {
-                    btn.style.color = "#FFFFFF"; 
+                    btn.style.color = "#FFFFFF";
                 }
 
-                
+
                 btn.style.border = isaktif ? "2px solid #2196F3" : "none";
                 btn.style.fontWeight = isaktif ? "600" : "500";
                 btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
@@ -707,7 +737,7 @@
             const elTidakYakin = document.getElementById("countTidakYakin");
 
             const terjawabKategori = BankSoal.filter(
-                (soal) => sudahMenjawabPG(JawabanSementara[soal.id])
+                (soal) => sudahMenjawabSoal(soal)
             ).length;
 
             const tidakYakinKategori = BankSoal.filter(
@@ -779,7 +809,7 @@
             intervalTimer = setInterval(() => {
                 const SelisihMiliDetik = WaktuTargetSelesai - Date.now();
                 // sebagai detik dan math floor mengubah desimal menjadi bilangan detik utuh
-                sisaDetik = Math.max(0, Math.floor(SelisihMiliDetik/ 1000));
+                sisaDetik = Math.max(0, Math.floor(SelisihMiliDetik / 1000));
                 tampilkanWaktu();
 
                 // function mengirim jika waktu 0 atau habis maka jawaban otomatis terkirim
@@ -821,7 +851,7 @@
 
             if (intervalTimer) {
                 clearInterval(intervalTimer);
-            }   
+            }
 
             try {
                 const response = await fetch(
@@ -833,7 +863,8 @@
                             "X-CSRF-TOKEN": csrfToken
                         },
                         body: JSON.stringify({
-                            jawaban: JawabanSementara
+                            jawaban: JawabanSementara,
+                            jawaban_essay: JawabanEssaySementara
                         })
                     }
                 );
@@ -851,6 +882,7 @@
                 }
                 localStorage.removeItem(STORAGE_KEY);
                 localStorage.removeItem(RAGU_KEY);
+                localStorage.removeItem(ESSAY_KEY);
 
                 window.location.href = "{{ route('ujian.hasil') }}";
 
@@ -986,11 +1018,16 @@
         const btnYaKumpulkan = document.getElementById('btnYaKumpulkan');
 
         function modalKonfirmasiValidationsoal() {
-            const semuaSoal = sectionsData.flatMap((sec) => sec.soals || []);
+            const semuaSoal = sectionsData.flatMap((sec) =>
+                (sec.soals || []).map((soal) => ({
+                    ...soal,
+                    tipe: sec.tipe || soal.tipe || "pg"
+                }))
+            );
             const totalSoal = semuaSoal.length;
 
             const jumlahDijawab = semuaSoal.filter(
-                (soal) => sudahMenjawabPG(JawabanSementara[soal.id]) && !TidakYakinSementara[soal.id]
+                (soal) => sudahMenjawabSoal(soal) && !TidakYakinSementara[soal.id]
             ).length;
 
             const jumlahRagu = semuaSoal.filter(
@@ -1003,18 +1040,19 @@
             if (statRaguRagu) statRaguRagu.textContent = `${jumlahRagu} soal`;
             if (statBelumDijawab) statBelumDijawab.textContent = `${JumahKosong} soal`;
 
-                if (JumahKosong > 0 || jumlahRagu > 0) {
-                    boxPeringatanSelesai?.classList.remove("hidden");
-                    boxPeringatanSelesai?.classList.add("flex");
-                    btnYaKumpulkan?.classList.add("hidden");
-                    if(teksPeringatanSelesai){teksPeringatanSelesai.textContent =
+            if (JumahKosong > 0 || jumlahRagu > 0) {
+                boxPeringatanSelesai?.classList.remove("hidden");
+                boxPeringatanSelesai?.classList.add("flex");
+                btnYaKumpulkan?.classList.add("hidden");
+                if (teksPeringatanSelesai) {
+                    teksPeringatanSelesai.textContent =
                         `Masih ada ${JumahKosong} soal kosong dan ${jumlahRagu} soal ragu-ragu. Yakin ingin mengumpulkan ujian?`;
-                    }
-                } else {
-                    boxPeringatanSelesai.classList.add("hidden");
-                    boxPeringatanSelesai.classList.remove("flex");
-                    btnYaKumpulkan?.classList.remove("hidden");
                 }
+            } else {
+                boxPeringatanSelesai.classList.add("hidden");
+                boxPeringatanSelesai.classList.remove("flex");
+                btnYaKumpulkan?.classList.remove("hidden");
+            }
 
             validationselesai?.classList.remove("hidden");
             validationselesai?.classList.add("flex");
@@ -1028,12 +1066,13 @@
             let targetSoal = -1;
 
             // search where the answer is null
-            for (let i = 0; i < sectionsData.length; i++){
+            for (let i = 0; i < sectionsData.length; i++) {
+                const tipeSection = sectionsData[i].tipe || "pg";
                 const soals = sectionsData[i].soals || [];
                 const idxKosong = soals.findIndex(
-                    (soal) => !sudahMenjawabPG(JawabanSementara[soal.id])
+                    (soal) => !sudahMenjawabSoal(soal,tipeSection)
                 );
-                if(idxKosong !== -1){
+                if (idxKosong !== -1) {
                     targetSection = i;
                     targetSoal = idxKosong;
                     break;
@@ -1041,13 +1080,13 @@
             }
 
             // if theres no one of answer, search the mark not sure
-            if(targetSection === -1) {
-                for(let i=0; i < sectionsData.length; i++){
+            if (targetSection === -1) {
+                for (let i = 0; i < sectionsData.length; i++) {
                     const soals = sectionsData[i].soals || [];
                     const idxRagu = soals.findIndex(
                         (soal) => Boolean(TidakYakinSementara[soal.id])
                     );
-                    if (idxRagu !== -1){
+                    if (idxRagu !== -1) {
                         targetSection = i;
                         targetSoal = idxRagu;
                         break;
@@ -1056,7 +1095,7 @@
             }
 
             // automatic change to kategori and question number
-            if(targetSection !== -1 && targetSoal !== -1){
+            if (targetSection !== -1 && targetSoal !== -1) {
                 setAktifSection(targetSection, "kiri", targetSoal);
             }
         });
@@ -1073,22 +1112,22 @@
         const btnSelanjutnyaWaktuHabis = document.getElementById('btnSelanjutnyaWaktuHabis');
         const countdownwaktu = document.getElementById('countdownwaktu');
         // untuk mengecek jika waktu habis sudah di jalankan maka true dan jika di jaolankan lagi maka tidak bisa false
-        let SudahTrigerWaktuHabis = false; 
+        let SudahTrigerWaktuHabis = false;
         // menyimpan nilai interval 5 detik sebelum ke route hasil
         let intervalRedirectTonilai = null;
-        let urlredirect ="{{ route('ujian.hasil') }}"
+        let urlredirect = "{{ route('ujian.hasil') }}"
 
-        function TampilkanWaktuHabis(){
-            if(SudahTrigerWaktuHabis) return;
+        function TampilkanWaktuHabis() {
+            if (SudahTrigerWaktuHabis) return;
             SudahTrigerWaktuHabis = true;
 
-            document.querySelectorAll('input[name="jawaban_soal"], #inputJawabanEssay, #cbgayakin').forEach((el)=>{
+            document.querySelectorAll('input[name="jawaban_soal"], #inputJawabanEssay, #checkTidakYakin').forEach((el) => {
                 el.disabled = true
             });
-            if(buttonsebelum) buttonsebelum.disabled = true;
-            if(buttonselanjutnya) buttonselanjutnya.disabled = true;
+            if (buttonsebelum) buttonsebelum.disabled = true;
+            if (buttonselanjutnya) buttonselanjutnya.disabled = true;
 
-            if(PopUpWaktuHabis){
+            if (PopUpWaktuHabis) {
                 PopUpWaktuHabis.classList.remove("hidden");
                 PopUpWaktuHabis.classList.add("flex");
             }
@@ -1096,50 +1135,51 @@
             KirimJawabanTanparedirect();
 
             let sisadetiksebelumrediurect = 5; //detik hitung mundur sebelum redirect
-            if(countdownwaktu){
+            if (countdownwaktu) {
                 countdownwaktu.textContent = `(${ sisadetiksebelumrediurect }s)`;
             }
             intervalRedirectTonilai = setInterval(() => {
                 sisadetiksebelumrediurect--;
-                if(countdownwaktu){
+                if (countdownwaktu) {
                     countdownwaktu.textContent = `(${Math.max(0, sisadetiksebelumrediurect)}s)`;
                 }
-                if(sisadetiksebelumrediurect <=0){ //jika waktu sudah habis atau 0 maka langsung ke halaman nilai
+                if (sisadetiksebelumrediurect <= 0) { //jika waktu sudah habis atau 0 maka langsung ke halaman nilai
                     clearInterval(intervalRedirectTonilai)
                     window.location.href = urlredirect;
                 }
-            }, 10000);
+            }, 1000);
         }
 
-        btnSelanjutnyaWaktuHabis.addEventListener("click", () =>{
-            if(intervalRedirectTonilai)clearInterval(intervalRedirectTonilai)
+        btnSelanjutnyaWaktuHabis.addEventListener("click", () => {
+            if (intervalRedirectTonilai) clearInterval(intervalRedirectTonilai)
             window.location.href = urlredirect
         });
 
 
         // async atau ansyncrhouns berfungsi ketika ui masih load maka function ini diam diam di balik layar mengirim kan code nya
-        async function KirimJawabanTanparedirect(){
-            if(sedangSubmit) return;
+        async function KirimJawabanTanparedirect() {
+            if (sedangSubmit) return;
             sedangSubmit = true;
 
-            try{
-                const response  = await fetch("{{ route('ujian.submit') }}",{
+            try {
+                const response = await fetch("{{ route('ujian.submit') }}", {
                     method: "POST",
-                    headers:{
+                    headers: {
                         "Content-Type": "application/json",
                         "Accept": "application/json",
                         "X-CSRF-TOKEN": csrfToken
                     },
                     body: JSON.stringify({
-                        jawaban: JawabanSementara
+                        jawaban: JawabanSementara,
+                        jawaban_essay: JawabanEssaySementara
                     })
                 });
                 const data = await response.json();
 
-                if(data.redirect){
+                if (data.redirect) {
                     urlredirect = data.redirect;
                 }
-            }catch (error){
+            } catch (error) {
                 console.error("Gagal Mengirim Jawabana Otomatis sat waktuhabsi:", error);
             }
         }
@@ -1149,31 +1189,34 @@
         let SuaraIndonesia = null;
         // let STORAGE_KEY = "cbt_lmpq_backup";
 
-        function muatSuaraIndonesia(){
-            if(!("speechSynthesis" in window)) return; //untuk mengecek browser mendukung fitur suara atau tidak 
+        function muatSuaraIndonesia() {
+            if (!("speechSynthesis" in window)) return; //untuk mengecek browser mendukung fitur suara atau tidak 
             const DaftarSuara = window.speechSynthesis.getVoices();
 
-            SuaraIndonesia = DaftarSuara.find((v) => v.lang.includes("id") || v.lang.includes("ID")) || null; //mencari kode suara id (indonesia)
+            SuaraIndonesia = DaftarSuara.find((v) => v.lang.includes("id") || v.lang.includes("ID")) ||
+            null; //mencari kode suara id (indonesia)
         }
 
-        if("speechSynthesis" in window){
+        if ("speechSynthesis" in window) {
             muatSuaraIndonesia();
             window.speechSynthesis.onvoiceschanged = muatSuaraIndonesia;
         }
 
-        function bacakanSuara(teks, paksa = false){
-            if(!ModeTunaNetra && !paksa) return; //opperator perbandingan agar function berhenti jika peserta bukan pengidap atau masuk dalam kategori tunanetra
+        function bacakanSuara(teks, paksa = false) {
+            if (!ModeTunaNetra && !paksa)
+        return; //opperator perbandingan agar function berhenti jika peserta bukan pengidap atau masuk dalam kategori tunanetra
 
-            if(!("speechSynthesis" in window) || !teks) return; //pengamanan jika browser tidak mendukung suara atau teks kosong
-          
+            if (!("speechSynthesis" in window) || !teks)
+        return; //pengamanan jika browser tidak mendukung suara atau teks kosong
+
             window.speechSynthesis.cancel(); // agar suara sebelumnya tidak menumpuk 
 
             const ucapan = new SpeechSynthesisUtterance(teks);
             ucapan.lang = "id-ID"; //pelafalan bahasa indonesia dengan kode id-ID
             ucapan.rate = 0.95; //durasi suara
-            ucapan.pitch = 1.0; 
+            ucapan.pitch = 1.0;
 
-            if(SuaraIndonesia){
+            if (SuaraIndonesia) {
                 ucapan.voice = SuaraIndonesia;
             }
 
@@ -1181,93 +1224,104 @@
         }
 
         // function untuk bacakan soal lengkap
-        function BacakanSoalLengkap(teksPembuka = ""){
-            if(!ModeTunaNetra) return;
+        function BacakanSoalLengkap(teksPembuka = "") {
+            if (!ModeTunaNetra) return;
 
             const soal = BankSoal[posisition_soal]; //mengambil posisi soal yang sedang tampil
-            if(!soal) return;
-            const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori || ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
-        
-        
-        if(soal.tipe === "essay"){
-            const NaskahEssay = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Uraian essay no ${soal.nomor}.${soal.pertanyaan}. Silahkan Ketikan jawaban anda di dalam kotak teks yang tersedia, Lalu tekan panah kanan untuk melanjutkan`;   
-            bacakanSuara(NaskahEssay);
-            return;
+            if (!soal) return;
+            const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori ||
+            ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
+
+
+            if (soal.tipe === "essay") {
+                const NaskahEssay =
+                    `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Uraian essay no ${soal.nomor}.${soal.pertanyaan}. Silahkan Ketikan jawaban anda di dalam kotak teks yang tersedia, Lalu tekan panah kanan untuk melanjutkan`;
+                bacakanSuara(NaskahEssay);
+                return;
+            }
+
+            const NaskahPg = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Nomor ${soal.nomor}.${soal.pertanyaan}.` +
+                `Pilihan 1 A: ${soal.option.A}.` +
+                `Pilihan 2 B: ${soal.option.B }.` +
+                `Pilihan 3 C: ${soal.option.C}.` +
+                `Pilihan 4 D: ${soal.option.D}.` +
+                `Tekan Angka 1, 2, 3, atau 4 untuk memilih jawaban atau tekan spasi untuk mengulang soal.`;
+            bacakanSuara(NaskahPg);
         }
 
-        const NaskahPg = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Nomor ${soal.nomor}.${soal.pertanyaan}.` +
-            `Pilihan 1 A: ${soal.option.a}.` +
-            `Pilihan 2 B: ${soal.option.b }.` +
-            `Pilihan 3 C: ${soal.option.c}.` +
-            `Pilihan 4 D: ${soal.option.d}.` +
-            `Tekan Angka 1, 2, 3, atau 4 untuk memilih jawaban atau tekan spasi untuk mengulang soal.`;
-             bacakanSuara(NaskahPg);
-    }
+        document.addEventListener("keydown", function(e) {
+            // untuk memastikan jika user tersebut tunanetra atau bukan jika bukan maka tidak di jalankan indikator keyboard nya
+            if (!ModeTunaNetra) return;
 
-     document.addEventListener("keydown", function(e){
-    // untuk memastikan jika user tersebut tunanetra atau bukan jika bukan maka tidak di jalankan indikator keyboard nya
-        if(!ModeTunaNetra) return;
+            // dekalrasi variable ElementAktif untuk memastikan melalu pengkondisian element yang aktif 
+            const ElementAktif = document.activeElement;
+            if (ElementAktif && (ElementAktif.tagName === "TEXTAREA" || (ElementAktif.tagName === "INPUT" &&
+                    ElementAktif.type === "text"))) {
+                return;;
+            }
 
-        // dekalrasi variable ElementAktif untuk memastikan melalu pengkondisian element yang aktif 
-        const ElementAktif = document.activeElement;
-        if(ElementAktif && (ElementAktif.tagName === "TEXTAREA" || (ElementAktif.tagName === "INPUT" && ElementAktif.type === "text"))){
-            return;;
-        }
-
-        // jika popupkonfirmasi pindah kategori klik 'Enter' untuk menyetujui dan lanjut
-        const popupkat = document.getElementById("PopupNextSection");
-        if(popupkat && !popupkat.classList.contains("hidden")){
-            if (e.key === "Enter"){
+            // jika popupkonfirmasi pindah kategori klik 'Enter' untuk menyetujui dan lanjut
+            const popupkat = document.getElementById("PopupNextSection");
+            if (popupkat && !popupkat.classList.contains("hidden")) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    document.getElementById("btnYakinNextSection")?.click();
+                }
+                return;
+            }
+            // penyimpan key keyboard untuk jawaban a-d mengclikc key keyboard 1-4
+            const PetaAngkaKeOpsi = {
+                "1": "A",
+                "2": "B",
+                "3": "C",
+                "4": "D"
+            };
+            if (PetaAngkaKeOpsi[e.key]) {
                 e.preventDefault();
-                document.getElementById("btnYakinNextSection")?.click();
+                const kodeOpsi = PetaAngkaKeOpsi[e.key];
+                // function paramether mencari opsi radio button A-d
+                const radioTarget = document.querySelector(`input[name="jawaban_soal"][value="${kodeOpsi}"]`);
+                if (radioTarget && !radioTarget.disabled) {
+                    radioTarget.checked = true;
+                    radioTarget.dispatchEvent(new Event(
+                    "change")); //memicu event agar suara muncul ketika di click key dan tersimpan
+                }
+                return;
             }
-            return;
-        }
-        // penyimpan key keyboard untuk jawaban a-d mengclikc key keyboard 1-4
-        const PetaAngkaKeOpsi = {"1" : "A", "2" : "B", "3" : "C", "4" : "D"};
-        if(PetaAngkaKeOpsi[e.key]){
-            e.preventDefault();
-            const kodeOpsi = PetaAngkaKeOpsi[e.key];
-            // function paramether mencari opsi radio button A-d
-            const radioTarget = document.querySelector(`input[name="jawaban_soal"][value="${kodeOpsi}"]`);
-            if(radioTarget && !radioTarget.disabled){
-                radioTarget.checked = true;
-                radioTarget.dispatchEvent(new Event("change")); //memicu event agar suara muncul ketika di click key dan tersimpan
+            // key keyboard spasi untuk mengulang pembacaan soal
+            if (e.code === "Space" || e.key === " ") {
+                e.preventDefault();
+                BacakanSoalLengkap("Mengulang Soal.");
+                return;
             }
-            return;
-        }
-        // key keyboard spasi untuk mengulang pembacaan soal
-        if(e.code === "Space" || e.key === " "){
-            e.preventDefault();
-            BacakanSoalLengkap("Mengulang Soal.");
-            return;
-        }
 
-        // key keyboard panah kanan untuk ke soal selanjutnya
-        if(e.key == "ArrowRight"){
-            e.preventDefault();
-            buttonselanjutnya?.click(); //menjalankan button selanjutnya agar button tersebut terprogra, dan jalan
-            return;
-        }
-
-        // key keyboard untuk ke soal sebelumnya
-        if(e.key == "ArrowLeft"){
-            e.preventDefault();
-            buttonsebelum?.click();
-            return;
-        }
-
-        //pengkondisian untuk membatalkan status ragu ragu pada soal khusus peserta yang memilki status tunarungu
-        if(e.key.toLowerCase() === "r"){
-            e.preventDefault();
-            const rbRagu = document.getElementById("checkTidakYakin") || document.getElementById("checkTidakYakin");
-            if(cbragu && !cbragu.disabled){
-                cbragu.checked = !cbragu.checked;
-                cbragu.dispatchEvent(new Event("change"));
-                bacakanSuara(cbragu.checked ? "Soal ditandai ragu ragu.":"tanda ragu-ragu di batalkan.");
+            // key keyboard panah kanan untuk ke soal selanjutnya
+            if (e.key == "ArrowRight") {
+                e.preventDefault();
+                buttonselanjutnya
+            ?.click(); //menjalankan button selanjutnya agar button tersebut terprogra, dan jalan
+                return;
             }
-        }
-     });
+
+            // key keyboard untuk ke soal sebelumnya
+            if (e.key == "ArrowLeft") {
+                e.preventDefault();
+                buttonsebelum?.click();
+                return;
+            }
+
+            //pengkondisian untuk membatalkan status ragu ragu pada soal khusus peserta yang memilki status tunarungu
+            if (e.key.toLowerCase() === "r") {
+                e.preventDefault();
+                const cbragu = document.getElementById("checkTidakYakin") || document.getElementById(
+                    "checkTidakYakin");
+                if (cbragu && !cbragu.disabled) {
+                    cbragu.checked = !cbragu.checked;
+                    cbragu.dispatchEvent(new Event("change"));
+                    bacakanSuara(cbragu.checked ? "Soal ditandai ragu ragu." : "tanda ragu-ragu di batalkan.");
+                }
+            }
+        });
 
 
         mulaiUjian();

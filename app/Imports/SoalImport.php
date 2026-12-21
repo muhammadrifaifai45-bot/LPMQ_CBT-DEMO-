@@ -17,10 +17,6 @@ class SoalImport implements ToCollection, WithHeadingRow
     public function __construct(
         protected string $batchImport
     ){}
-    
-    /**
-    */
-    
     public function collection(Collection $rows): void
     {
         $kategoris = Kategori::query()

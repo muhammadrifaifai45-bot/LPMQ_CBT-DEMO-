@@ -17,6 +17,7 @@ class Soal extends Model
         'opsi_d',
         'tipe',
         'kategori_id',
+        'tingkat_kesulitan',
         'batch_import',
         'used_in_jadwal_id',
         'gambar',
@@ -24,12 +25,6 @@ class Soal extends Model
         'kunci_jawaban',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'kunci_jawaban' => 'array',
-        ];
-    }
 
     public function jadwalUjians(){
         return $this->belongsToMany(JadwalUjian::class, 'jadwal_ujian_class');

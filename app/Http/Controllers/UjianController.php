@@ -85,6 +85,10 @@ class UjianController extends Controller
         })
         ->orderby('id')
         ->get();
+
+        if($kategoris->isEmpty()){
+            $kategoris = Kategori::orderBy('id')->get();
+        }
         
         $kategoriDiizinkan = $kategoris
         ->pluck('nama')
@@ -152,7 +156,12 @@ class UjianController extends Controller
             $queryEssay->inRandomOrder();
 
             if ($batasSoal > 0) {
-                $soalPG = Soal::whereIn('kategori', $kategoris->pluck('nama'))->exists();
+                $soalPG = Soal::whereIn('kategori', $kategoris->pluck('nama'))
+                ->where(function($q) use ($jadwal){
+                    $q->whereNull('used_in_jadwal_id')
+                    ->orWhere('used_in_jadwal_id', $jadwal->id);
+                })
+                ->exists();
                 if ($soalPG) {
                     $maxEssay = $batasSoal > $jumlahKategoriPG
                         ? ($batasSoal - $jumlahKategoriPG)
@@ -185,6 +194,10 @@ class UjianController extends Controller
 
             foreach ($kategoriAcak as $kat) {
                 $poolPerKategori[$kat->id] = Soal::whereRaw('TRIM(kategori) = ?', [trim((string) $kat->nama)])
+                    ->where(function($q) use ($jadwal){
+                        $q->whereNull('used_in_jadwal_id')
+                        ->orWhere('used_in_jadwal_id', $jadwal->id);
+                    })
                     ->inRandomOrder()
                     ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
                     ->values();
@@ -241,6 +254,12 @@ class UjianController extends Controller
         $peserta->update([
             'status_login' => 'aktif',
         ]);
+
+        if($soals->isNotEmpty()){
+            Soal::whereIn('id', $soals->pluck('id')->all())
+            ->whereNull('used_in_jadwal_id')
+            ->update(['used_in_jadwal_id' => $jadwal->id]);
+        }
 
         session([
             'ujian_jadwal_id' => $jadwal->id,
@@ -451,6 +470,8 @@ class UjianController extends Controller
             return redirect()->route('login')
                 ->with('error', 'Data hasil ujian tidak ditemukan.');
         }
+
+        return view('exam.hasil',compact('hasil'));
 
     }
 
