@@ -29,11 +29,22 @@
 
     <div class="relative z-10 w-full flex-1 flex flex-col justify-between">
         <x-exam.headerbar />
-        <x-exam.kartupertanyaan />
+    
+        <div class="w-[96%] max-w-[1520px]  mx-auto my-auto">
+            <div class="w-full bg-white rounded-[24px] shadow-xl flex flex-col lg:flex-row items-stretch overflow-hiddenmin-h-[680px] lg:min-h-[72vh]">
+                
+                <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
+                    <x-exam.kartupertanyaan />
+                </div>
+    
+                <x-exam.daftarsoal />
+            </div>
+        </div>
+    
         <x-exam.footer />
     </div>
-
-    <x-exam.daftarsoal />
+    
+    
     <x-exam.popupexit />
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
@@ -643,7 +654,7 @@
                 button.type = "button";
                 button.dataset.index = index;
                 button.className =
-                    "soal-item h-8 rounded-[6px] text-xs font-medium flex items-center justify-center transition-all cursor-pointer";
+                    "soal-item w-11 h-11 aspect-square rounded-[8px] text-sm font-bold flex items-center justify-center shadow-xs transition-all cursor-pointer"
 
                 button.textContent = soal.nomor;
 
@@ -673,26 +684,20 @@
                 const isaktif = index === posisition_soal;
                 const istidakyakin = Boolean(TidakYakinSementara[soal.id]);
 
-                if (isaktif) {
-                    btn.style.backgroundColor = istidakyakin ? "#FEF08A" : "#FFFFFF";
-                } else if (istidakyakin) {
-                    btn.style.backgroundColor = "#FACC15";
+                if (istidakyakin) {
+                 btn.style.backgroundColor = "#FACC15"; 
                 } else if (sudahDijawab) {
-                    btn.style.backgroundColor = "#058C14";
+                 btn.style.backgroundColor = "#2563EB"; 
                 } else {
-                    btn.style.backgroundColor = "#E9E9E9";
+                btn.style.backgroundColor = "#EF4444"; 
+                }
+                if (istidakyakin) {
+                     btn.style.color = "#1F2937"; 
+                } else {
+                    btn.style.color = "#FFFFFF"; 
                 }
 
-                if (isaktif) {
-                    btn.style.color = istidakyakin ? "#854D0E" : "#2196F3";
-                } else if (istidakyakin) {
-                    btn.style.color = "#1F2937";
-                } else if (sudahDijawab) {
-                    btn.style.color = "#FFFFFF";
-                } else {
-                    btn.style.color = "#1F2937";
-                }
-
+                
                 btn.style.border = isaktif ? "2px solid #2196F3" : "none";
                 btn.style.fontWeight = isaktif ? "600" : "500";
                 btn.style.boxShadow = isaktif ? "0 4px 10px rgba(33, 150, 243, 0.25)" : "none";
