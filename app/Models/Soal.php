@@ -15,17 +15,24 @@ class Soal extends Model
         'opsi_b',
         'opsi_c',
         'opsi_d',
+        'tipe',
+        'kategori_id',
+        'tingkat_kesulitan',
+        'batch_import',
+        'used_in_jadwal_id',
+        'gambar',
+        'deskripsi_gambar',
         'kunci_jawaban',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'kunci_jawaban' => 'array',
-        ];
-    }
 
     public function jadwalUjians(){
         return $this->belongsToMany(JadwalUjian::class, 'jadwal_ujian_class');
+    }
+    public function usedInJadwal(){
+        return $this->belongsTo(JadwalUjian::class, 'used_in_jadwal_id');
+    }
+    public function masterKategori(){
+        return $this->belongsTo(Kategori::class,'kategori_id');
     }
 }

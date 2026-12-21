@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,32 +9,76 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('soals', function (Blueprint $table) {
-            if (! Schema::hasColumn('soals', 'kategori')) {
-                $table->string('kategori')->nullable()->index();
+            if (Schema::hasColumn('soals', 'kunci_jawaban')) {
+                $table->string('kunci_jawaban', 20)->nullable()->change();
             }
 
-            if (! Schema::hasColumn('soals', 'pertanyaan')) {
-                $table->text('pertanyaan')->nullable();
+            foreach (['opsi_a', 'opsi_b', 'opsi_c', 'opsi_d'] as $opsi) {
+                if (Schema::hasColumn('soals', $opsi)) {
+                    $table->text($opsi)->nullable()->change();
+                }
             }
 
-            if (! Schema::hasColumn('soals', 'opsi_a')) {
-                $table->string('opsi_a')->nullable();
+            if (! Schema::hasColumn('soals', 'tipe')) {
+                $table->string('tipe', 10)->nullable()->default('pg');
             }
 
-            if (! Schema::hasColumn('soals', 'opsi_b')) {
-                $table->string('opsi_b')->nullable();
+            if (! Schema::hasColumn('soals', 'kategori_id')) {
+                $table->foreignId('kategori_id')
+                    ->nullable()
+                    ->constrained('kategoris')
+                    ->nullOnDelete();
             }
 
-            if (! Schema::hasColumn('soals', 'opsi_c')) {
-                $table->string('opsi_c')->nullable();
+            if (! Schema::hasColumn('soals', 'batch_import')) {
+                $table->string('batch_import')->nullable()->index();
             }
 
-            if (! Schema::hasColumn('soals', 'opsi_d')) {
-                $table->string('opsi_d')->nullable();
+            if (! Schema::hasColumn('soals', 'used_in_jadwal_id')) {
+                $table->foreignId('used_in_jadwal_id')
+                    ->nullable()
+                    ->constrained('jadwal_ujians')
+                    ->nullOnDelete();
             }
 
-            if (! Schema::hasColumn('soals', 'kunci_jawaban')) {
-                $table->char('kunci_jawaban', 1)->nullable();
+            if (! Schema::hasColumn('soals', 'gambar')) {
+                $table->string('gambar')->nullable();
+            }
+
+            if (! Schema::hasColumn('soals', 'deskripsi_gambar')) {
+                $table->text('deskripsi_gambar')->nullable();
+            }
+        });
+
+        Schema::table('soal_essays', function (Blueprint $table) {
+            if (! Schema::hasColumn('soal_essays', 'kategori_id')) {
+                $table->foreignId('kategori_id')
+                    ->nullable()
+                    ->constrained('kategoris')
+                    ->nullOnDelete();
+            }
+
+            if (! Schema::hasColumn('soal_essays', 'batch_import')) {
+                $table->string('batch_import')->nullable()->index();
+            }
+
+            if (! Schema::hasColumn('soal_essays', 'used_in_jadwal_id')) {
+                $table->foreignId('used_in_jadwal_id')
+                    ->nullable()
+                    ->constrained('jadwal_ujians')
+                    ->nullOnDelete();
+            }
+
+            if (! Schema::hasColumn('soal_essays', 'gambar')) {
+                $table->string('gambar')->nullable();
+            }
+
+            if (! Schema::hasColumn('soal_essays', 'deskripsi_gambar')) {
+                $table->text('deskripsi_gambar')->nullable();
+            }
+
+            if (! Schema::hasColumn('soal_essays', 'bobot_poin')) {
+                $table->unsignedInteger('bobot_poin')->default(10);
             }
         });
     }
@@ -43,20 +86,48 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('soals', function (Blueprint $table) {
-            $columns = [
-                'kategori',
-                'pertanyaan',
-                'opsi_a',
-                'opsi_b',
-                'opsi_c',
-                'opsi_d',
-                'kunci_jawaban',
-            ];
+            if (Schema::hasColumn('soals', 'used_in_jadwal_id')) {
+                $table->dropConstrainedForeignId('used_in_jadwal_id');
+            }
 
-            foreach ($columns as $column) {
-                if (Schema::hasColumn('soals', $column)) {
-                    $table->dropColumn($column);
+            if (Schema::hasColumn('soals', 'kategori_id')) {
+                $table->dropConstrainedForeignId('kategori_id');
+            }
+
+            $columns = array_filter(
+                ['tipe', 'batch_import', 'gambar', 'deskripsi_gambar'],
+                fn ($col) => Schema::hasColumn('soals', $col)
+            );
+            if (! empty($columns)) {
+                $table->dropColumn($columns);
+            }
+
+            if (Schema::hasColumn('soals', 'kunci_jawaban')) {
+                $table->char('kunci_jawaban', 1)->nullable()->change();
+            }
+
+            foreach (['opsi_a', 'opsi_b', 'opsi_c', 'opsi_d'] as $opsi) {
+                if (Schema::hasColumn('soals', $opsi)) {
+                    $table->string($opsi, 255)->nullable()->change();
                 }
+            }
+        });
+
+        Schema::table('soal_essays', function (Blueprint $table) {
+            if (Schema::hasColumn('soal_essays', 'used_in_jadwal_id')) {
+                $table->dropConstrainedForeignId('used_in_jadwal_id');
+            }
+
+            if (Schema::hasColumn('soal_essays', 'kategori_id')) {
+                $table->dropConstrainedForeignId('kategori_id');
+            }
+
+            $columns = array_filter(
+                ['batch_import', 'gambar', 'deskripsi_gambar', 'bobot_poin'],
+                fn ($col) => Schema::hasColumn('soal_essays', $col)
+            );
+            if (! empty($columns)) {
+                $table->dropColumn($columns);
             }
         });
     }

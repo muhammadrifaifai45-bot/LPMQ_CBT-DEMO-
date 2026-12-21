@@ -12,17 +12,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pesertas', function (Blueprint $table) {
-            $table->foreignId('kategori_id')->nullable()
-            ->after('posisi')
-            ->constrained('kategoris')->nullOnDelete();
+            if (! Schema::hasColumn('pesertas', 'kategori_id')) {
+                $table->foreignId('kategori_id')->nullable()
+                    ->after('jabatan')
+                    ->constrained('kategoris')->nullOnDelete();
+            }
         });
 
-        Schema::table('soals', function(Blueprint $table){
-            $table->foreignId('soal_id')->nullable()
-            ->after('kategori')
-            ->constrained('kategoris')->nullOnDelete();
+        Schema::table('soals', function (Blueprint $table) {
+            if (! Schema::hasColumn('soals', 'kategori_id')) {
+                $table->foreignId('kategori_id')->nullable()
+                    ->after('kategori')
+                    ->constrained('kategoris')->nullOnDelete();
+            }
         });
-
     }
 
     /**
@@ -30,6 +33,16 @@ return new class extends Migration
      */
     public function down(): void
     {
-        
+        Schema::table('pesertas', function (Blueprint $table) {
+            if (Schema::hasColumn('pesertas', 'kategori_id')) {
+                $table->dropConstrainedForeignId('kategori_id');
+            }
+        });
+
+        Schema::table('soals', function (Blueprint $table) {
+            if (Schema::hasColumn('soals', 'kategori_id')) {
+                $table->dropConstrainedForeignId('kategori_id');
+            }
+        });
     }
 };

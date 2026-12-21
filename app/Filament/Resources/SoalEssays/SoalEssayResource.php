@@ -15,6 +15,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Override;
 use UnitEnum;
 
 class SoalEssayResource extends Resource
@@ -44,6 +47,24 @@ class SoalEssayResource extends Resource
     public static function table(Table $table): Table
     {
         return SoalEssaysTable::configure($table);
+    }
+
+    #[Override]
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereNull('peserta_id');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return is_null($record->used_in_jadwal_id);
+    }
+
+    
+    #[Override]
+    public static function canDelete(Model $record): bool
+    {
+        return is_null($record->used_in_jadwal_id);
     }
 
     public static function getRelations(): array
