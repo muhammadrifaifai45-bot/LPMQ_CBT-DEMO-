@@ -134,7 +134,7 @@ class UjianController extends Controller
             if (! empty($essayTersimpan)) {
                 $essayById = SoalEssay::whereNull('peserta_id')
                     ->whereIn('id', $essayTersimpan)
-                    ->get(['id', 'kategori', 'pertanyaan'])
+                    ->get(['id', 'kategori', 'pertanyaan', 'gambar', 'deskripsi_gambar'])
                     ->keyBy('id');
 
                 $masterEssay = collect($essayTersimpan)
@@ -172,7 +172,7 @@ class UjianController extends Controller
                 $queryEssay->limit($maxEssay);
             }
 
-            $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan']);
+            $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan', 'gambar', 'deskripsi_gambar']);
         }
 
         $kuotaPG = $batasSoal > 0 ? max(0, $batasSoal - $masterEssay->count()) : 0;
@@ -183,7 +183,7 @@ class UjianController extends Controller
         // Ambil soal PG secara acak
         if (! empty($soalTersimpan)) {
             $soalsById = Soal::whereIn('id', $soalTersimpan)
-                ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban', 'gambar', 'deskripsi_gambar'])
                 ->keyBy('id');
 
             $soalTerpilih = collect($soalTersimpan)
@@ -206,7 +206,19 @@ class UjianController extends Controller
 
                 $poolPerKategori[$kat->id] = $querySoal
                     ->inRandomOrder()
-                    ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                    ->get([
+                        'id', 
+                        'kategori', 
+                        'pertanyaan', 
+                        'opsi_a', 
+                        'opsi_b', 
+                        'opsi_c', 
+                        'opsi_d', 
+                        'kunci_jawaban',
+                        'gambar',
+                        'deskripsi_gambar',
+
+                        ])
                     ->values();
             }
 
@@ -233,6 +245,11 @@ class UjianController extends Controller
             }
 
             $soalTerpilih = $soalTerpilih->shuffle()->values();
+                 $soalTerpilih->each(function ($soal) {
+                    $soal->gambar_url = $soal->gambar
+                        ? \Illuminate\Support\Facades\Storage::disk('public')->url($soal->gambar)
+                        : null;
+            });
         }
 
         foreach ($kategoris as $kat) {
@@ -287,6 +304,9 @@ class UjianController extends Controller
                 'kategori' => $item->kategori,
                 'pertanyaan' => $item->pertanyaan,
                 'jawaban_lama' => $rekamanLama[$item->pertanyaan] ?? '',
+                'gambar' => $item->gambar,
+                'gambar_url' => $item->gambar ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->gambar) : null,
+                'deskripsi_gambar' => $item->deskripsi_gambar,
             ];
         });
 
