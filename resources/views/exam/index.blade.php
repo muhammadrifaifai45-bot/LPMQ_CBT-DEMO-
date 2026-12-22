@@ -357,7 +357,6 @@
                 }
 
                 recoverFromLocal();
-                mulaiTimer();
                 setAktifSection(0, "kanan");
 
                 // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
@@ -834,14 +833,14 @@
         // penyimpan alert waktu 5 menit untuk mencegah muncul pop up berkali kali
         let AlertWaktu5menit = false;
 
-        const PopupWaktu5menit = document.getElementById('PopupWaktu5menit');
+        const PopupWaktu5menit = document.getElementById('PopupWaktu5Menit');
         const CardPopUpwaktu = document.getElementById('CardPopUpwaktu');
         const btnTutupPoupWaktu5menit = document.getElementById('btnTutupPoupWaktu5menit')
 
         function tutupwaktu5menit(){
             if(!PopupWaktu5menit || !CardPopUpwaktu) return;
             CardPopUpwaktu.classList.remove("scale-100", "opacity-100");
-            CardPopUpwaktu.classList.add("scale")
+            CardPopUpwaktu.classList.add("scale-95", "opacity-0")
             
             setTimeout(() => {
                 PopupWaktu5menit.classList.add("hidden");

@@ -5,13 +5,6 @@
         Soal Pilihan Ganda        
      </span>
 
-        <button id="btnDaftarSoal" type="button" class="inline-flex items-center gap-2.5 bg-[#2196F3] hover:bg-[#1976D2] active:scale-[0.98] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer">
-            <span class="tracking-wide uppercase">DAFTAR SOAL</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                <path stroke-linecap="round" d="M8 9h8M8 12h8M8 15h5"></path>
-            </svg>
-        </button>
     </div>
                 
     <div class="flex-1 px-2 md:px-6">
