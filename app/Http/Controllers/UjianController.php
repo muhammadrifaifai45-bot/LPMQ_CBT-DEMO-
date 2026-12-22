@@ -327,6 +327,10 @@ class UjianController extends Controller
             ], 401);
         }
 
+        $mastersoal = SoalEssay::whereNotNull('peserta_id')
+            ->where('pertanyaan',$request->pertanyaan)
+            ->first();
+
         $rekaman = SoalEssay::updateOrCreate(
             [
                 'peserta_id' => $pesertaID,
@@ -334,7 +338,10 @@ class UjianController extends Controller
                 'pertanyaan' => $request->pertanyaan,
             ],
             [
-                'kategori' => $request->kategori,
+                'kategori_id' => $request->kategori_id,
+                'kategori' => $request->kategori ??$mastersoal?->kategori,
+                'tingkat_kesulitan' => $mastersoal?->tingkat_kesulitan ?? 'sedang',
+                'bobot_poin' => $mastersoal?->bobot_poin?? 10,
                 'jawaban' => $request->jawaban ?? '',
             ]
         );
@@ -523,10 +530,26 @@ class UjianController extends Controller
     }
 
 
-    public function MulaiTimerTunanetra(){
+    
+    
+    public function MulaiTimerTunanetra(Request $request){
         // mencari id peserta berdasarkan session yang aktif sesuai jadwal
         $pesertaID = session('ujian_peserta_id') ?? session('peserta_authen_id');
         $JadwalId  = session('ujian_jadwal_id') ?? session ('jadwal_ujian_id');
+
+        // 
+        $hasil =HasilUjian::where('peserta_id', $pesertaID)
+        ->where('jadwal_ujian_id', $JadwalId)
+        ->whereNull('waktu_selesai')
+        ->first();
+
+        if($hasil){
+            $hasil->update([
+                'waktu_mulai' => now(),
+            ]);
+        }
+
+        return response()->json(['success' => true]);
 
     }
 }

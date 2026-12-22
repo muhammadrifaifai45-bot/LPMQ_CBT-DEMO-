@@ -52,7 +52,7 @@ class SoalEssayResource extends Resource
     #[Override]
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->whereNull('peserta_id');
+        return parent::getEloquentQuery();
     }
 
     public static function canEdit(Model $record): bool
