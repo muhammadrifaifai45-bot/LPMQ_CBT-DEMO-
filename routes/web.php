@@ -56,10 +56,15 @@ Route::middleware(['peserta.auth'])->group(function () {
     // Penyimpanan hasil ujian
     Route::post('/ujian/simpan-hasil', [HasilUjianController::class, 'store'])
         ->name('ujian.simpan-hasil');
+    // route untuk memangil function timer khusus Tunanetra
+    Route::post('/ujian/mulai-timer-tunanetra',[UjianController::class, 'MulaiTimerTunanetra'])
+        ->name('ujian.timer.tunanetra');
+    //hasil ujian
 
     // Hasil ujian
     Route::get('/hasil-ujian', [UjianController::class, 'hasilUjian'])
         ->name('ujian.hasil');
+    // Halaman sukses ujian 
 
     // Halaman sukses ujian
     Route::get('/succes', function () {

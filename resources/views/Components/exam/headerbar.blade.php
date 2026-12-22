@@ -2,8 +2,8 @@
     <div class="flex items-center gap-3 self-start md:self-auto">
         <img src="{{ asset('asset/images/kemenag_logo.png') }}" alt="Logo KementrianAgama" class="w-12 h-12 object-contain">
         <div class="text-white leading-tight">
-            <div class="font-bold text-2xl tracking-wide leading-none">LPMQ</div>
-            <div class="text-[10px] text-white/90 font-normal mt-1">Lajnah Pentashihan Mushaf <br> AL-Q'uran</div>
+            <div class="font-bold text-4xl tracking-wide leading-none">LPMQ</div>
+            <div class="text-[30px] text-white/90 font-normal mt-1">Lajnah Pentashihan Mushaf <br> AL-Q'uran</div>
 
         </div>
     </div>

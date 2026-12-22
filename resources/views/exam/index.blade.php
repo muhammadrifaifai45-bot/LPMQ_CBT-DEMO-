@@ -39,6 +39,7 @@
                 </div>
 
                 <x-exam.daftarsoal />
+    
             </div>
         </div>
 
@@ -50,6 +51,7 @@
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
     <x-exam.popup-kategori />
+    <x-exam.popupwaktu5menit/>
     <x-exam.popupwaktuhabis />
 
     <script>
@@ -360,11 +362,17 @@
 
                 // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
                 if (ModeTunaNetra) {
+                    // mengaktifkan timer tertahan
+                    timeTertahanTunaNetra = true;
+                    tampilkanWaktu();
+
                     const PanduanAwal = "Selamat Datang di ujian internal LPMQ berbabis cbt." +
                         "Berikut panduan menggunakan tombol: Tekan angka satu untuk membacakan sekaligus memilih jawaban opsi A, angka 2  untuk membacakan sekaligus memilih jawaban opsi b, angka 3 untuk membacakan sekaligus memilih jawaban opsi c, Angka 4 untuk membacakan sekaligus memilih jawaban opsi d" +
                         "Tekan tompol spasi pada bagian bawah keyboard untuk membacakan ulang soal yang tersedia." +
                         "Tekan panah kanan untuk soal berikutnya, dan tekan panah kiri  untuk soal sebelumnnya, Serta tekan tombol R untuk menandai jawaban yang mungkin masih ragu ragu";
                     BacakanSoalLengkap(PanduanAwal);
+                }else{
+                   mulaiTimer();
                 }
 
             } catch (error) {
@@ -472,6 +480,7 @@
                                 "peer appearance-none w-4 h-4 rounded bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
 
                             input.addEventListener("change", () => {
+                                lepaskanJedaTimerTunanetra();
                                 const sekarang = Array.isArray(JawabanSementara[soal.id]) ?
                                     [...JawabanSementara[soal.id]] :
                                     [];
@@ -498,6 +507,7 @@
                                 "peer appearance-none w-4 h-4 rounded-full bg-[#D9D9D9] checked:bg-[#1D9BF0] transition-colors cursor-pointer";
 
                             input.addEventListener("change", () => {
+                                lepaskanJedaTimerTunanetra();
                                 JawabanSementara[soal.id] = kode;
                                 simpanKeLocal();
                                 renderStatusSoal();
@@ -798,11 +808,12 @@
         // timer ujian
 
         function mulaiTimer() {
+
+            if(timeTertahanTunaNetra) return;
             if (intervalTimer) {
                 clearInterval(intervalTimer);
             }
-
-            // waktu target selesau dnegan mengkalulasikan format hari dan waktu saat ini dengan sisa detik
+            // waktu target selesai dnegan mengkalulasikan format hari dan waktu saat ini dengan sisa detik
             const WaktuTargetSelesai = Date.now() + (sisaDetik * 1000);
             tampilkanWaktu();
 
@@ -820,24 +831,79 @@
             }, 1000);
         }
 
+        // penyimpan alert waktu 5 menit untuk mencegah muncul pop up berkali kali
+        let AlertWaktu5menit = false;
+
+        const PopupWaktu5menit = document.getElementById('PopupWaktu5menit');
+        const CardPopUpwaktu = document.getElementById('CardPopUpwaktu');
+        const btnTutupPoupWaktu5menit = document.getElementById('btnTutupPoupWaktu5menit')
+
+        function tutupwaktu5menit(){
+            if(!PopupWaktu5menit || !CardPopUpwaktu) return;
+            CardPopUpwaktu.classList.remove("scale-100", "opacity-100");
+            CardPopUpwaktu.classList.add("scale")
+            
+            setTimeout(() => {
+                PopupWaktu5menit.classList.add("hidden");
+                PopupWaktu5menit.classList.remove("flex");
+            }, 200);
+        }
+
+        btnTutupPoupWaktu5menit?.addEventListener("click", tutupwaktu5menit);
+
+
+        function Peringatanwaktusisa5mnt(){
+            if(AlertWaktu5menit) return;
+            AlertWaktu5menit = true;
+
+            // jika user seorang tunanetra maka mengambil function bacakan suara agar pop up nya bisa mengeluarkan suara
+            if(typeof ModeTunaNetra !== "undefined" && ModeTunaNetra){
+                bacakanSuara("Perhatian Waktu pengerjaan anda tersisa 5 menit manfaatkan waktu anda dengan baik dan benar")
+            }
+
+           if(PopupWaktu5menit && CardPopUpwaktu){
+            PopupWaktu5menit.classList.remove("hidden");
+            PopupWaktu5menit.classList.add("flex");
+
+            requestAnimationFrame(()=> {
+                CardPopUpwaktu.classList.remove("scale-95","opacity-0");
+                CardPopUpwaktu.classList.add("scale-100","opacity-100");
+            })
+           }
+        }
+
+
         function tampilkanWaktu() {
             const jam = Math.floor(sisaDetik / 3600);
             const menit = Math.floor((sisaDetik % 3600) / 60);
-            const detik = sisaDetik % 60;
+            const detik = sisaDetik % 60;   
 
-            if (eljam) {
-                eljam.textContent = jam;
-            }
 
-            if (elmenit) {
-                elmenit.textContent =
-                    String(menit).padStart(2, "0");
-            }
+           if(eljam) eljam.textContent = jam
+           if(elmenit) elmenit.textContent = String(menit).padStart(2,"0")
+           if(eldetik) eldetik.textContent = String(detik).padStart(2,"0")
 
-            if (eldetik) {
-                eldetik.textContent =
-                    String(detik).padStart(2, "0");
-            }
+
+           const ElementAngkaTimer = [eljam,elmenit,eldetik];
+
+        //    Menggunakan perulangan agar setiap detik untuk mengubah warna nya jika di bawah detik 300 atau di bawah 5 menit
+           if(sisaDetik> 0 && sisaDetik <= 300){
+            ElementAngkaTimer.forEach((el) => {
+                if (el) el.style.color = "#DC2626";
+            });
+
+            Peringatanwaktusisa5mnt();
+            // kondisi 3 jika waktu di bawah atau sudah memasuki sepuluh menit
+           }else if (sisaDetik> 300 && sisaDetik <=600){
+                ElementAngkaTimer.forEach((el) => {
+                    if (el)el.style.color = "#D97706";
+                });
+           }else{
+            ElementAngkaTimer.forEach((el) => {
+                if(el)el.style.color = "#111827"
+            })
+           }
+           
         }
 
         // ==========================================
@@ -1221,6 +1287,28 @@
             }
 
             window.speechSynthesis.speak(ucapan);
+        }
+
+
+        // sebagai paramther untuk memastikan function timer tunanetra hanya di jalan di dalam user yang memiliki tunantera true
+        let timeTertahanTunaNetra = false;
+
+        function lepaskanJedaTimerTunanetra(){
+            // cek timer tidak tertahan 
+            if(!timeTertahanTunaNetra) return;
+
+            timeTertahanTunaNetra = false;
+            mulaiTimer();
+
+            fetch("{{ route('ujian.timer.tunanetra') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type" : "application/json",
+                    "Accept" : "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+                body: JSON.stringify({})
+            }).catch((err) => console.error("Gagal menyinkronkan timer khusus tunanetra:", err));
         }
 
         // function untuk bacakan soal lengkap
