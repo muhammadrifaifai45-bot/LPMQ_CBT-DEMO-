@@ -24,6 +24,10 @@ class SoalEssaysTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->orderByRaw('used_in_jadwal_id IS NOT NULL ASC')
+                ->orderByDesc('id')
+            )
             ->columns([
                 TextColumn::make('peserta.nama')
                     ->label('Nama peserta')
