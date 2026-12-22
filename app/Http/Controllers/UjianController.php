@@ -408,7 +408,6 @@ class UjianController extends Controller
         }
 
         $nilai = (int) round(($benar / $totalSoal) * 100);
-        $lulus = $nilai >= (float) $jadwal->passing_grade;
 
         $hasil = DB::transaction(function () use (
             $peserta,
@@ -416,7 +415,6 @@ class UjianController extends Controller
             $benar,
             $salah,
             $nilai,
-            $lulus
         ) {
             $recordHasil = HasilUjian::where('peserta_id', $peserta->id)
                 ->where('jadwal_ujian_id', $jadwal->id)
@@ -430,7 +428,7 @@ class UjianController extends Controller
                 'jumlah_benar' => $benar,
                 'jumlah_salah' => $salah,
                 'nilai' => $nilai,
-                'status_seleksi' => $lulus ? 'Lulus' : 'Tidak Lulus',
+                'status_seleksi' => 'Selesai',
                 'waktu_selesai' => now(),
             ])->save();
 

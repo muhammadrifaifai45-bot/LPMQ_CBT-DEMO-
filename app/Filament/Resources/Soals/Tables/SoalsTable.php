@@ -11,8 +11,8 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class SoalsTable
@@ -20,6 +20,10 @@ class SoalsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->orderByRaw('used_in_jadwal_id IS NOT NULL ASC')
+                ->orderByDesc('id')
+            )
             ->columns([
                 TextColumn::make('batch_import')
                     ->label('Batch')
@@ -81,13 +85,20 @@ class SoalsTable
                     ->sortable(),
             ])
             ->filters([
-                TernaryFilter::make('used_in_jadwal_id')
+                SelectFilter::make('used_in_jadwal_id')
                     ->label('Status Pemakaian')
                     ->placeholder('Semua Soal')
-                    ->trueLabel('Sudah Terpakai')
-                    ->falseLabel('Tersedia (Belum Dipakai)')
-                    ->nullable()
-                    ->default(false),
+                    ->options([
+                        'tersedia' => 'Tersedia (Belum Dipakai)',
+                        'terpakai' => 'Sudah Terpakai',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return match ($data['value'] ?? null) {
+                            'tersedia' => $query->whereNull('used_in_jadwal_id'),
+                            'terpakai' => $query->whereNotNull('used_in_jadwal_id'),
+                            default => $query,
+                        };
+                    }),
 
                 SelectFilter::make('batch_import')
                     ->label('Batch Import')

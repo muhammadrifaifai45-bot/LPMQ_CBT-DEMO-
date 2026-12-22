@@ -40,12 +40,14 @@ class SoalEssaysTable
 
                 TextColumn::make('batch_import')
                     ->label('batch')
+                    ->visible(fn($livewire):bool => $livewire->activeTab === 'bank_soal')
                     ->placeholder('-')
                     ->searchable(),
 
                 TextColumn::make('usedInJadwal.judul_ujian')
                     ->label('Status')
                     ->badge()
+                    ->visible(fn($livewire):bool => $livewire->activeTab === 'bank_soal')
                     ->default(fn($record): string => is_null($record->peserta_id) ? 'Tersedia' : '-')
                     ->color(fn($record): string => match (true) {
                         ! is_null($record->peserta_id) => 'gray',
@@ -117,14 +119,7 @@ class SoalEssaysTable
 
             ])
             ->filters([
-                TernaryFilter::make('used_in_jadwal_id')
-                    ->label('Status Pemakaian')
-                    ->placeholder('Semua Soal')
-                    ->trueLabel('Sudah Terpakai')
-                    ->falseLabel('Tersedia (belum dipakai)')
-                    ->nullable()
-                    ->default(false),
-
+  
 
                 SelectFilter::make('batch_import')
                     ->label('Batch Import')
@@ -150,7 +145,6 @@ class SoalEssaysTable
                         'master'  => 'Master Soal (Buatan Admin)',
                         'peserta' => 'Rekaman Jawaban Peserta',
                     ])
-                    ->default('master')
                     ->query(function (Builder $query, array $data): Builder {
                         return match ($data['value'] ?? null) {
                             'master' => $query->whereNull('peserta_id'),

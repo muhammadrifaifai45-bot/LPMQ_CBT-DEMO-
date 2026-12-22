@@ -136,7 +136,7 @@
                         <span class="text-gray-600">NIP</span>
                         <span class="text-gray-500">:</span>
                         <span class="font-medium text-gray-800 break-words">
-                            {{ $hasil->peserta->NIP ?? '-' }}
+                            {{ $hasil->peserta->nip ?? '-' }}
                         </span>
                     </div>
 
