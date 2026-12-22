@@ -36,10 +36,16 @@
 
                 <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
                     <x-exam.kartupertanyaan />
+                    <div class="w-full mt-4 flex items-center justify-start">
+                        <label class="inline-flex items-center justify-center gap-2.5 px-5 py-2 bg-[#FACC15] hover:bg-[#EAB308] active:scale-[0.98] text-gray-900 font-semibold text-xs md:text-sm rounded-xl shadow-sm transition-all cursor-pointer select-none">
+                            <input type="checkbox" id="checkTidakYakin" class="w-4 h-4 rounded border-gray-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                            <span>Tidak Yakin</span>
+                        </label>
+                    </div>
                 </div>
 
                 <x-exam.daftarsoal />
-    
+
             </div>
         </div>
 
@@ -51,8 +57,8 @@
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
     <x-exam.popup-kategori />
-    <x-exam.popupwaktu5menit/>
     <x-exam.popupwaktuhabis />
+    <x-exam.popupwaktu5menit/>
 
     <script>
         // ==========================================

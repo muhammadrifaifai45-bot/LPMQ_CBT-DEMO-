@@ -1,10 +1,17 @@
-<section class="w-full bg-[#FFFFFF] rounded-[18px] border border-gray-100 shadow-[0_6px_24px_rgba(0,0,0,0.07)] p-5 md:p-6 min-h-[340px] flex flex-col justify-between relative">
+<section class="w-full bg-[#ffffff] rounded-[20px] border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.08)]p-6 md:p-9 min-h-[530px] lg:min-h-[560px] flex flex-col justify-between relative">
     <div class="flex items-center justify-between mb-4">
                 
      <span id="badgeTipeSoal" class="px-3 py-1 rounded-[20px] shadow-xl p-6 md:-10 min-h-[420px] flex flex-col justify-between relative">
         Soal Pilihan Ganda        
      </span>
 
+        {{-- <button id="btnDaftarSoal" type="button" class="inline-flex items-center gap-2.5 bg-[#2196F3] hover:bg-[#1976D2] active:scale-[0.98] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer">
+            <span class="tracking-wide uppercase">DAFTAR SOAL</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <path stroke-linecap="round" d="M8 9h8M8 12h8M8 15h5"></path>
+            </svg>
+        </button> --}}
     </div>
                 
     <div class="flex-1 px-2 md:px-6">
