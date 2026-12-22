@@ -36,7 +36,7 @@
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">{{ $index + 1 }}</td>
                             <td class="px-4 py-3">{{ $peserta->nama ?? '-' }}</td>
-                            <td class="px-4 py-3">{{ $peserta->NIP ?? '-' }}</td>
+                            <td class="px-4 py-3">{{ $peserta->nip ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 {{ optional($peserta->created_at)->format('d/m/Y') ?? '-' }}
                             </td>
