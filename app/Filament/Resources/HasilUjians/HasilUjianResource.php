@@ -15,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 use UnitEnum;
 
@@ -71,5 +72,15 @@ class HasilUjianResource extends Resource
             'create' => CreateHasilUjian::route('/create'),
             'edit' => EditHasilUjian::route('/{record}/edit'),
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withSum([
+                'soalEssays as total_poin_essay_sum' => fn (Builder $query) => $query
+                    ->whereColumn('soal_essays.jadwal_ujian_id', 'hasil_ujians.jadwal_ujian_id')
+                    ->whereNotNull('soal_essays.skor'), // sesuaikan penanda "checked" di SoalEssayResource
+            ], 'bobot_poin');
     }
 }
