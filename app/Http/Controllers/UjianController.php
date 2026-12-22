@@ -231,13 +231,21 @@ class UjianController extends Controller
                     }
                 }
             }
-
-            $soalTerpilih = $soalTerpilih->shuffle()->values();
+        
+            $soalTerpilih = $soalTerpilih->sortBy('id')->values();
+            if ($soalTerpilih->count() > 1) {
+                $offset = $peserta->id % $soalTerpilih->count();
+                $soalTerpilih = $soalTerpilih
+                    ->slice($offset)
+                    ->concat($soalTerpilih->slice(0, $offset))
+                    ->values();
+            }
         }
 
-        foreach ($kategoris as $kat) {
+        foreach ($kategoris->shuffle() as $kat) {
             $items = $soalTerpilih
                 ->filter(fn ($soal) => trim((string) $soal->kategori) === trim((string) $kat->nama))
+                ->shuffle()
                 ->values();
 
             if ($items->isNotEmpty()) {
