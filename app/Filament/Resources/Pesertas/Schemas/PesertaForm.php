@@ -67,14 +67,18 @@ class PesertaForm
                     ->label('Jabatan')
                     ->placeholder('Pilih Jabatan')
                     ->options([
-                        'UMUM' => 'UMUM',
-                        'PENTAFSIR' => 'PENTAFSIR',
-                        'PENTAHSIH' => 'PENTAHSIH',
+                        'kepala' => 'Kepala Subbag',
+                        'kepala_bidang' => 'Kepala Bidang',
+                        'staf' => 'STAF',
                     ]),
-
-                TextInput::make('unit_kerja')
+                Select::make('unit_kerja')
                     ->label('Unit Kerja')
-                    ->maxLength(100),
+                    ->placeholder('Pilih Unit Kerja')
+                    ->options([
+                        'IT' => 'Informasi Teknologi',
+                        'PENTAFSIR' => 'PENTAFSIR',
+                        'PENTASHIH' => 'PENTASHIH',
+                    ]),
 
                 Radio::make('jenis_kelamin')
                     ->label('Jenis Kelamin')

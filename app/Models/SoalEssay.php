@@ -14,11 +14,14 @@ class SoalEssay extends Model
         'pertanyaan',
         'jawaban',
         'kategori_id',
+        'tingkat_kesulitan',
         'batch_import',
         'used_in_jadwal_id',
         'gambar',
         'deskripsi_gambar',
-        'bobot_poin'
+        'bobot_poin',
+        'is_benar',
+        'skor'
    ];   
    
 
