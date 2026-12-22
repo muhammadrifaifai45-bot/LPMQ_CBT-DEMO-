@@ -35,7 +35,6 @@ class SoalForm
                         $kategori = Kategori::firstOrCreate([
                             'nama' => trim($data['nama']),
                         ]);
-
                         return $kategori->nama;
                     })
                     ->required(),

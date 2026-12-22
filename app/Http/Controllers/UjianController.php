@@ -73,7 +73,7 @@ class UjianController extends Controller
         }
 
         // $kategoris = Kategori::orderBy('id')->get();
-        $posisipeserta = strtoupper(trim((string) $peserta->jabatan));
+        $posisipeserta = strtoupper(trim((string) $peserta->unit_kerja));
 
         // untuk menampilkan soal umum general ke semuanya 
         $kategoris = Kategori::where(function($query) use ($posisipeserta){
@@ -177,6 +177,8 @@ class UjianController extends Controller
 
         $kuotaPG = $batasSoal > 0 ? max(0, $batasSoal - $masterEssay->count()) : 0;
         $soalTerpilih = collect();
+        $soalDiJadwal = Soal::where('used_in_jadwal_id', $jadwal->id)->exists();
+        // biar soal ngambil yang ada di jadwal doang bkan ngambil dari bank soal
 
         // Ambil soal PG secara acak
         if (! empty($soalTersimpan)) {
@@ -193,11 +195,16 @@ class UjianController extends Controller
             $poolPerKategori = [];
 
             foreach ($kategoriAcak as $kat) {
-                $poolPerKategori[$kat->id] = Soal::whereRaw('TRIM(kategori) = ?', [trim((string) $kat->nama)])
-                    ->where(function($q) use ($jadwal){
-                        $q->whereNull('used_in_jadwal_id')
-                        ->orWhere('used_in_jadwal_id', $jadwal->id);
-                    })
+                $querySoal = Soal::whereRaw('TRIM(kategori) = ?', [trim((string) $kat->nama)]);
+
+                if($soalDiJadwal){
+                    // hanya ambil soal yang ada di jadwal
+                    $querySoal->where('used_in_jadwal_id',$jadwal->id);
+                }else{
+                    $querySoal->whereNull('used_in_jadwal_id');
+                }
+
+                $poolPerKategori[$kat->id] = $querySoal
                     ->inRandomOrder()
                     ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
                     ->values();
@@ -255,7 +262,7 @@ class UjianController extends Controller
             'status_login' => 'aktif',
         ]);
 
-        if($soals->isNotEmpty()){
+        if(! $soalDiJadwal && $soals->isNotEmpty()){
             Soal::whereIn('id', $soals->pluck('id')->all())
             ->whereNull('used_in_jadwal_id')
             ->update(['used_in_jadwal_id' => $jadwal->id]);
@@ -327,7 +334,7 @@ class UjianController extends Controller
             ], 401);
         }
 
-        $mastersoal = SoalEssay::whereNotNull('peserta_id')
+        $mastersoal = SoalEssay::whereNull('peserta_id')
             ->where('pertanyaan',$request->pertanyaan)
             ->first();
 
@@ -338,7 +345,7 @@ class UjianController extends Controller
                 'pertanyaan' => $request->pertanyaan,
             ],
             [
-                'kategori_id' => $request->kategori_id,
+                'kategori_id' => $request->kategori_id ?? $mastersoal?->kategori_id,
                 'kategori' => $request->kategori ??$mastersoal?->kategori,
                 'tingkat_kesulitan' => $mastersoal?->tingkat_kesulitan ?? 'sedang',
                 'bobot_poin' => $mastersoal?->bobot_poin?? 10,
@@ -408,7 +415,6 @@ class UjianController extends Controller
         }
 
         $nilai = (int) round(($benar / $totalSoal) * 100);
-        $lulus = $nilai >= (float) $jadwal->passing_grade;
 
         $hasil = DB::transaction(function () use (
             $peserta,
@@ -416,7 +422,6 @@ class UjianController extends Controller
             $benar,
             $salah,
             $nilai,
-            $lulus
         ) {
             $recordHasil = HasilUjian::where('peserta_id', $peserta->id)
                 ->where('jadwal_ujian_id', $jadwal->id)
@@ -430,7 +435,7 @@ class UjianController extends Controller
                 'jumlah_benar' => $benar,
                 'jumlah_salah' => $salah,
                 'nilai' => $nilai,
-                'status_seleksi' => $lulus ? 'Lulus' : 'Tidak Lulus',
+                'status_seleksi' => 'Selesai',
                 'waktu_selesai' => now(),
             ])->save();
 

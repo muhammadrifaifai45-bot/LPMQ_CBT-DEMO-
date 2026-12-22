@@ -47,7 +47,7 @@ class TemplateSoalExport implements FromArray, WithHeadings
             [
                 'Wawasan Agama',
                 'essay',
-                'sulit',
+                'susah',
                 'Contoh Soal Essay: Kenapa Nabi Muhammad Mendapatkan Gelar Al-Amin',
                 '',
                 '',

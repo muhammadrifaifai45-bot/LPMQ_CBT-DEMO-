@@ -13,13 +13,21 @@ class HasilUjianForm
     {
         return $schema
             ->components([
-                Select::make('hasil_ujian_id')
-                    ->label('Hasil Ujian')
+                Select::make('jadwal_ujian_id')
+                    ->label('Sesi Ujian')
                     ->relationship('jadwalUjian', 'judul_ujian') 
                     ->disabled(),
                 Select::make('peserta_id')
                     ->label('Peserta')
                     ->relationship('peserta','nama')
+                    ->disabled(),
+                Select::make('peserta_jabatan')
+                    ->label('Jabatan')
+                    ->relationship('peserta','jabatan')
+                    ->disabled(),
+                Select::make('peserta_unit_kerja')
+                    ->label('Unit Kerja')
+                    ->relationship('peserta','unit_kerja')
                     ->disabled(),
                 DateTimePicker::make('waktu_mulai')
                     ->label('Waktu Mulai Ujian')
@@ -42,11 +50,11 @@ class HasilUjianForm
                 Select::make('status_seleksi')
                     ->label('Status Seleksi Ujian')
                     ->options([
-                        'Proses' => 'proses',
-                        'Lulus' => 'lulus', 
-                        'Tidak Lulus' => 'tidak lulus',
+                        'Proses' => 'Proses',
+                        'Selesai' => 'Selesai Ujian', 
+                        'Belum Selesai' => 'Belum Selesai Ujian',
                     ])
-                    ->required(),
+                    ->disabled(),
             ]);
     }
 }

@@ -7,6 +7,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -17,13 +18,24 @@ class HasilUjiansTable
     {
         return $table
             ->columns([
+                IconColumn::make('peserta.tunantra')
+                    ->label('Tunanetra')
+                    ->boolean()
+                    ->trueColor('success')
+                    ->falseColor('danger')
+                    ->sortable(),
                 TextColumn::make('peserta.nama')
                     ->label('Nama Peserta')
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('peserta.posisi')
+                TextColumn::make('peserta.jabatan')
                     ->label('Jabatan')
+                    ->sortable()
+                    ->searchable(),
+
+                TextColumn::make('peserta.unit_kerja')
+                    ->label('Unit Kerja')
                     ->sortable()
                     ->searchable(),
 
@@ -60,6 +72,12 @@ class HasilUjiansTable
                     ->label('Waktu Selesai')
                     ->dateTime('d M Y, H:i')
                     ->placeholder('-'),
+                    
+                TextColumn::make('total_poin_essay_sum')
+                ->label('Poin Essay')
+                ->default(0)
+                ->numeric(decimalPlaces: 0)
+                ->sortable(),
             ])
             ->defaultSort('nilai', 'desc')
             ->filters([])

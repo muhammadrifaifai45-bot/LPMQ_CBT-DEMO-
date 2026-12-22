@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HasilUjian extends Model
 {
-    // Rayshard Bagian ini
-
     protected $table = 'hasil_ujians';
+
     protected $fillable = [
         'jadwal_ujian_id',
         'peserta_id',
@@ -20,10 +20,18 @@ class HasilUjian extends Model
         'status_seleksi',
     ];
 
-    public function peserta(){
+    public function peserta()
+    {
         return $this->belongsTo(Peserta::class, 'peserta_id');
     }
-    public function JadwalUjian(){
+
+    public function jadwalUjian()
+    {
         return $this->belongsTo(JadwalUjian::class, 'jadwal_ujian_id');
+    }
+
+    public function soalEssays(): HasMany
+    {
+        return $this->hasMany(SoalEssay::class, 'peserta_id', 'peserta_id');
     }
 }

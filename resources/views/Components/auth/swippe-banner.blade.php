@@ -29,10 +29,7 @@
     </div>
 
     <div id="bannerTextLogin2" class="relative z-10 hidden transition-opacity duration-500 opacity-0 w-full h-full flex flex-col justify-start py-12 font-['Poppins']">
-        <div class="font-medium text-xl md:text-[26px] tracking-normal text-white mb-6">
-            Token: <span id="tokenAktifDisplay">{{ $jadwalAktif?->kode_akses ?? 'Belum ada token yang aktif' }} </span>
-        </div>
-
+    
         <div class="my-auto">
             <h2 class="text-center font-bold text-lg md:text-[32px] tracking-wide uppercase mb-4">
                 INSTRUKSI UMUM

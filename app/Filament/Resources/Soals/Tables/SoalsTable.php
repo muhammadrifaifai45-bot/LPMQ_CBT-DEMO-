@@ -8,10 +8,11 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class SoalsTable
@@ -19,6 +20,10 @@ class SoalsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->orderByRaw('used_in_jadwal_id IS NOT NULL ASC')
+                ->orderByDesc('id')
+            )
             ->columns([
                 TextColumn::make('batch_import')
                     ->label('Batch')
@@ -29,7 +34,7 @@ class SoalsTable
                     ->label('Status')
                     ->badge()
                     ->default('Tersedia')
-                    ->color(fn (Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
+                    ->color(fn(Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
 
                 TextColumn::make('kategori')
                     ->label('Kategori')
@@ -40,13 +45,18 @@ class SoalsTable
                     ->label('Kesulitan')
                     ->badge()
                     ->default('sedang')
-                    ->formatStateUsing(fn (?string $state): string => ucfirst($state ?? 'sedang'))
-                    ->color(fn (?string $state): string => match (strtolower((string) $state)) {
+                    ->formatStateUsing(fn(?string $state): string => ucfirst($state ?? 'sedang'))
+                    ->color(fn(?string $state): string => match (strtolower((string) $state)) {
                         'mudah' => 'success',
                         'susah' => 'danger',
                         default => 'warning',
                     })
                     ->sortable(),
+
+                ImageColumn::make('gambar')
+                    ->label('gambar')
+                    ->disk('public')
+                    ->square(),
 
                 TextColumn::make('pertanyaan')
                     ->label('Pertanyaan')
@@ -75,17 +85,24 @@ class SoalsTable
                     ->sortable(),
             ])
             ->filters([
-                TernaryFilter::make('used_in_jadwal_id')
+                SelectFilter::make('used_in_jadwal_id')
                     ->label('Status Pemakaian')
                     ->placeholder('Semua Soal')
-                    ->trueLabel('Sudah Terpakai')
-                    ->falseLabel('Tersedia (Belum Dipakai)')
-                    ->nullable()
-                    ->default(false),
+                    ->options([
+                        'tersedia' => 'Tersedia (Belum Dipakai)',
+                        'terpakai' => 'Sudah Terpakai',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return match ($data['value'] ?? null) {
+                            'tersedia' => $query->whereNull('used_in_jadwal_id'),
+                            'terpakai' => $query->whereNotNull('used_in_jadwal_id'),
+                            default => $query,
+                        };
+                    }),
 
                 SelectFilter::make('batch_import')
                     ->label('Batch Import')
-                    ->options(fn () => Soal::query()
+                    ->options(fn() => Soal::query()
                         ->whereNotNull('batch_import')
                         ->distinct()
                         ->orderByDesc('batch_import')
@@ -102,7 +119,7 @@ class SoalsTable
 
                 SelectFilter::make('kategori')
                     ->label('Kategori')
-                    ->options(fn () => Soal::query()
+                    ->options(fn() => Soal::query()
                         ->whereNotNull('kategori')
                         ->distinct()
                         ->pluck('kategori', 'kategori')
@@ -111,11 +128,11 @@ class SoalsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make()
-                    ->visible(fn (Model $record): bool => is_null($record->used_in_jadwal_id)),
+                    ->visible(fn(Model $record): bool => is_null($record->used_in_jadwal_id)),
                 DeleteAction::make()
-                    ->modalHeading(fn (Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
+                    ->modalHeading(fn(Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus Soal ujian ini?')
-                    ->visible(fn (Model $record): bool => is_null($record->used_in_jadwal_id)),
+                    ->visible(fn(Model $record): bool => is_null($record->used_in_jadwal_id)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
