@@ -72,6 +72,12 @@ class HasilUjiansTable
                     ->label('Waktu Selesai')
                     ->dateTime('d M Y, H:i')
                     ->placeholder('-'),
+                    
+                TextColumn::make('total_poin_essay_sum')
+                ->label('Poin Essay')
+                ->default(0)
+                ->numeric(decimalPlaces: 0)
+                ->sortable(),
             ])
             ->defaultSort('nilai', 'desc')
             ->filters([])

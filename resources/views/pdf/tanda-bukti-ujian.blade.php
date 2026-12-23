@@ -54,7 +54,7 @@
     <table style="margin-buttom: 8px; font-size: 9.5px; color: #374151">
         <tr>
             <td style="text-align: left;">{{ now()->format('d/m/y,H:i') }}Wib</td>
-            <td style="text-align: right;">Tanda Bukti Peserta Ujian: {{ $peserta->NIK ?? '- '}} | {{ strtoupper( $peserta->nama ?? '') }}</td>
+            <td style="text-align: right;">Tanda Bukti Peserta Ujian: {{ $peserta->nip ?? '- '}} | {{ strtoupper( $peserta->nama ?? '') }}</td>
         </tr>
     </table>
 
@@ -121,7 +121,7 @@
                     <tr>
                         <td class="label-cell">NIK peserta</td>
                         <td class="value-cell" style="font-weight: bold; text-transform: uppercase;">
-                            {{ $peserta->NIK ?? '-' }}
+                            {{ $peserta->nip ?? '-' }}
                         </td>
                     <tr>
                         <td class="label-cell">NAMA PESERTA</td>
@@ -150,7 +150,7 @@
                     <tr>
                         <td class="label-cell">Jabatan</td>
                         <td class="value-cell">
-                            {{ $peserta->posisi ?? '-'}}
+                            {{ $peserta->jabatan ?? '-'}}
                         </td>
                     </tr>                   
                 </table>

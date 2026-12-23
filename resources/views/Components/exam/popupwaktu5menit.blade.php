@@ -1,4 +1,4 @@
-<div id="PoupWaktu5Menit" class="fixed inset-0 z50 hidden-items justify-center bg-black/45 backdrop-blur-xs px-4 transition-opacity duration-300">
+<div id="PopupWaktu5Menit" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/50 backdrop-blur-xs px-4 transition-opacity duration-300">
     <div id="CardPopUpwaktu" class="w-full max-w-[460px] bg-white rounded-[26px] shadow-[0_20px_50px_rgba(0,0,0,0,0.18)] p-8 md:p-10 text-center transform scale-95 opacity-0 transition-all duration-300">
         <div class="w14 h14 mx-auto mb-4 rounded-full bg-amber-50 border border-amber-200/70 flex items-center justify-center text-[#D97706]">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">

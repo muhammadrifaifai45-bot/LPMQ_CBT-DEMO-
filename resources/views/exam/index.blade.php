@@ -36,10 +36,16 @@
 
                 <div class="flex-1 p-7 md:p-11 flex flex-col justify-between min-h-[400px]">
                     <x-exam.kartupertanyaan />
+                    <div class="w-full mt-4 flex items-center justify-start">
+                        <label class="inline-flex items-center justify-center gap-2.5 px-5 py-2 bg-[#FACC15] hover:bg-[#EAB308] active:scale-[0.98] text-gray-900 font-semibold text-xs md:text-sm rounded-xl shadow-sm transition-all cursor-pointer select-none">
+                            <input type="checkbox" id="checkTidakYakin" class="w-4 h-4 rounded border-gray-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                            <span>Tidak Yakin</span>
+                        </label>
+                    </div>
                 </div>
 
                 <x-exam.daftarsoal />
-    
+
             </div>
         </div>
 
@@ -51,8 +57,8 @@
     <x-exam.confirm-exit />
     <x-exam.validationselesai />
     <x-exam.popup-kategori />
-    <x-exam.popupwaktu5menit/>
     <x-exam.popupwaktuhabis />
+    <x-exam.popupwaktu5menit/>
 
     <script>
         // ==========================================
@@ -135,6 +141,8 @@
                     kategori: section.nama_kategori || soal.kategori || "",
                     nomor: index + 1,
                     pertanyaan: soal.pertanyaan,
+                    gambar_url: soal.gambar_url || null,
+                    deskripsi_gambar: soal.deskripsi_gambar || "",
                     option: {
                         A: soal.opsi_a,
                         B: soal.opsi_b,
@@ -254,6 +262,11 @@
         });
         const nosoal = document.getElementById('Soalnumber');
         const textSoal = document.getElementById('teksSoal');
+        const gambarSoalContainer = document.createElement("div");
+        gambarSoalContainer.className =
+             "mt-4 mb-5 flex flex-col items-center gap-2";
+
+        textSoal?.insertAdjacentElement("beforebegin", gambarSoalContainer);
         const optionjawaban = document.getElementById('opsiJwban');
 
         const buttonsebelum = document.getElementById('btnSebelum');
@@ -357,7 +370,6 @@
                 }
 
                 recoverFromLocal();
-                mulaiTimer();
                 setAktifSection(0, "kanan");
 
                 // pengkondisian jika user adalah tunantera maka suara panduan awal seblum masuk ke soal ujian berjalan (true)
@@ -415,6 +427,31 @@
                 if (textSoal) {
                     textSoal.textContent = soal.pertanyaan;
                 }
+
+                if (gambarSoalContainer) {
+                    gambarSoalContainer.innerHTML = "";
+
+                    if (soal.gambar_url) {
+                    const img = document.createElement("img");
+
+                    img.src = soal.gambar_url;
+                    img.alt = soal.deskripsi_gambar || "Gambar soal";
+                    img.className =
+                        "max-w-full max-h-[420px] object-contain rounded-lg";
+
+                    gambarSoalContainer.appendChild(img);
+
+                    if (soal.deskripsi_gambar) {
+                       const caption = document.createElement("p");
+                       caption.textContent = soal.deskripsi_gambar;
+                       caption.className =
+                           "text-sm text-gray-600 text-center";
+
+                       gambarSoalContainer.appendChild(caption);
+                    }
+                }
+           }
+                
 
                 if (soal.tipe == "essay") {
                     optionjawaban?.classList.add("hidden");
@@ -834,14 +871,14 @@
         // penyimpan alert waktu 5 menit untuk mencegah muncul pop up berkali kali
         let AlertWaktu5menit = false;
 
-        const PopupWaktu5menit = document.getElementById('PopupWaktu5menit');
+        const PopupWaktu5menit = document.getElementById('PopupWaktu5Menit');
         const CardPopUpwaktu = document.getElementById('CardPopUpwaktu');
         const btnTutupPoupWaktu5menit = document.getElementById('btnTutupPoupWaktu5menit')
 
         function tutupwaktu5menit(){
             if(!PopupWaktu5menit || !CardPopUpwaktu) return;
             CardPopUpwaktu.classList.remove("scale-100", "opacity-100");
-            CardPopUpwaktu.classList.add("scale")
+            CardPopUpwaktu.classList.add("scale-95", "opacity-0")
             
             setTimeout(() => {
                 PopupWaktu5menit.classList.add("hidden");

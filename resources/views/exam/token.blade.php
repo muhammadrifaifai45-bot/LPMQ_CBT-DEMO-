@@ -84,7 +84,7 @@
             <div class="relative z-10 mt-8 pt-4 border-t border-white/20">
                 <p class="text-sm font-semibold">Lajnah Pentashihan Mushaf Al-Qur'an</p>
                 <p class="text-xs text-emerald-100/90 mt-1 leading-relaxed">
-                    Token tidak ditampilkan di layar. Pastikan koneksi stabil; konfirmasi mulai ujian akan muncul sebelum timer berjalan.
+                    Token akan diberikan oleh proktor. Pastikan koneksi stabil, konfirmasi mulai ujian akan muncul sebelum timer berjalan.
                 </p>
             </div>
         </div>
