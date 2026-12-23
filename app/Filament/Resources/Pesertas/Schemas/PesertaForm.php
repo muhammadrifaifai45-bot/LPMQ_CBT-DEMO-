@@ -20,12 +20,14 @@ class PesertaForm
                     ->label('Email')
                     ->required()
                     ->email()
+                    ->maxLength(50)
                     ->unique(ignoreRecord: true)
                     ->validationMessages([
-                        'email' => 'Format Email Tidak Valid',
-                        'unique' => 'Email Sudah Terdaftar',
-                    ])
-                    ->maxLength(50),
+                        'required' => 'Email wajib diisi.',
+                        'email' => 'Format email tidak valid.',
+                        'unique' => 'Email sudah terdaftar.',
+                        'max' => 'Email maksimal 50 karakter.',
+                    ]),
 
                 TextInput::make('password')
                     ->label('Password')
@@ -40,9 +42,9 @@ class PesertaForm
 
                         return $nextId . $suffix;
                     })
-                    ->disabled(fn (?string $operation): bool => in_array($operation, ['create', 'edit', 'view']))
-                    ->dehydrated(fn (?string $state, ?string $operation): bool => $operation === 'create' && filled($state))
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->disabled(fn(?string $operation): bool => in_array($operation, ['create', 'edit', 'view']))
+                    ->dehydrated(fn(?string $state, ?string $operation): bool => $operation === 'create' && filled($state))
+                    ->required(fn(string $operation): bool => $operation === 'create')
                     ->afterStateHydrated(function (TextInput $component, ?string $operation, $record): void {
                         if (in_array($operation, ['edit', 'view'])) {
                             $component->state($record?->password_plain);
@@ -52,45 +54,85 @@ class PesertaForm
                 TextInput::make('nip')
                     ->label('NIP')
                     ->required()
-                    ->mask(RawJs::make('return {mask: "000000000000000000"}'))
-                    ->extraInputAttributes(['onkeypress' => 'return event.charCode >= 48 && event.charCode <= 57'])
-                    ->maxLength(30),
+                    ->minLength(18)
+                    ->maxLength(18)
+                    ->regex('/^\d{18}$/')
+                    ->unique(ignoreRecord: true)
+                    ->extraInputAttributes([
+                        'inputmode' => 'numeric',
+                        'maxlength' => 18,
+                        'oninput' => "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 18);",
+                    ])
+                    ->placeholder('Masukkan 18 digit NIP')
+                    ->validationMessages([
+                        'required' => 'NIP wajib diisi.',
+                        'min' => 'NIP harus tepat 18 digit angka.',
+                        'max' => 'NIP harus tepat 18 digit angka.',
+                        'regex' => 'NIP harus berupa tepat 18 digit angka (tidak boleh kurang atau lebih).',
+                        'unique' => 'NIP sudah terdaftar.',
+                    ]),
+
 
                 TextInput::make('nama')
                     ->label('Nama')
-                    ->regex('/^[a-zA-Z\s]+$/')
                     ->required()
-                    ->validationMessages(['regex' => 'Nama hanya boleh menggunakan huruf dan spasi.'])
-                    ->maxLength(50),
+                    ->minLength(3)
+                    ->maxLength(50)
+                    ->regex('/^[a-zA-Z\s]+$/')
+                    ->validationMessages([
+                        'required' => 'Nama wajib diisi.',
+                        'min' => 'Nama minimal 3 karakter.',
+                        'max' => 'Nama maksimal 50 karakter.',
+                        'regex' => 'Nama hanya boleh menggunakan huruf dan spasi.',
+                    ]),
 
                 Select::make('jabatan')
                     ->label('Jabatan')
                     ->placeholder('Pilih Jabatan')
+                    ->required()
+                    ->in(['kepala', 'kepala_bidang', 'staf'])
                     ->options([
                         'kepala' => 'Kepala Subbag',
                         'kepala_bidang' => 'Kepala Bidang',
                         'staf' => 'STAF',
+                    ])
+                    ->validationMessages([
+                        'required' => 'Jabatan wajib dipilih.',
+                        'in' => 'Pilihan jabatan tidak valid.',
                     ]),
+
                 Select::make('unit_kerja')
                     ->label('Unit Kerja')
                     ->placeholder('Pilih Unit Kerja')
+                    ->required()
+                    ->in(['IT', 'PENTAFSIR', 'PENTASHIH'])
                     ->options([
                         'IT' => 'Informasi Teknologi',
                         'PENTAFSIR' => 'PENTAFSIR',
                         'PENTASHIH' => 'PENTASHIH',
+                    ])
+                    ->validationMessages([
+                        'required' => 'Unit kerja wajib dipilih.',
+                        'in' => 'Pilihan unit kerja tidak valid.',
                     ]),
 
                 Radio::make('jenis_kelamin')
                     ->label('Jenis Kelamin')
+                    ->required()
+                    ->in(['L', 'P'])
                     ->options([
                         'L' => 'Laki-laki',
                         'P' => 'Perempuan',
                     ])
-                    ->required(),
-                    // untuk mengaktifkan fitur kepada peserta yang memilki keterbatasan melihat
-                    Toggle::make('tunantra')
+                    ->validationMessages([
+                        'required' => 'Jenis kelamin wajib dipilih.',
+                        'in' => 'Pilihan jenis kelamin tidak valid.',
+                    ]),
+
+                // Untuk mengaktifkan fitur kepada peserta yang memiliki keterbatasan melihat
+                Toggle::make('tunantra')
                     ->label('Peserta Tunanetra')
-                    ->helperText('jika aktif maka user yang di aktifkan memiliki fitur suara saat pemcaan soal dan petunjuk teknik khusus tunanetra')
+                    ->helperText('Jika aktif, maka user yang diaktifkan memiliki fitur suara saat pembacaan soal dan petunjuk teknis khusus tunanetra.')
                     ->default(false),
             ]);
     }

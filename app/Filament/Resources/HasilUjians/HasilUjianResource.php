@@ -74,13 +74,14 @@ class HasilUjianResource extends Resource
         ];
     }
 
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->withSum([
-                'soalEssays as total_poin_essay_sum' => fn (Builder $query) => $query
-                    ->whereColumn('soal_essays.jadwal_ujian_id', 'hasil_ujians.jadwal_ujian_id')
-                    ->whereNotNull('soal_essays.skor'), // sesuaikan penanda "checked" di SoalEssayResource
-            ], 'bobot_poin');
-    }
+public static function getEloquentQuery(): Builder
+{
+    return parent::getEloquentQuery()
+        ->withSum([
+            'soalEssays as total_poin_essay_sum' => fn (Builder $query) => $query
+                ->whereColumn('soal_essays.jadwal_ujian_id', 'hasil_ujians.jadwal_ujian_id')
+                ->whereNotNull('soal_essays.skor'),
+        ], 'skor');
+}
+
 }
