@@ -1258,14 +1258,16 @@
         // deklari variable khusus untuk peserta tuna netra
         let ModeTunaNetra = false;
         let SuaraIndonesia = null;
+        let SuaraArab = null;
+        let antreanSuara = []; //paramether penyimpan antrean
         // let STORAGE_KEY = "cbt_lmpq_backup";
 
         function muatSuaraIndonesia() {
             if (!("speechSynthesis" in window)) return; //untuk mengecek browser mendukung fitur suara atau tidak 
             const DaftarSuara = window.speechSynthesis.getVoices();
 
-            SuaraIndonesia = DaftarSuara.find((v) => v.lang.includes("id") || v.lang.includes("ID")) ||
-            null; //mencari kode suara id (indonesia)
+            SuaraIndonesia = DaftarSuara.find((v) => v.lang.toLowerCase().includes("id") || v.lang.includes("ID")) || null //mencari dan memaksa browser mencari voice over bawaan menggunakan bahasa indonesia
+            SuaraArab = DaftarSuara.find((v) => v.lang.toLowerCase().includes("ar")) || null; //menggunakan dan mencari voice bahasa arab
         }
 
         if ("speechSynthesis" in window) {
@@ -1273,25 +1275,69 @@
             window.speechSynthesis.onvoiceschanged = muatSuaraIndonesia;
         }
 
-        function bacakanSuara(teks, paksa = false) {
-            if (!ModeTunaNetra && !paksa)
-        return; //opperator perbandingan agar function berhenti jika peserta bukan pengidap atau masuk dalam kategori tunanetra
+        function MengandungHurufArab(teks){
+            // pola regex untuk merender soal nya bernilai true bahasa arab atau ada sepenggal bahasa arab potongan surat
+            return /[\u0600-\u06FF]/.test(teks);
+        }
 
-            if (!("speechSynthesis" in window) || !teks)
-        return; //pengamanan jika browser tidak mendukung suara atau teks kosong
+        // function pemecah segmen agar 2 bahasa 
+        function PecahSegmenBahasa(teksLengkap){
+            // untuk menghindari teks kosong
+            const TeksBersih = String(teksLengkap || "").trim();
+
+            if(!TeksBersih) return[];
+            //pramether penyimpan regex bahasa arab beserta tajwid dll
+            const PolaSegmenArab = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
+            const PotonganMentah = TeksBersih.split(PolaSegmenArab);
+
+            return PotonganMentah
+            .filter((bagian) => bagian && bagian.trim() != "")
+            .map((bagian) => ({
+                teks: bagian.trim(),
+                // untuk memfilter soal yang mengandung ke 2 bahasa
+                bahasa: MengandungHurufArab(bagian) ? "ar" : "id"
+            }));
+        }
+
+        function ProsesAntreanSuara(){
+            //memanggil paramether pembungkus antrean agar setelah voice satu selesai maka berhenti
+            if(antreanSuara.length == 0) return;
+            const itemSekarang = antreanSuara.shift();
+            const ucapan = new SpeechSynthesisUtterance(itemSekarang.teks);
+
+            // percabangan memfilter bahasa berdarakan id speech synthesis
+            if(itemSekarang.bahasa == "ar"){
+                ucapan.lang = "ar-SA";
+                ucapan.rate = 0.90; 
+
+                if(SuaraArab) ucapan.voice = SuaraArab;
+            }else{
+                ucapan.lang = "id-ID";
+                ucapan.rate = 0.95;
+                if(SuaraIndonesia) ucapan.voice = SuaraIndonesia;
+            }
+            ucapan.pitch = 1.0;
+            
+            ucapan.onend = () => {
+                ProsesAntreanSuara();
+            };
+
+            ucapan.onerror = () => {
+                ProsesAntreanSuara();
+            };
+            window.speechSynthesis.speak(ucapan)
+        }
+
+        function bacakanSuara(teks, paksa = false) {
+            if (!ModeTunaNetra && !paksa) return; //opperator perbandingan agar function berhenti jika peserta bukan pengidap atau masuk dalam kategori tunanetra
+
+            if (!("speechSynthesis" in window) || !teks) return; //pengamanan jika browser tidak mendukung suara atau teks kosong
+            // mengosongkan sisa antrean agar tidak tertumpuk
+            antreanSuara = [];
 
             window.speechSynthesis.cancel(); // agar suara sebelumnya tidak menumpuk 
-
-            const ucapan = new SpeechSynthesisUtterance(teks);
-            ucapan.lang = "id-ID"; //pelafalan bahasa indonesia dengan kode id-ID
-            ucapan.rate = 0.95; //durasi suara
-            ucapan.pitch = 1.0;
-
-            if (SuaraIndonesia) {
-                ucapan.voice = SuaraIndonesia;
-            }
-
-            window.speechSynthesis.speak(ucapan);
+            antreanSuara = PecahSegmenBahasa(teks);
+            ProsesAntreanSuara();
         }
 
 
@@ -1322,9 +1368,7 @@
 
             const soal = BankSoal[posisition_soal]; //mengambil posisi soal yang sedang tampil
             if (!soal) return;
-            const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori ||
-            ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
-
+            const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori || ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
 
             if (soal.tipe === "essay") {
                 const NaskahEssay =

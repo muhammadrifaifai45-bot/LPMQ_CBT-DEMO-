@@ -73,7 +73,7 @@ class UjianController extends Controller
         }
 
         // $kategoris = Kategori::orderBy('id')->get();
-        $posisipeserta = strtoupper(trim((string) $peserta->unit_kerja));
+        $posisipeserta = strtoupper(trim((string) $peserta->jabatan));
 
         // untuk menampilkan soal umum general ke semuanya 
         $kategoris = Kategori::where(function($query) use ($posisipeserta){
