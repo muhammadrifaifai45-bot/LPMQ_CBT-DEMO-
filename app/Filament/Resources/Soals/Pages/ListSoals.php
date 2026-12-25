@@ -30,8 +30,6 @@ class ListSoals extends ListRecords
                     'template-bank-soal.xlsx'
                 )),
 
-                
-
             Action::make('importExcel')
                 ->label('Import Excel')
                 ->icon('heroicon-o-arrow-up-tray')
@@ -122,104 +120,124 @@ class ListSoals extends ListRecords
                     $totalBerhasil > 0 ? $notif->warning()->send() : $notif->danger()->send();
                 }),
 
-                Action::make('uploadZipGambar')
-    ->label('Upload ZIP Gambar')
-    ->icon('heroicon-o-photo')
-    ->color('info')
-    ->modalHeading('Upload ZIP Gambar Soal')
-    ->modalDescription('Nama file gambar harus sama persis dengan kolom nama_file_gambar di Excel (contoh: soal1.png). Disarankan huruf kecil tanpa spasi.')
-    ->modalSubmitActionLabel('Ekstrak Gambar')
-    ->schema([
-        FileUpload::make('file_zip')
-            ->label('File ZIP Gambar')
-            ->required()
-            ->disk('local')
-            ->directory('imports-temp')
-            ->visibility('private')
-            ->maxSize(51200) // 50 MB
-            ->acceptedFileTypes([
-                'application/zip',
-                'application/x-zip-compressed',
-                'multipart/x-zip',
-            ])
-            ->helperText('Format gambar yang diambil: jpg, jpeg, png, webp, gif.'),
-    ])
-    ->action(function (array $data): void {
-        $file = $data['file_zip'] ?? null;
+            Action::make('uploadZipGambar')
+                ->label('Upload Gambar / ZIP')
+                ->icon('heroicon-o-photo')
+                ->color('info')
+                ->modalHeading('Upload Gambar Soal (Satuan atau ZIP)')
+                ->modalDescription('Bisa upload file gambar langsung (jpg, jpeg, png, webp, gif) atau file .zip berisi kumpulan gambar. Nama file harus sama persis dengan kolom nama_file_gambar di Excel.')
+                ->modalSubmitActionLabel('Simpan Gambar')
+                ->schema([
+                    FileUpload::make('file_zip')
+                        ->label('File Gambar atau ZIP')
+                        ->required()
+                        ->disk('local')
+                        ->directory('imports-temp')
+                        ->visibility('private')
+                        ->maxSize(51200) // 50 MB
+                        ->acceptedFileTypes([
+                            'application/zip',
+                            'application/x-zip-compressed',
+                            'multipart/x-zip',
+                            'image/jpeg',
+                            'image/png',
+                            'image/webp',
+                            'image/gif',
+                        ])
+                        ->preserveFilenames()
+                        ->helperText('Format: jpg, jpeg, png, webp, gif, atau zip.'),
+                ])
+                ->action(function (array $data): void {
+                    $file = $data['file_zip'] ?? null;
 
-        if (! $file || ! Storage::disk('local')->exists($file)) {
-            Notification::make()
-                ->title('File ZIP tidak ditemukan')
-                ->danger()
-                ->send();
+                    if (! $file || ! Storage::disk('local')->exists($file)) {
+                        Notification::make()
+                            ->title('File tidak ditemukan')
+                            ->danger()
+                            ->send();
 
-            return;
-        }
-
-        $fullPath = Storage::disk('local')->path($file);
-        $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-        $berhasil = 0;
-        $dilewati = 0;
-
-        $zip = new \ZipArchive();
-
-        try {
-            if ($zip->open($fullPath) !== true) {
-                Notification::make()
-                    ->title('File ZIP gagal dibuka')
-                    ->body('Pastikan file benar-benar berformat .zip dan tidak rusak.')
-                    ->danger()
-                    ->send();
-
-                return;
-            }
-
-            try {
-                for ($i = 0; $i < $zip->numFiles; $i++) {
-                    $entryName = $zip->getNameIndex($i);
-
-                    if (! $entryName || str_ends_with($entryName, '/') || str_contains($entryName, '__MACOSX')) {
-                        continue;
+                        return;
                     }
 
-                    $fileName = basename($entryName);
-                    $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                    $fullPath = Storage::disk('local')->path($file);
+                    $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+                    $extFile = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                    $berhasil = 0;
+                    $dilewati = 0;
 
-                    if (! in_array($ext, $allowedExt, true)) {
-                        $dilewati++;
-                        continue;
+                    try {
+                        if (in_array($extFile, $allowedExt, true)) {
+                            $fileName = basename($file);
+                            $stream = Storage::disk('local')->readStream($file);
+
+                            if ($stream) {
+                                Storage::disk('public')->put('soal-images/' . $fileName, $stream);
+                                if (is_resource($stream)) {
+                                    fclose($stream);
+                                }
+                                $berhasil++;
+                            } else {
+                                $dilewati++;
+                            }
+                        } else {
+                            $zip = new \ZipArchive();
+
+                            if ($zip->open($fullPath) !== true) {
+                                Notification::make()
+                                    ->title('File ZIP gagal dibuka')
+                                    ->body('Pastikan file benar-benar berformat .zip dan tidak rusak.')
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
+
+                            try {
+                                for ($i = 0; $i < $zip->numFiles; $i++) {
+                                    $entryName = $zip->getNameIndex($i);
+
+                                    if (! $entryName || str_ends_with($entryName, '/') || str_contains($entryName, '__MACOSX')) {
+                                        continue;
+                                    }
+
+                                    $fileName = basename($entryName);
+                                    $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                                    if (! in_array($ext, $allowedExt, true)) {
+                                        $dilewati++;
+                                        continue;
+                                    }
+
+                                    $stream = $zip->getStream($entryName);
+                                    if (! $stream) {
+                                        $dilewati++;
+                                        continue;
+                                    }
+
+                                    Storage::disk('public')->put('soal-images/' . $fileName, $stream);
+
+                                    if (is_resource($stream)) {
+                                        fclose($stream);
+                                    }
+
+                                    $berhasil++;
+                                }
+                            } finally {
+                                $zip->close();
+                            }
+                        }
+                    } finally {
+                        if (Storage::disk('local')->exists($file)) {
+                            Storage::disk('local')->delete($file);
+                        }
                     }
 
-                    $stream = $zip->getStream($entryName);
-                    if (! $stream) {
-                        $dilewati++;
-                        continue;
-                    }
-
-                    Storage::disk('public')->put('soal-images/' . $fileName, $stream);
-
-                    if (is_resource($stream)) {
-                        fclose($stream);
-                    }
-
-                    $berhasil++;
-                }
-            } finally {
-                $zip->close();
-            }
-        } finally {
-            if (Storage::disk('local')->exists($file)) {
-                Storage::disk('local')->delete($file);
-            }
-        }
-
-        Notification::make()
-            ->title('Upload ZIP selesai')
-            ->body("Berhasil diekstrak: {$berhasil} gambar | Dilewati: {$dilewati} file")
-            ->success()
-            ->send();
-    }),
-
+                    Notification::make()
+                        ->title('Upload selesai')
+                        ->body("Berhasil disimpan: {$berhasil} gambar | Dilewati: {$dilewati} file")
+                        ->success()
+                        ->send();
+                }),
 
             CreateAction::make(),
         ];

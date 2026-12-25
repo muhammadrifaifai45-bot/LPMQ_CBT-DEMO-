@@ -128,13 +128,13 @@ class UjianController extends Controller
             $essayTersimpan = null;
         }
 
-        // Ambil soal essay secara acak
+              // Ambil soal essay secara acak
         $masterEssay = collect();
         if (is_array($essayTersimpan)) {
             if (! empty($essayTersimpan)) {
                 $essayById = SoalEssay::whereNull('peserta_id')
                     ->whereIn('id', $essayTersimpan)
-                    ->get(['id', 'kategori', 'pertanyaan'])
+                    ->get(['id', 'kategori', 'pertanyaan', 'gambar', 'deskripsi_gambar'])
                     ->keyBy('id');
 
                 $masterEssay = collect($essayTersimpan)
@@ -142,26 +142,37 @@ class UjianController extends Controller
                     ->filter()
                     ->values();
             }
-        } else {
-            $queryEssay = SoalEssay::whereNull('peserta_id')
-            ->where(function($q) use ($kategoriDiizinkan){
-                $q->whereNull('kategori')
-                ->orWhereIn(\Illuminate\Support\Facades\DB::raw('UPPER(TRIM(kategori))'), $kategoriDiizinkan);
-            });
+               } else {
+            $queryEssay = SoalEssay::whereNull('peserta_id');
 
-            if (! empty($jadwal->kategori_soal) && (clone $queryEssay)->where('kategori', $jadwal->kategori_soal)->exists()) {
-                $queryEssay->where('kategori', $jadwal->kategori_soal);
+            // Cek apakah jadwal ini sudah punya master essay sendiri
+            $essayDiJadwal = SoalEssay::whereNull('peserta_id')
+                ->where('jadwal_ujian_id', $jadwal->id)
+                ->exists();
+
+            if ($essayDiJadwal) {
+                // HANYA ambil master essay milik jadwal ini
+                $queryEssay->where('jadwal_ujian_id', $jadwal->id);
+            } else {
+                // Fallback hanya jika admin belum menetapkan essay di jadwal
+                $queryEssay->whereNull('jadwal_ujian_id')
+                    ->where(function ($q) use ($kategoriDiizinkan) {
+                        $q->whereNull('kategori')
+                            ->orWhereIn(DB::raw('UPPER(TRIM(kategori))'), $kategoriDiizinkan);
+                    });
+
+                if (! empty($jadwal->kategori_soal) && (clone $queryEssay)->where('kategori', $jadwal->kategori_soal)->exists()) {
+                    $queryEssay->where('kategori', $jadwal->kategori_soal);
+                }
             }
 
             $queryEssay->inRandomOrder();
 
             if ($batasSoal > 0) {
                 $soalPG = Soal::whereIn('kategori', $kategoris->pluck('nama'))
-                ->where(function($q) use ($jadwal){
-                    $q->whereNull('used_in_jadwal_id')
-                    ->orWhere('used_in_jadwal_id', $jadwal->id);
-                })
-                ->exists();
+                    ->where('used_in_jadwal_id', $jadwal->id)
+                    ->exists();
+
                 if ($soalPG) {
                     $maxEssay = $batasSoal > $jumlahKategoriPG
                         ? ($batasSoal - $jumlahKategoriPG)
@@ -172,18 +183,34 @@ class UjianController extends Controller
                 $queryEssay->limit($maxEssay);
             }
 
-            $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan']);
+            $masterEssay = $queryEssay->get(['id', 'kategori', 'pertanyaan', 'gambar', 'deskripsi_gambar']);
+            if(!$essayDiJadwal && $masterEssay->isNotEmpty()){
+                SoalEssay::whereIn('id',$masterEssay->pluck('id')->all())
+                ->whereNull('peserta_id')
+                ->whereNull('jadwal_ujian_id')
+                ->update(['jadwal_ujian_id' => $jadwal->id]);
+            }
+               if ($masterEssay->count() > 1) {
+                $masterEssay = $masterEssay->sortBy('id')->values();
+                $offsetEssay = $peserta->id % $masterEssay->count();
+                $masterEssay = $masterEssay
+                    ->slice($offsetEssay)
+                    ->concat($masterEssay->slice(0, $offsetEssay))
+                    ->values();
+            }
         }
+
 
         $kuotaPG = $batasSoal > 0 ? max(0, $batasSoal - $masterEssay->count()) : 0;
         $soalTerpilih = collect();
-        $soalDiJadwal = Soal::where('used_in_jadwal_id', $jadwal->id)->exists();
-        // biar soal ngambil yang ada di jadwal doang bkan ngambil dari bank soal
 
-        // Ambil soal PG secara acak
+        // Cek sekali di atas supaya selalu terdefinisi di semua kondisi (termasuk saat refresh)
+        $soalDiJadwal = Soal::where('used_in_jadwal_id', $jadwal->id)->exists();
+
+        // Ambil soal PG
         if (! empty($soalTersimpan)) {
             $soalsById = Soal::whereIn('id', $soalTersimpan)
-                ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban', 'gambar', 'deskripsi_gambar'])
                 ->keyBy('id');
 
             $soalTerpilih = collect($soalTersimpan)
@@ -197,16 +224,28 @@ class UjianController extends Controller
             foreach ($kategoriAcak as $kat) {
                 $querySoal = Soal::whereRaw('TRIM(kategori) = ?', [trim((string) $kat->nama)]);
 
-                if($soalDiJadwal){
-                    // hanya ambil soal yang ada di jadwal
-                    $querySoal->where('used_in_jadwal_id',$jadwal->id);
-                }else{
+                if ($soalDiJadwal) {
+                    // Jadwal sudah punya soal: HANYA ambil soal milik jadwal ini
+                    $querySoal->where('used_in_jadwal_id', $jadwal->id);
+                } else {
+                    // Jadwal belum punya soal: ambil dari bank soal yang masih kosong
                     $querySoal->whereNull('used_in_jadwal_id');
                 }
 
                 $poolPerKategori[$kat->id] = $querySoal
                     ->inRandomOrder()
-                    ->get(['id', 'kategori', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban'])
+                    ->get([
+                        'id',
+                        'kategori',
+                        'pertanyaan',
+                        'opsi_a',
+                        'opsi_b',
+                        'opsi_c',
+                        'opsi_d',
+                        'kunci_jawaban',
+                        'gambar',
+                        'deskripsi_gambar',
+                    ])
                     ->values();
             }
 
@@ -232,10 +271,25 @@ class UjianController extends Controller
                 }
             }
 
-            $soalTerpilih = $soalTerpilih->shuffle()->values();
+            // Acak/geser urutan secara deterministik per peserta supaya PC 1 & PC 2 pasti beda urutan
+            $soalTerpilih = $soalTerpilih->sortBy('id')->values();
+            if ($soalTerpilih->count() > 1) {
+                $offset = $peserta->id % $soalTerpilih->count();
+                $soalTerpilih = $soalTerpilih
+                    ->slice($offset)
+                    ->concat($soalTerpilih->slice(0, $offset))
+                    ->values();
+            }
         }
 
-        foreach ($kategoris as $kat) {
+        // Pasang gambar_url di LUAR if/elseif supaya saat refresh pun tetap kebaca
+        $soalTerpilih->each(function ($soal) {
+            $soal->gambar_url = $soal->gambar
+                ? \Illuminate\Support\Facades\Storage::disk('public')->url($soal->gambar)
+                : null;
+        });
+
+        foreach ($kategoris->shuffle() as $kat) {
             $items = $soalTerpilih
                 ->filter(fn ($soal) => trim((string) $soal->kategori) === trim((string) $kat->nama))
                 ->values();
@@ -262,10 +316,11 @@ class UjianController extends Controller
             'status_login' => 'aktif',
         ]);
 
-        if(! $soalDiJadwal && $soals->isNotEmpty()){
+        // Kunci soal ke jadwal HANYA jika jadwal sebelumnya memang belum punya soal
+        if (! $soalDiJadwal && $soals->isNotEmpty()) {
             Soal::whereIn('id', $soals->pluck('id')->all())
-            ->whereNull('used_in_jadwal_id')
-            ->update(['used_in_jadwal_id' => $jadwal->id]);
+                ->whereNull('used_in_jadwal_id')
+                ->update(['used_in_jadwal_id' => $jadwal->id]);
         }
 
         session([
@@ -287,8 +342,14 @@ class UjianController extends Controller
                 'kategori' => $item->kategori,
                 'pertanyaan' => $item->pertanyaan,
                 'jawaban_lama' => $rekamanLama[$item->pertanyaan] ?? '',
+                'gambar' => $item->gambar,
+                'gambar_url' => $item->gambar
+                    ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->gambar)
+                    : null,
+                'deskripsi_gambar' => $item->deskripsi_gambar,
             ];
         });
+
 
         // function timer ketika user keluar timer tetap melanjutkan waktunya
         $totalDurasiDetik = ((int) ($jadwal->durasi ?? 60)) *60;

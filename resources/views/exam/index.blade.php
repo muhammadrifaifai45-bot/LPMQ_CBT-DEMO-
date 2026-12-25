@@ -141,6 +141,8 @@
                     kategori: section.nama_kategori || soal.kategori || "",
                     nomor: index + 1,
                     pertanyaan: soal.pertanyaan,
+                    gambar_url: soal.gambar_url || null,
+                    deskripsi_gambar: soal.deskripsi_gambar || "",
                     option: {
                         A: soal.opsi_a,
                         B: soal.opsi_b,
@@ -260,6 +262,11 @@
         });
         const nosoal = document.getElementById('Soalnumber');
         const textSoal = document.getElementById('teksSoal');
+        const gambarSoalContainer = document.createElement("div");
+        gambarSoalContainer.className =
+             "mt-4 mb-5 flex flex-col items-center gap-2";
+
+        textSoal?.insertAdjacentElement("beforebegin", gambarSoalContainer);
         const optionjawaban = document.getElementById('opsiJwban');
 
         const buttonsebelum = document.getElementById('btnSebelum');
@@ -420,6 +427,31 @@
                 if (textSoal) {
                     textSoal.textContent = soal.pertanyaan;
                 }
+
+                if (gambarSoalContainer) {
+                    gambarSoalContainer.innerHTML = "";
+
+                    if (soal.gambar_url) {
+                    const img = document.createElement("img");
+
+                    img.src = soal.gambar_url;
+                    img.alt = soal.deskripsi_gambar || "Gambar soal";
+                    img.className =
+                        "max-w-full max-h-[420px] object-contain rounded-lg";
+
+                    gambarSoalContainer.appendChild(img);
+
+                    if (soal.deskripsi_gambar) {
+                       const caption = document.createElement("p");
+                       caption.textContent = soal.deskripsi_gambar;
+                       caption.className =
+                           "text-sm text-gray-600 text-center";
+
+                       gambarSoalContainer.appendChild(caption);
+                    }
+                }
+           }
+                
 
                 if (soal.tipe == "essay") {
                     optionjawaban?.classList.add("hidden");
