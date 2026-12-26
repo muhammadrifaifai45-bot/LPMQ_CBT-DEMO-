@@ -605,6 +605,7 @@
                         isAwalUjian ? "0.5" : "1";
                 }
 
+                //function pengkondisian ketika soal terkahir button selanjutnya menjadi selesai(ini harus di ganti)
                 if (buttonselanjutnya) {
                     const isLastSoal = index === BankSoal.length - 1;
                     const isLastSection = currentSectionIndex === sectionsData.length - 1;
@@ -1401,6 +1402,7 @@
             const soal = BankSoal[posisition_soal]; //mengambil posisi soal yang sedang tampil
             if (!soal) return;
             const KategoriSoalAktif = sectionsData[currentSectionIndex]?.nama_kategori || ""; //Mnedeklarasikan variabel Kategorisoalakyif berdarsarkan section kategori yang aktif dan di kerjakan berdasarkan kategori (Pentahish/umum dll)
+            const NarasiGambar = soal.deskripsi_gambar ? `Perhatikan, Soal ini di lengkapi dengan gambar beriku keterangan gambar di dalam soal ini: ${soal.deskripsi_gambar}.` : "";
 
             if (soal.tipe === "essay") {
                 const NaskahEssay =
@@ -1409,13 +1411,13 @@
                 return;
             }
 
-            const NaskahPg = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Nomor ${soal.nomor}.${soal.pertanyaan}.` +
+            const NaskahPg = `${teksPembuka} Kategori ${KategoriSoalAktif}. Soal Nomor ${soal.nomor}.${soal.pertanyaan}.${NarasiGambar}` +
                 `Pilihan 1 A: ${soal.option.A}.` +
                 `Pilihan 2 B: ${soal.option.B }.` +
                 `Pilihan 3 C: ${soal.option.C}.` +
                 `Pilihan 4 D: ${soal.option.D}.` +
                 `Tekan Angka 1, 2, 3, atau 4 untuk memilih jawaban atau tekan spasi untuk mengulang soal.`;
-            bacakanSuara(NaskahPg);
+            bacakanSuara(NaskahPg);   
         }
 
         document.addEventListener("keydown", function(e) {

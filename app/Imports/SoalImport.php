@@ -57,6 +57,12 @@ class SoalImport implements ToCollection, WithHeadingRow
             $deskripsiGambarRaw = trim((string) ($row['deskripsi_gambar'] ?? ''));
             $deskripsiGambar = $deskripsiGambarRaw !== '' ? $deskripsiGambarRaw : null;
 
+            // validation percabangan agar ketika file excel tersebut tidak memiliki  deskripsi gambar
+            if ($gambar !== null && $gambar === null){
+                $this->gagal[] = "Baris {$baris}: deskripsi_gambar Wajib di isi karna soal menyertakan ({$namaGambar}).";
+                continue;
+            }
+
             try {
                 if($tipe === 'pg'){
                     $opsiA = trim((string) ($row['opsi_a']?? ''));

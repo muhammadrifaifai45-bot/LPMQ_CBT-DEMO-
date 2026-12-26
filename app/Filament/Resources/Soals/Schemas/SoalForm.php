@@ -68,8 +68,17 @@ class SoalForm
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
 
                 Textarea::make('deskripsi_gambar')
-                    ->label('Deskripsi Gambar (Opsional)')
-                    ->rows(2),
+                    ->label('Deskripsi Gambar')
+                    ->extraInputAttributes([
+                        'oninvalid' => "this.setCustomValidity('Deskripsi gambar harus di isi dengan spesifik terkait gambar tersebut agar sistem bisa mengubah deskripsi gambar menjadi sebuah suara agar peserta tunanetra bisa melihat visual gambar melalui audio ')",
+                        'oninput' => "this.setCustomValidity('')",
+                    ])
+                    ->helperText('Deskripsi Gambar Wajib di isi agar sistem mengubah deskripsi menjadi speaking(suara) agar peserta tunanetra bisa mengerjakan soal tersebut')
+                    ->required(fn ($get): bool => filled($get('gambar')))
+                    ->validationMessages([
+                        'required_with' => 'Deskripsi Gambar wajib di isi (sangat di butuhkan bagi peserta tunanetra)'
+                    ])
+                    ->rows(3),
 
                 Textarea::make('opsi_a')
                     ->label('Opsi A')
