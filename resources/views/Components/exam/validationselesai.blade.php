@@ -16,8 +16,11 @@
         </h3>
 
         <p class="font-normal text-xs md:text-[13px] text-gray-500 leading-relaxed mb-6">
-            Apakah Anda Yakin ingin mengakhiri dan mengumpulkan <br class="hidden sm:block"> Seluruh jawaban ujian anda sekarang?
+            Apakah Anda Yakin ingin mengakhiri dan mengumpulkan <br class="hidden sm:block"> Seluruh jawaban ujian anda sekarang <span class="text-gray-500 font-medium">Sisa waktu ujian anda Tersisa : </span> <span id="TimerValidationSelesai" class="font-bold text-blue-500">00:00:00</span>
         </p>
+
+
+
 
         <div class="w-full bg-[#F8F6F1] rounded-2xl p-4 md:p-5 mb-4 space-y-3 text-xs md:text-[13px]">
             <div class="flex items-center justify-between">

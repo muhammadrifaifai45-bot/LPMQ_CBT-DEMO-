@@ -268,7 +268,8 @@
 
         textSoal?.insertAdjacentElement("beforebegin", gambarSoalContainer);
         const optionjawaban = document.getElementById('opsiJwban');
-
+         //paramether untuk menyimpan elemnt button selesai agar menjadi dom
+         const btnDoneUjian = document.getElementById('btnDoneUjian')
         const buttonsebelum = document.getElementById('btnSebelum');
         const buttonselanjutnya = document.getElementById('btnSelanjutnya');
 
@@ -604,16 +605,26 @@
                     buttonsebelum.style.opacity =
                         isAwalUjian ? "0.5" : "1";
                 }
+ 
 
-                //function pengkondisian ketika soal terkahir button selanjutnya menjadi selesai(ini harus di ganti)
-                if (buttonselanjutnya) {
-                    const isLastSoal = index === BankSoal.length - 1;
-                    const isLastSection = currentSectionIndex === sectionsData.length - 1;
-
-                    if (isLastSoal && isLastSection) {
-                        buttonselanjutnya.style.backgroundColor = "#058C14";
-                        buttonselanjutnya.innerHTML = `<span>Selesai Ujian</span>`;
-                    } else {
+                // penyimpan index berdasarkan soal terakhir
+                const isLastSoal = index === BankSoal.length - 1;
+                const isLastSection =currentSectionIndex === sectionsData.length -1;
+                const sudahDiakhiriUjian = isLastSoal && isLastSection;
+            
+                //pengkondisian  agar button ujian memilki 2 kondisi agar disabled dan unable di kondisi tertentu
+                if(btnDoneUjian){
+                    if(sudahDiakhiriUjian){
+                        // false berarti disabled nya hilang dan bisa di klik karna kondisi ujian sudah di akhiri
+                        btnDoneUjian.disabled = false;
+                        btnDoneUjian.classList.remove("opacity-50", "cursor-not-allowed");
+                        btnDoneUjian.classList.add("cursor-pointer");
+                    }else{
+                        //kondisi sebaliknya bernilai true berarti disabled dan tidak bisa di klik karena kondisi soal belum selesai    
+                        btnDoneUjian.disabled = true;
+                        btnDoneUjian.classList.add("opacity-50", "cursor-not-allowed");
+                        btnDoneUjian.classList.remove("cursor-pointer");
+                    }if(buttonselanjutnya){
                         buttonselanjutnya.style.backgroundColor = "#2196F3";
                         buttonselanjutnya.innerHTML = `
                         <span>Soal Berikutnya</span>
@@ -627,7 +638,9 @@
                         </svg>
                     `;
                     }
-                }
+                    buttonselanjutnya.classList.toggle("opacity-50", sudahDiakhiriUjian);
+                    buttonselanjutnya.classList.toggle("cursor-not-allowed", sudahDiakhiriUjian);
+                }    
 
                 renderStatusSoal();
 
@@ -692,6 +705,12 @@
                 setAktifSection(currentSectionIndex - 1, "kiri", "last");
             }
         });
+
+        //untuk pop up validationb sementara gunakan alert dulu
+        btnDoneUjian?.addEventListener("click", function(){
+            if(btnDoneUjian.disabled) return;
+            modalKonfirmasiValidationsoal();
+        })
 
         buttonselanjutnya?.addEventListener("click", function() {
             if (posisition_soal < BankSoal.length - 1) {
@@ -942,6 +961,7 @@
             })
            }
            
+           TimerValidation();
         }
 
         // ==========================================
@@ -1160,6 +1180,32 @@
 
             validationselesai?.classList.remove("hidden");
             validationselesai?.classList.add("flex");
+
+            TimerValidation();
+        }
+
+        const TimerValidationSelesai = document.getElementById("TimerValidationSelesai")
+        
+        function TimerValidation(){
+            // untuk jaga jaga agar ketika elemrnt tidak di temukan maka langsung menghentikan funsi ini
+            if(!TimerValidationSelesai) return;
+            //membagi jumlah detik dalam satu jam
+            const jam = Math.floor(sisaDetik / 3600)
+            const menit = Math.floor((sisaDetik % 3600) /60);
+            const detik = sisaDetik % 60;
+
+            const textwaktu = jam > 0
+            ? `${jam} JAM ${String(menit).padStart(2, "0")} Menit ${String(detik).padStart(2, "0")} Detik` : `${String(menit).padStart(2, "0")} Menit ${String(detik).padStart(2, "0")} Detik`;
+
+            TimerValidationSelesai.textContent = textwaktu;
+
+            if(sisadetik <= 300){
+                TimerValidationSelesai.style.color = "#DC2626";
+            }else if(sisadetik <= 600){
+                TimerValidationSelesai.style.color = "#D97706";
+            }else{
+                TimerValidationSelesai.style.color = "#2563EB";
+            }
         }
 
         btnPeriksaLagi?.addEventListener("click", function() {
