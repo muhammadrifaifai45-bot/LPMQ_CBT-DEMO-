@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\JadwalUjians\Tables;
 
 use App\Models\JadwalUjian;
+use App\Models\Kategori;
 use App\Models\Soal;
 use App\Models\SoalEssay;
 use Filament\Actions\Action;
@@ -32,7 +33,7 @@ class JadwalUjiansTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+            ->modifyQueryUsing(fn(Builder $query): Builder => $query
                 ->withCount([
                     'soalsTerpilih',
                     'soalEssayTerpilih',
@@ -108,60 +109,49 @@ class JadwalUjiansTable
 
                 // Action/button untuk mengkelola soal mana yang akan dipakai
                 Action::make('kelolaSoal')
-                    ->label(fn ($record): string => (self::isSoalLengkap($record) || self::isUjianDimulai($record)) ? 'Lihat Soal' : 'Kelola Soal')
-                    ->icon(fn ($record): string => (self::isSoalLengkap($record) || self::isUjianDimulai($record))
-                        ? 'heroicon-o-eye'
+                    ->label(fn($record): string => self::isSoalLengkap($record) ? 'Kelola / Edit Soal' : 'Kelola Soal')
+                    ->icon(fn($record): string => self::isSoalLengkap($record)
+                        ? 'heroicon-o-pencil-square'
                         : 'heroicon-o-clipboard-document-check')
-                    ->color(fn ($record): string => match (true) {
-                        self::isUjianDimulai($record) => 'gray',
-                        self::isSoalLengkap($record) => 'success',
-                        default => 'primary',
-                    })
-                    ->modalHeading(fn ($record): string => (
-                        (self::isSoalLengkap($record) || self::isUjianDimulai($record))
-                            ? 'Daftar Soal: '
-                            : 'Kelola Soal: '
+                    ->color(fn($record): string => self::isSoalLengkap($record) ? 'success' : 'primary')
+                    ->modalHeading(fn($record): string => (
+                        self::isSoalLengkap($record)
+                        ? 'Daftar / Kelola Soal: '
+                        : 'Kelola Soal: '
                     ) . $record->judul_ujian)
                     ->modalWidth('5xl')
-                    ->modalSubmitAction(fn (Action $action, $record): Action => $action
+                    ->modalSubmitAction(fn(Action $action): Action => $action
                         ->label('Simpan Susunan Soal')
-                        ->hidden(fn (): bool => self::isUjianDimulai($record)))
-                    ->modalCancelAction(fn (Action $action, $record): Action => $action
-                        ->label(self::isUjianDimulai($record) ? 'Tutup' : 'Batal'))
-                    ->fillForm(fn ($record): array => [
+                        ->extraAttributes([
+                            'wire:confirm' => 'Yakin susunan soal, isi pertanyaan, dan kunci jawabannya sudah benar semua?',
+                        ]))
+
+                    ->modalCancelAction(fn(Action $action): Action => $action->label('Batal'))
+                    ->fillForm(fn($record): array => [
                         'soal_pg_ids' => Soal::where('used_in_jadwal_id', $record->id)
                             ->pluck('id')
-                            ->map(fn ($id): string => (string) $id)
+                            ->map(fn($id): string => (string) $id)
                             ->all(),
                         'soal_essay_ids' => SoalEssay::whereNull('peserta_id')
                             ->where('used_in_jadwal_id', $record->id)
                             ->pluck('id')
-                            ->map(fn ($id): string => (string) $id)
+                            ->map(fn($id): string => (string) $id)
                             ->all(),
                     ])
-                    ->schema(fn ($record): array => [
+                    ->schema(fn($record): array => [
                         // ringkasan kuota soal dan juga bar proses
                         Placeholder::make('ringkasan_kuota')
                             ->hiddenLabel()
                             ->content(function (Get $get) use ($record): HtmlString {
-                                $isTerkunci = self::isUjianDimulai($record);
+                                $pgIds = self::parseIds($get('soal_pg_ids') ?? []);
+                                $essayIds = self::parseIds($get('soal_essay_ids') ?? []);
 
-                                $pgIds = $isTerkunci
-                                    ? Soal::where('used_in_jadwal_id', $record->id)->pluck('id')->all()
-                                    : self::parseIds($get('soal_pg_ids') ?? []);
-
-                                $essayIds = $isTerkunci
-                                    ? SoalEssay::whereNull('peserta_id')->where('used_in_jadwal_id', $record->id)->pluck('id')->all()
-                                    : self::parseIds($get('soal_essay_ids') ?? []);
-
-                                return self::renderRingkasanKuota($record, $pgIds, $essayIds, $isTerkunci);
+                                return self::renderRingkasanKuota($record, $pgIds, $essayIds, false);
                             }),
 
                         // dua tab: review soal terpasang & pilih dari Bank Soal
                         Tabs::make('kelola_soal_tabs')
-                            ->activeTab(fn (): int => (
-                                self::isUjianDimulai($record) || self::isSoalLengkap($record)
-                            ) ? 1 : 2)
+                            ->activeTab(fn(): int => self::isSoalLengkap($record) ? 1 : 2)
                             ->tabs([
                                 Tab::make('Soal Terpasang')
                                     ->icon('heroicon-o-check-badge')
@@ -169,36 +159,29 @@ class JadwalUjiansTable
                                         Placeholder::make('daftar_terpasang')
                                             ->hiddenLabel()
                                             ->content(function (Get $get) use ($record): HtmlString {
-                                                $isTerkunci = self::isUjianDimulai($record);
+                                                $pgIds = self::parseIds($get('soal_pg_ids') ?? []);
+                                                $essayIds = self::parseIds($get('soal_essay_ids') ?? []);
 
-                                                $pgIds = $isTerkunci
-                                                    ? Soal::where('used_in_jadwal_id', $record->id)->pluck('id')->all()
-                                                    : self::parseIds($get('soal_pg_ids') ?? []);
-
-                                                $essayIds = $isTerkunci
-                                                    ? SoalEssay::whereNull('peserta_id')->where('used_in_jadwal_id', $record->id)->pluck('id')->all()
-                                                    : self::parseIds($get('soal_essay_ids') ?? []);
-
-                                                return self::renderDaftarTerpasang($record, $pgIds, $essayIds, $isTerkunci);
+                                                return self::renderDaftarTerpasang($record, $pgIds, $essayIds, false);
                                             }),
                                     ]),
 
                                 Tab::make('Pilih / Ubah Soal')
                                     ->icon('heroicon-o-plus-circle')
-                                    ->hidden(fn (): bool => self::isUjianDimulai($record))
+                                    ->hidden(fn(): bool => self::isUjianDimulai($record))
                                     ->schema([
                                         Grid::make(2)->schema([
                                             Select::make('filter_batch')
                                                 ->label('Filter Batch Import')
                                                 ->placeholder('Semua Batch')
-                                                ->options(fn (): array => Soal::whereNotNull('batch_import')
+                                                ->options(fn(): array => Soal::whereNotNull('batch_import')
                                                     ->pluck('batch_import', 'batch_import')
                                                     ->union(
                                                         SoalEssay::whereNull('peserta_id')
                                                             ->whereNotNull('batch_import')
                                                             ->pluck('batch_import', 'batch_import')
                                                     )
-                                                    ->filter(fn ($v) => filled($v))
+                                                    ->filter(fn($v) => filled($v))
                                                     ->unique()
                                                     ->sortDesc()
                                                     ->all())
@@ -213,6 +196,16 @@ class JadwalUjiansTable
                                                     'susah' => 'Susah',
                                                 ])
                                                 ->live(),
+                                            Select::make('filter_kategori')
+                                                ->label('Filter Kategori')
+                                                ->placeholder('Semua Kategori')
+                                                ->searchable()
+                                                ->options(fn(): array => Kategori::query()
+                                                    ->orderBy('nama')
+                                                    ->pluck('nama', 'nama')
+                                                    ->all())
+                                                ->live(),
+
                                         ]),
 
                                         CheckboxList::make('soal_pg_ids')
@@ -225,29 +218,32 @@ class JadwalUjiansTable
                                                 $terpilihIds = self::parseIds($get('soal_pg_ids') ?? []);
                                                 $batch = $get('filter_batch');
                                                 $level = $get('filter_kesulitan');
+                                                $kategori = $get('filter_kategori');
 
                                                 $tersedia = Soal::query()
-                                                    ->where(fn (Builder $q) => $q
+                                                    ->where(fn(Builder $q) => $q
                                                         ->whereNull('used_in_jadwal_id')
                                                         ->orWhere('used_in_jadwal_id', $record->id))
-                                                    ->when($batch, fn (Builder $q) => $q->where('batch_import', $batch))
-                                                    ->when($level, fn (Builder $q) => $q->where('tingkat_kesulitan', $level))
+                                                    ->when($batch, fn(Builder $q) => $q->where('batch_import', $batch))
+                                                    ->when($level, fn(Builder $q) => $q->where('tingkat_kesulitan', $level))
+                                                    ->when($kategori, fn(Builder $q) => $q->where('kategori', $kategori))
+
                                                     ->orderByDesc('id')
                                                     ->limit(200)
                                                     ->get();
 
                                                 $semua = ! empty($terpilihIds)
                                                     ? Soal::query()
-                                                        ->whereIn('id', $terpilihIds)
-                                                        ->where(fn (Builder $q) => $q
-                                                            ->whereNull('used_in_jadwal_id')
-                                                            ->orWhere('used_in_jadwal_id', $record->id))
-                                                        ->get()
-                                                        ->concat($tersedia)
-                                                        ->unique('id')
+                                                    ->whereIn('id', $terpilihIds)
+                                                    ->where(fn(Builder $q) => $q
+                                                        ->whereNull('used_in_jadwal_id')
+                                                        ->orWhere('used_in_jadwal_id', $record->id))
+                                                    ->get()
+                                                    ->concat($tersedia)
+                                                    ->unique('id')
                                                     : $tersedia;
 
-                                                return $semua->mapWithKeys(fn (Soal $soal): array => [
+                                                return $semua->mapWithKeys(fn(Soal $soal): array => [
                                                     (string) $soal->id => sprintf(
                                                         '[%s | %s] %s',
                                                         strtoupper($soal->tingkat_kesulitan ?? 'sedang'),
@@ -281,31 +277,34 @@ class JadwalUjiansTable
                                                 $terpilihIds = self::parseIds($get('soal_essay_ids') ?? []);
                                                 $batch = $get('filter_batch');
                                                 $level = $get('filter_kesulitan');
+                                                $kategori = $get('filter_kategori');
 
                                                 $tersedia = SoalEssay::query()
                                                     ->whereNull('peserta_id')
-                                                    ->where(fn (Builder $q) => $q
+                                                    ->where(fn(Builder $q) => $q
                                                         ->whereNull('used_in_jadwal_id')
                                                         ->orWhere('used_in_jadwal_id', $record->id))
-                                                    ->when($batch, fn (Builder $q) => $q->where('batch_import', $batch))
-                                                    ->when($level, fn (Builder $q) => $q->where('tingkat_kesulitan', $level))
+                                                    ->when($batch, fn(Builder $q) => $q->where('batch_import', $batch))
+                                                    ->when($level, fn(Builder $q) => $q->where('tingkat_kesulitan', $level))
+                                                    ->when($kategori, fn(Builder $q) => $q->where('kategori', $kategori))
+
                                                     ->orderByDesc('id')
                                                     ->limit(200)
                                                     ->get();
 
                                                 $semua = ! empty($terpilihIds)
                                                     ? SoalEssay::query()
-                                                        ->whereNull('peserta_id')
-                                                        ->whereIn('id', $terpilihIds)
-                                                        ->where(fn (Builder $q) => $q
-                                                            ->whereNull('used_in_jadwal_id')
-                                                            ->orWhere('used_in_jadwal_id', $record->id))
-                                                        ->get()
-                                                        ->concat($tersedia)
-                                                        ->unique('id')
+                                                    ->whereNull('peserta_id')
+                                                    ->whereIn('id', $terpilihIds)
+                                                    ->where(fn(Builder $q) => $q
+                                                        ->whereNull('used_in_jadwal_id')
+                                                        ->orWhere('used_in_jadwal_id', $record->id))
+                                                    ->get()
+                                                    ->concat($tersedia)
+                                                    ->unique('id')
                                                     : $tersedia;
 
-                                                return $semua->mapWithKeys(fn (SoalEssay $soal): array => [
+                                                return $semua->mapWithKeys(fn(SoalEssay $soal): array => [
                                                     (string) $soal->id => sprintf(
                                                         '[%s | %s | %s poin] %s',
                                                         strtoupper($soal->tingkat_kesulitan ?? 'sedang'),
@@ -331,6 +330,14 @@ class JadwalUjiansTable
                                                 return $penuhTotal || $penuhEssay;
                                             }),
                                     ]),
+
+                            ]),
+                        \Filament\Forms\Components\Checkbox::make('konfirmasi_simpan')
+                            ->label('Saya yakin susunan soal, pertanyaan, dan kunci jawaban yang dipilih sudah benar.')
+                            ->accepted()
+                            ->dehydrated(false)
+                            ->validationMessages([
+                                'accepted' => 'Silakan centang konfirmasi terlebih dahulu sebelum menyimpan.',
                             ]),
                     ])
                     ->action(function ($record, array $data, Action $action): void {
@@ -342,18 +349,56 @@ class JadwalUjiansTable
                                 ->send();
                             $action->halt();
                         }
-
                         $pgIds = self::parseIds($data['soal_pg_ids'] ?? []);
                         $essayIds = self::parseIds($data['soal_essay_ids'] ?? []);
                         [$kuotaPg, $kuotaEssay] = self::getEffectiveKuota($record);
+                        $totalTerpilih = count($pgIds) + count($essayIds);
 
                         $maxTotal = (int) ($record->jumlah_soal ?? 0);
-                        if ($maxTotal > 0 && (count($pgIds) + count($essayIds)) > $maxTotal) {
+                        if ($maxTotal > 0 && $totalTerpilih < $maxTotal) {
+                            $kurang = $maxTotal - $totalTerpilih;
+
+                            Notification::make()
+                                ->title('Soal belum terpenuhi')
+                                ->body("Jumlah soal yang dipilih baru {$totalTerpilih}/{$maxTotal}. Tambahkan {$kurang} soal lagi sebelum menyimpan.")
+                                ->danger()
+                                ->send();
+
+                            $action->halt();
+                        }
+
+                        if ($maxTotal > 0 && $totalTerpilih > $maxTotal) {
                             Notification::make()
                                 ->title('Melebihi batas jumlah soal')
                                 ->body("Maksimal total soal untuk jadwal ini adalah {$maxTotal} soal.")
                                 ->danger()
                                 ->send();
+
+                            $action->halt();
+                        }
+
+
+                        if ($kuotaPg !== null && count($pgIds) < $kuotaPg) {
+                            $kurangPg = $kuotaPg - count($pgIds);
+
+                            Notification::make()
+                                ->title('Soal PG belum terpenuhi')
+                                ->body("Soal PG yang dipilih baru " . count($pgIds) . "/{$kuotaPg}. Tambahkan {$kurangPg} soal PG lagi.")
+                                ->danger()
+                                ->send();
+
+                            $action->halt();
+                        }
+
+                        if ($kuotaEssay !== null && count($essayIds) < $kuotaEssay) {
+                            $kurangEssay = $kuotaEssay - count($essayIds);
+
+                            Notification::make()
+                                ->title('Soal Essay belum terpenuhi')
+                                ->body("Soal Essay yang dipilih baru " . count($essayIds) . "/{$kuotaEssay}. Tambahkan {$kurangEssay} soal Essay lagi.")
+                                ->danger()
+                                ->send();
+
                             $action->halt();
                         }
 
@@ -432,35 +477,35 @@ class JadwalUjiansTable
 
                 DeleteAction::make()
                     ->requiresConfirmation()
-                    ->modalHeading(fn (Model $record): string => "Hapus Jadwal Ujian: {$record->judul_ujian}")
+                    ->modalHeading(fn(Model $record): string => "Hapus Jadwal Ujian: {$record->judul_ujian}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus jadwal ujian ini?')
                     ->modalSubmitActionLabel('Ya, Hapus')
                     ->modalCancelActionLabel('Batal'),
                 Action::make('resetKodeAkses')
-                      ->label('Reset Token')
-                      ->icon('heroicon-o-key')
-                      ->color('warning')
-                      ->visible(fn(Model $record): string => "Reset Token: {$record->judul_ujian}")
-                      ->requiresConfirmation()
-                      ->modalHeading(fn(Model $record): string => "reset status login: {$record->name}")
-                      ->modalDescription('kode akses baru akan dibuat')
-                      ->action(function(Model $record): void{
-                         do {
+                    ->label('Reset Token')
+                    ->icon('heroicon-o-key')
+                    ->color('warning')
+                    ->visible(fn(Model $record): string => "Reset Token: {$record->judul_ujian}")
+                    ->requiresConfirmation()
+                    ->modalHeading(fn(Model $record): string => "reset status login: {$record->name}")
+                    ->modalDescription('kode akses baru akan dibuat')
+                    ->action(function (Model $record): void {
+                        do {
                             $kodeBaru = strtoupper(Str::random(6));
-                         }while(JadwalUjian::where('kode_akses',$kodeBaru)->exists());
+                        } while (JadwalUjian::where('kode_akses', $kodeBaru)->exists());
 
                         $expiredAt = now()->addMinutes(10);
                         $record->update([
                             'kode_akses' => $kodeBaru,
                             'kode_akses_expired_at' => $expiredAt,
                         ]);
-                        
+
                         Notification::make()
-                        ->title('Token Baru berhasil dibuat')
-                        ->body("kode: {$kodeBaru} (berlaku s.d. " . $expiredAt->format('H:i:s') . ')')
-                        ->success()
-                        ->send();
-                      })
+                            ->title('Token Baru berhasil dibuat')
+                            ->body("kode: {$kodeBaru} (berlaku s.d. " . $expiredAt->format('H:i:s') . ')')
+                            ->success()
+                            ->send();
+                    })
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -608,19 +653,19 @@ class JadwalUjiansTable
         $soalPg = empty($pgIds)
             ? collect()
             : Soal::query()
-                ->whereIn('id', $pgIds)
-                ->where(fn (Builder $q) => $q->whereNull('used_in_jadwal_id')->orWhere('used_in_jadwal_id', $record->id))
-                ->orderBy('id')
-                ->get();
+            ->whereIn('id', $pgIds)
+            ->where(fn(Builder $q) => $q->whereNull('used_in_jadwal_id')->orWhere('used_in_jadwal_id', $record->id))
+            ->orderBy('id')
+            ->get();
 
         $soalEssay = empty($essayIds)
             ? collect()
             : SoalEssay::query()
-                ->whereNull('peserta_id')
-                ->whereIn('id', $essayIds)
-                ->where(fn (Builder $q) => $q->whereNull('used_in_jadwal_id')->orWhere('used_in_jadwal_id', $record->id))
-                ->orderBy('id')
-                ->get();
+            ->whereNull('peserta_id')
+            ->whereIn('id', $essayIds)
+            ->where(fn(Builder $q) => $q->whereNull('used_in_jadwal_id')->orWhere('used_in_jadwal_id', $record->id))
+            ->orderBy('id')
+            ->get();
 
         $badgeLevel = function (?string $level): string {
             $lv = strtolower((string) ($level ?? 'sedang'));
