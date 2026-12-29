@@ -31,14 +31,11 @@ class SoalsTable
                 TextColumn::make('usedInJadwal.judul_ujian')
                     ->label('History')
                     ->badge()
-                    ->formatStateUsing(fn ($state, Model $record): string =>
-                        is_null($record->used_in_jadwal_id)
-                            ? 'Belum Terpakai'
-                            : 'Sudah Terpakai'
+                   ->state(fn (Model $record): string => is_null($record->used_in_jadwal_id)
+                        ? 'Belum Terpakai'
+                        : 'Sudah Terpakai'
                     )
-                    ->color(fn (Model $record): string =>
-                        is_null($record->used_in_jadwal_id) ? 'success' : 'danger'
-                    ),
+                    ->color(fn(Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
 
                 TextColumn::make('kategori')
                     ->label('Kategori')
