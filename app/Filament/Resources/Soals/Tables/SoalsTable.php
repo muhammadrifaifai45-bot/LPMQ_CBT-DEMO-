@@ -3,9 +3,7 @@
 namespace App\Filament\Resources\Soals\Tables;
 
 use App\Models\Soal;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
@@ -31,10 +29,16 @@ class SoalsTable
                     ->searchable(),
 
                 TextColumn::make('usedInJadwal.judul_ujian')
-                    ->label('Status')
+                    ->label('History')
                     ->badge()
-                    ->default('Tersedia')
-                    ->color(fn(Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
+                    ->formatStateUsing(fn ($state, Model $record): string =>
+                        is_null($record->used_in_jadwal_id)
+                            ? 'Belum Terpakai'
+                            : 'Sudah Terpakai'
+                    )
+                    ->color(fn (Model $record): string =>
+                        is_null($record->used_in_jadwal_id) ? 'success' : 'danger'
+                    ),
 
                 TextColumn::make('kategori')
                     ->label('Kategori')
@@ -45,8 +49,8 @@ class SoalsTable
                     ->label('Kesulitan')
                     ->badge()
                     ->default('sedang')
-                    ->formatStateUsing(fn(?string $state): string => ucfirst($state ?? 'sedang'))
-                    ->color(fn(?string $state): string => match (strtolower((string) $state)) {
+                    ->formatStateUsing(fn (?string $state): string => ucfirst($state ?? 'sedang'))
+                    ->color(fn (?string $state): string => match (strtolower((string) $state)) {
                         'mudah' => 'success',
                         'susah' => 'danger',
                         default => 'warning',
@@ -54,7 +58,7 @@ class SoalsTable
                     ->sortable(),
 
                 ImageColumn::make('gambar')
-                    ->label('gambar')
+                    ->label('Gambar')
                     ->disk('public')
                     ->square(),
 
@@ -89,20 +93,20 @@ class SoalsTable
                     ->label('Status Pemakaian')
                     ->placeholder('Semua Soal')
                     ->options([
-                        'tersedia' => 'Tersedia (Belum Dipakai)',
-                        'terpakai' => 'Sudah Terpakai',
+                        'belum_terpakai' => 'Belum Terpakai',
+                        'sudah_terpakai' => 'Sudah Terpakai',
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return match ($data['value'] ?? null) {
-                            'tersedia' => $query->whereNull('used_in_jadwal_id'),
-                            'terpakai' => $query->whereNotNull('used_in_jadwal_id'),
+                            'belum_terpakai' => $query->whereNull('used_in_jadwal_id'),
+                            'sudah_terpakai' => $query->whereNotNull('used_in_jadwal_id'),
                             default => $query,
                         };
                     }),
 
                 SelectFilter::make('batch_import')
                     ->label('Batch Import')
-                    ->options(fn() => Soal::query()
+                    ->options(fn () => Soal::query()
                         ->whereNotNull('batch_import')
                         ->distinct()
                         ->orderByDesc('batch_import')
@@ -119,7 +123,7 @@ class SoalsTable
 
                 SelectFilter::make('kategori')
                     ->label('Kategori')
-                    ->options(fn() => Soal::query()
+                    ->options(fn () => Soal::query()
                         ->whereNotNull('kategori')
                         ->distinct()
                         ->pluck('kategori', 'kategori')
@@ -127,17 +131,16 @@ class SoalsTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make()
-                    ->visible(fn(Model $record): bool => is_null($record->used_in_jadwal_id)),
+
+                EditAction::make(),
+
                 DeleteAction::make()
-                    ->modalHeading(fn(Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
+                    ->modalHeading(fn (Model $record): string => "Hapus Soal Ujian: {$record->pertanyaan}")
                     ->modalDescription('Apakah kamu yakin ingin menghapus Soal ujian ini?')
-                    ->visible(fn(Model $record): bool => is_null($record->used_in_jadwal_id)),
+                    ->visible(fn (Model $record): bool =>
+                        is_null($record->used_in_jadwal_id)
+                    ),
             ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->toolbarActions([]);
     }
 }
