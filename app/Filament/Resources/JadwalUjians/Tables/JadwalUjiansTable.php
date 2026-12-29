@@ -100,8 +100,33 @@ class JadwalUjiansTable
 
                 ToggleColumn::make('is_active')
                     ->label('Aktif')
-                    ->onColor('success')
-                    ->offColor('danger'),
+                    ->updateStateUsing(function($record, $state){
+                        if($state){
+                            $targetJumlahsoal = (int) ($record->jumlah_soal ?? 0);
+                            $jumlahpg = Soal::where('used_in_jadwal_id', $record->id)->count();
+
+                            $jumlahessay = SoalEssay::whereNull('peserta_id')
+                            ->where('used_in_jadwal_id', $record->id)
+                            ->count();
+
+                            $totalterpasang = $jumlahpg + $jumlahessay;
+
+                            if($targetJumlahsoal > 0 && $totalterpasang < $targetJumlahsoal){
+                                Notification::make()
+                                ->danger()
+                                ->title('Soal Ujian pada jadwal ujian ini belum terpenuhi, Harap masuki soal sesuai dengan kriteria soal yang di butuhkan ')
+                                ->send();
+
+                                $record->update(['is_active' => false]);
+
+                                return false;
+                            }
+                        }
+
+                        $record->update(['is_active' => (bool) $state]);
+                        return (bool) $state;
+
+                    }),
             ])
             ->filters([])
             ->recordActions([
