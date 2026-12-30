@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\ToggleButtons;
+use Filament\Tables\Columns\ImageColumn;
 // use Filament\Forms\Components\Builder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -24,9 +25,10 @@ class SoalEssaysTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query
-                ->orderByRaw('used_in_jadwal_id IS NOT NULL ASC')
-                ->orderByDesc('id')
+            ->modifyQueryUsing(
+                fn(Builder $query) => $query
+                    ->orderByRaw('used_in_jadwal_id IS NOT NULL ASC')
+                    ->orderByDesc('id')
             )
             ->columns([
                 TextColumn::make('peserta.nama')
@@ -44,20 +46,44 @@ class SoalEssaysTable
 
                 TextColumn::make('batch_import')
                     ->label('batch')
-                    ->visible(fn($livewire):bool => $livewire->activeTab === 'bank_soal')
+                    ->visible(fn($livewire): bool => $livewire->activeTab === 'bank_soal')
                     ->placeholder('-')
                     ->searchable(),
-
                 TextColumn::make('usedInJadwal.judul_ujian')
-                    ->label('Status')
+                    ->label('History')
                     ->badge()
-                    ->visible(fn($livewire):bool => $livewire->activeTab === 'bank_soal')
-                    ->default(fn($record): string => is_null($record->peserta_id) ? 'Tersedia' : '-')
-                    ->color(fn($record): string => match (true) {
+                    ->visible(fn($livewire): bool => $livewire->activeTab === 'bank_soal')
+                    ->state(fn(SoalEssay $record): string => match (true) {
+                        ! is_null($record->peserta_id) => '-',
+                        is_null($record->used_in_jadwal_id) => 'Belum Terpakai',
+                        default => 'Sudah Terpakai',
+                    })
+                    ->color(fn(SoalEssay $record): string => match (true) {
                         ! is_null($record->peserta_id) => 'gray',
                         is_null($record->used_in_jadwal_id) => 'success',
                         default => 'danger',
-                    }),
+                    })
+                    ->tooltip(fn(SoalEssay $record): ?string => match (true) {
+                        ! is_null($record->peserta_id) => null,
+                        $record->usedInJadwal !== null => "Terakhir dipakai di: {$record->usedInJadwal->judul_ujian}",
+                        default => 'Soal ini belum pernah dipakai di jadwal mana pun.',
+                    })
+                    ->action(
+                        Action::make('lihatHistory')
+                            ->modalHeading('Riwayat Penggunaan Soal Essay')
+                            ->modalSubmitAction(false)
+                            ->modalCancelActionLabel('Tutup')
+                            ->modalDescription(fn(SoalEssay $record): string => match (true) {
+                                ! is_null($record->peserta_id) => 'Ini adalah rekaman jawaban peserta.',
+                                $record->usedInJadwal !== null => "Soal ini terakhir dipakai pada jadwal ujian: \"{$record->usedInJadwal->judul_ujian}\".",
+                                default => 'Soal ini belum pernah dipakai di jadwal ujian mana pun.',
+                            })
+                    ),
+
+                ImageColumn::make('gambar')
+                ->label('Gambar')
+                ->disk('public')
+                ->square(),
 
                 TextColumn::make('pertanyaan')
                     ->label('Pertanyaan')
@@ -98,9 +124,10 @@ class SoalEssaysTable
                     ->label('Terakhir Diperbarui')
                     ->dateTime('d M Y H:i')
                     ->sortable(),
-                          TextColumn::make('is_benar')
+                TextColumn::make('is_benar')
                     ->label('Status Koreksi')
                     ->badge()
+                    ->visible(fn ($livewire): bool => $livewire->activeTab !== 'bank_soal')
                     ->state(function (SoalEssay $record): string {
                         if ($record->peserta_id === null) {
                             return 'Master Soal';
@@ -119,11 +146,12 @@ class SoalEssaysTable
 
                 TextColumn::make('skor')
                     ->label('Skor')
+                    ->visible(fn ($livewire): bool => $livewire->activeTab !== 'bank_soal')
                     ->placeholder('-'),
 
             ])
             ->filters([
-  
+
 
                 SelectFilter::make('batch_import')
                     ->label('Batch Import')
@@ -156,7 +184,7 @@ class SoalEssaysTable
                             default => $query,
                         };
                     }),
-          
+
 
             ])
             ->recordActions([
@@ -204,10 +232,8 @@ class SoalEssaysTable
                         ]);
                     }),
                 ViewAction::make(),
-                EditAction::make()
-                    ->visible(fn($record): bool => is_null($record->used_in_jadwal_id)),
+                EditAction::make(),
                 DeleteAction::make()
-                    ->visible(fn($record): bool => is_null($record->used_in_jadwal_id)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

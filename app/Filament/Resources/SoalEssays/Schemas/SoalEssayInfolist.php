@@ -10,7 +10,6 @@ class SoalEssayInfolist
     {
         return $schema
             ->components([
-                
             ]);
     }
 }

@@ -55,10 +55,6 @@ class SoalEssayResource extends Resource
         return parent::getEloquentQuery();
     }
 
-    public static function canEdit(Model $record): bool
-    {
-        return is_null($record->used_in_jadwal_id);
-    }
 
     
     #[Override]
