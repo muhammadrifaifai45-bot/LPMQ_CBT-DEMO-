@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Soals\Tables;
 
 use App\Models\Soal;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -35,7 +36,20 @@ class SoalsTable
                         ? 'Belum Terpakai'
                         : 'Sudah Terpakai'
                     )
-                    ->color(fn(Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger'),
+                    ->color(fn(Model $record): string => is_null($record->used_in_jadwal_id) ? 'success' : 'danger')
+                    ->tooltip(fn (Model $record): ?string => $record->usedInJadwal
+                    ? "Terakhir dipakai di: {$record->usedInJadwal->judul_ujian}"
+                    : 'Soal ini Belum Pernah diPakai di jadwal mana pun')
+                    ->action(
+                        Action::make('lihatHistory')
+                        ->modalHeading('Riwayat Penggunaan soal')
+                        ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Tutup')
+                        ->modalDescription(fn (Model $record): string=> $record->usedInJadwal
+                        ? "Soal ini terakhir dipakai pada jadwal Ujian: \"{$record->usedInJadwal->judul_ujian}\"."
+                        : 'Soal ini Belum pernah dipakai di jadwal ujian mana pun.'
+                        )
+                    ),
 
                 TextColumn::make('kategori')
                     ->label('Kategori')
