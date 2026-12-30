@@ -1199,9 +1199,9 @@
 
             TimerValidationSelesai.textContent = textwaktu;
 
-            if(sisadetik <= 300){
+            if(sisaDetik <= 300){
                 TimerValidationSelesai.style.color = "#DC2626";
-            }else if(sisadetik <= 600){
+            }else if(sisaDetik <= 600){
                 TimerValidationSelesai.style.color = "#D97706";
             }else{
                 TimerValidationSelesai.style.color = "#2563EB";

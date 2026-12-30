@@ -34,9 +34,9 @@
 
             </div>
         </div>
-        <div class="text-white font-medium text-lg md:text-xl tracking-wide">
+        {{-- <div class="text-white font-medium text-lg md:text-xl tracking-wide">
             Soal Nomor <span id="Soalnumber">1</span>
-        </div>
+        </div> --}}
     </div>
 
 </header>
